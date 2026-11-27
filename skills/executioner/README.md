@@ -70,7 +70,8 @@ from it, held by the thread or given by its path, is not run: the skill says to 
 `/execution-runbook` on it first. A thread that holds neither is asked for the path, with the
 execution plans under `~/.claude/plans` listed newest first. A thread that holds other work besides
 the plan's making, or was continued from a summary, is told to run the executioner fresh with the
-path: the plan file is the state, so the run loses nothing by moving.
+path, in a fresh thread or in the same window after `/clear`: the plan file is the state, so the
+run loses nothing by moving.
 
 ## The thread's name
 
@@ -92,7 +93,11 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    `/rename executioner` to type is given where it differs; §0 is checked for the contract and
    written in where a plan lacks it; the tree is confirmed against the plan's preamble; the model
    and effort for the thread are stated; a progress table is filled under §0, one row per
-   milestone; the message ends `Next turn: high (setup)`.
+   milestone; the message ends `Next turn: high (setup)`. On a plan already running, as in a
+   window cleared for a fresh context, the setup resumes the run instead: the tree is confirmed
+   against the progress table and its `Pending` line, the table is kept as it stands, the step
+   out is given again with its block where no thread has started on it, and the message ends
+   with the table's own `Next turn`.
 2. **"Start"** hands M1's prompt over: one line saying to paste the block as the first message of a
    fresh thread and naming its model and effort, one fenced block written for that thread alone,
    holding the branch tips and versions as git shows them and the prompt copied verbatim from the
@@ -154,6 +159,18 @@ asks nothing, such as a thread's one line sent here on its closing word, are ans
 is still out, in the words it was handed over with, the windows line again, and nothing else,
 since a reply that names only what the flow waits on reads as a word to type now.
 
+The windows line ends with when this thread's own window may be cleared, so that a long run need
+not go on in a summarised context: `/clear` there, then `/executioner <plan path>`, resumes the
+run from the file. A clear keeps the window, its name and the ref the other threads address it
+by, and gives the thread a new transcript; a restart of the session is what changes the ref. The
+line says `now` while only a release runs, since a release thread never messages here, or while
+nothing is out; `now, before you start` the step just handed over, where that step's thread
+reports here by message; and `once` an event has passed while such a thread is at work or the
+message asks the user something, since a message landing before the relaunch would meet a
+context without the skill's rules, and an exchange in flight lives only in the old context. A
+clear is worth making once the thread's context has been summarised, and the first line after a
+summary that allows one says so; when to make it is the user's choice.
+
 ## The script
 
 `scripts/tail.mjs` finds and reads another thread's transcript, and changes nothing.
@@ -182,7 +199,10 @@ working directory with every character that is not a letter or a digit replaced 
   their approval releases it, or the first message of a fresh thread, a trial or a milestone run
   out of order, whose report this thread reviews where it is a milestone's while holding its next
   handover. The two reach each other by their threads' names, `executioner` and
-  `executioner-guide`.
+  `executioner-guide`. A question the plan and the branch answer, where the run stands, what a
+  step asks, which model runs it, can be asked here instead; its answer stays in this context
+  until the next clear, so what needs the code read, a measurement, a change or an audit goes to
+  the guide.
 - `/commit` is the release review the plan's Commit lines name. The executioner never runs it: the
   user does, after a milestone's CLEAR, in a fresh thread, on the model and effort its own
   frontmatter sets where it declares them, which no release step need name, and the next turn

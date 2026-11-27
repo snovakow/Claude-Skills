@@ -99,9 +99,10 @@ the execution plan goes beside the source plan at
    with nothing after it in the same thread, or with the path as the first message of a fresh
    thread, with `/executioner-guide` beside it, the executioner fresh and the guide in the
    thread that laid out the plan where there is one, since that thread holds the design's
-   reasons. Where the executioner skill is not installed, the report says how the plan runs by
-   hand: each prompt pasted in order into a fresh thread, the release after each CLEAR, each
-   report read against the milestone's acceptance before the next prompt goes out.
+   reasons until its context is summarised or cleared, after which a fresh guide does as well.
+   Where the executioner skill is not installed, the report says how the plan runs by hand: each
+   prompt pasted in order into a fresh thread, the release after each CLEAR, each report read
+   against the milestone's acceptance before the next prompt goes out.
 
 ## The plan's shape
 
@@ -132,8 +133,9 @@ not, a jump or a line's first version.
 - `/executioner` runs the plan, in the thread that wrote it or from a fresh thread: it hands each
   prompt over, reviews each result by the plan's acceptance checks, and keeps the plan current. §0
   of the plan is its contract, written in full so the executioner can re-read it from the file
-  after its own context has been summarised; the two skills state the same rules, and a change to
-  one is a change to the other.
+  after its own context has been summarised, or resume from it in a window cleared for a fresh
+  context, which §0 says when and how to do for the executioner and the guide; the two skills
+  state the same rules, and a change to one is a change to the other.
 - `/executioner-guide` answers for the plan and changes it while the executioner runs it, in the
   thread that holds the plan's making or in a fresh one given the path. What it adds follows the
   shape this skill lays out, and §0 names the guide thread; where a change cannot wait for the

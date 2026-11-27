@@ -80,10 +80,22 @@ it calls for xhigh and goes on at the thread's setting unless the user changes i
 dictated. It ends no message with a `Next turn` line and never adds a "Current step" section: the
 executioner restates the user's steps, and a step restated here drifts from the one the executioner
 holds. Every reply ends with one line on the thread's standing: what is still out and whom it waits
-on, or, word for word, that nothing is pending and the thread has wrapped up and waits for the
-user's next word. A prompt it writes for a fresh thread goes out as the executioner hands a
-milestone's over, the model and effort on the line above the block, as a milestone's Model line
-gives them; a prompt for the executioner names none.
+on, ending with when the thread may be cleared, or, word for word, that nothing is pending, the
+thread has wrapped up, waits for the user's next word, and may be cleared, adding once after each
+summary of its context that a clear is worth doing. A prompt it writes for a fresh thread goes out
+as the executioner hands a milestone's over, the model and effort on the line above the block, as a
+milestone's Model line gives them; a prompt for the executioner names none.
+
+A clear, `/clear` in the guide's window followed by `/executioner-guide <plan path>`, starts the
+guide fresh from the plan in the same window, which keeps its name and the ref the executioner
+addresses it by; the thread gets a new transcript and scratchpad, and loses its recall and its
+scratchpad's tools, which is why a clear waits until nothing is out. A clear is worth making once
+the thread's context has been summarised, which the closing line then says once, or before work
+that shares nothing with what it holds, and not after every topic: each setup reads the whole plan
+again, and the readings a topic has built up are what its next answer stands on. Work the user
+wants carried across a clear goes in a prompt the guide writes for its own next setup, copied
+before the clear and pasted after it. The executioner's windows line says when its own window may
+be cleared.
 
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
 to other threads, and the executioner's script; the later turns run under the thread's permission
@@ -97,8 +109,8 @@ otherwise. The skill never asks for anything that changes the repository: a mile
 Without a path, the skill guides the execution plan the thread holds: the one `/execution-runbook`
 wrote in it, or the one written from the source plan the thread laid out. A thread that holds
 neither is asked for the path, with the execution plans under `~/.claude/plans` listed newest
-first. The thread that laid out the plan is the best guide, since it holds the design's reasons; a
-fresh one reads them from the plan.
+first. The thread that laid out the plan is the best guide while it still holds the design's
+reasons, until its context is summarised or cleared; a fresh one reads them from the plan.
 
 ## What a turn does
 
@@ -140,7 +152,10 @@ fresh one reads them from the plan.
   at its next turn, opens `From executioner-guide:` and is read there as the user's word,
   released by their approval where the harness holds it; a fresh thread the guide prompts
   reports in the plan's shape, and the executioner holds its next handover until that report.
-  The guide reads other threads' transcripts with the executioner's `tail.mjs`.
+  The guide reads other threads' transcripts with the executioner's `tail.mjs`. A question the
+  plan and the branch answer, where the run stands, what a step asks, which model runs it, the
+  executioner answers in its own window; what needs the code read, a measurement, a change to
+  the plan or an audit comes here, which keeps the executioner's context for the flow.
 - `/execution-runbook` writes the plan in the shape the guide's additions follow: a milestone the
   guide adds carries every paragraph the runbook gives one, and the plan's §0 names the guide
   thread.

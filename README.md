@@ -72,7 +72,10 @@ answered there, and what the user decides to add or change goes into the plan fr
 own shape, with the executioner told and reading it from the file at its next turn, or, where
 the change cannot wait for the plan's order, as a redirect sent to the executioner, or a prompt
 the user pastes into it at its next turn or into a fresh thread. The plan file is the state
-throughout: what each thread needs is in it, and nothing travels by memory.
+throughout: what each thread needs is in it, and nothing travels by memory. So the executioner
+and the guide can each move to a fresh context in its own window, `/clear` and its command again
+with the plan's path, at the moments its last message says a clear is safe: the window keeps its
+name and the address the other threads reach it by, and the thread resumes from the file.
 
 ## Baseline
 
