@@ -154,19 +154,27 @@ if (args.includes('--size')) {
   const recs = records(path);
   const users = recs.filter((r) => r.type === 'user');
   const typed = new Set(users.filter((_, i) => isTyped(users, i)));
-  // The first turn runs from the first message a person typed to the second: its last reply's
-  // context is what a fresh thread on the same plan would start from.
-  let turns = 0, summaries = 0, first = 0, now = 0, at = '';
+  // The first turn begins at the first message a person typed, and what its last reply held is
+  // what a fresh thread on the same plan would start from. It is over at the next message a
+  // person types, or sooner, once a reply has ended the turn, at the next user record that
+  // carries words: the next turn may be begun by another thread's message or a task's notice,
+  // which the harness records as meta records, and an executioner's turns mostly are. Tool
+  // results carry no words, and a skill's expanded text comes before any reply of its turn.
+  let begun = false, over = false, turnEnded = false, summaries = 0, first = 0, now = 0, at = '';
   for (const r of recs) {
     if (r.isSidechain) continue;
     if (r.type === 'user') {
       if (r.isCompactSummary) summaries += 1;
-      if (typed.has(r)) turns += 1;
+      const t = textOf(r.message?.content);
+      const words = Boolean(t.trim()) && !/^\[?tool_result/.test(t);
+      if (!begun) begun = typed.has(r);
+      else if (typed.has(r) || (turnEnded && words)) over = true;
     } else if (r.type === 'assistant') {
+      if (begun && r.message?.stop_reason === 'end_turn') turnEnded = true;
       const size = contextOf(r);
       if (!size) continue;
       now = size; at = r.timestamp ?? '';
-      if (turns <= 1) first = size;
+      if (!over) first = size;
     }
   }
   if (!now) { console.log(`no reply with a usage record in ${path}`); process.exit(0); }
