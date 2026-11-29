@@ -96,10 +96,13 @@ path never has to be remembered or looked up, and the size of the thread's conte
 as a multiple of what its setup read. A clear is worth making at twice that or more, or once
 after the context has been summarised, both of which the line says, or before work that shares
 nothing with what the thread holds, and not after every topic below that: each setup reads the
-whole plan again, and the readings a topic has built up are what its next answer stands on. Work
-the user wants carried across a clear is written to a file in the scratchpad, and the command
-names it after the plan's path, so that one paste brings the guide back and hands it the work.
-The executioner's own Clear line says when its window may be cleared.
+whole plan again, and the readings a topic has built up are what its next answer stands on.
+Under one and a half times the setup's size the line says instead that there is nothing to gain
+yet and gives no command, as in the reply that ends a setup, since a clear would spend a setup's
+reading to shed less than half of one. Work the user wants carried across a clear is written to
+a file in the scratchpad, and the command names it after the plan's path, so that one paste
+brings the guide back and hands it the work, whatever the context's size. The executioner's own
+Clear line says when its window may be cleared.
 
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
 to other threads, and the executioner's script; the later turns run under the thread's permission

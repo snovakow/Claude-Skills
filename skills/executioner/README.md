@@ -182,6 +182,9 @@ that comes after the prompt cache has lapsed, as this thread's turns do while a 
 so at twice a setup's size a clear, which costs one setup's reading, has paid for itself by the
 next such turn. For a plan of some 240 KB on a window of a million tokens, a setup reads about
 160,000 tokens, and twice that is about a third of the window, the share the editor shows.
+Under one and a half times the setup's size the line says instead that there is nothing to gain
+yet, with the size and no command, since a clear would spend a setup's reading to shed less than
+half of one, so the message that ends a setup or a resume never offers to spend it again.
 Whether to clear is the user's choice.
 
 ## The script

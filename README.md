@@ -76,7 +76,8 @@ throughout: what each thread needs is in it, and nothing travels by memory. So t
 and the guide can each move to a fresh context in its own window, `/clear` and its command again
 with the plan's path, at the moments its last message says a clear is safe: that message gives
 the command itself, to copy before the view empties, and the size of the context a clear would
-shed; the window keeps its name and the address the other threads reach it by, and the thread
+shed, or says that there is nothing to gain yet while the context is still near its setup's
+size; the window keeps its name and the address the other threads reach it by, and the thread
 resumes from the file.
 
 ## Baseline
