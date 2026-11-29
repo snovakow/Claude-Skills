@@ -156,20 +156,33 @@ closes when a CLEAR review tells the thread it is finished, a release's or a cha
 and a window just opened goes by its step's name until the harness titles it. A window not named
 closed is still live. A "Done" for one already closed, or with nothing out, and a message that
 asks nothing, such as a thread's one line sent here on its closing word, are answered with what
-is still out, in the words it was handed over with, the windows line again, and nothing else,
-since a reply that names only what the flow waits on reads as a word to type now.
+is still out, in the words it was handed over with, the Clear line and the windows line again,
+and nothing else, since a reply that names only what the flow waits on reads as a word to type
+now.
 
-The windows line ends with when this thread's own window may be cleared, so that a long run need
-not go on in a summarised context: `/clear` there, then `/executioner <plan path>`, resumes the
-run from the file. A clear keeps the window, its name and the ref the other threads address it
-by, and gives the thread a new transcript; a restart of the session is what changes the ref. The
-line says `now` while only a release runs, since a release thread never messages here, or while
-nothing is out; `now, before you start` the step just handed over, where that step's thread
-reports here by message; and `once` an event has passed while such a thread is at work or the
-message asks the user something, since a message landing before the relaunch would meet a
-context without the skill's rules, and an exchange in flight lives only in the old context. A
-clear is worth making once the thread's context has been summarised, and the first line after a
-summary that allows one says so; when to make it is the user's choice.
+Above the windows line, a line opening `Clear:` says whether this thread's own window may be
+cleared, so that a long run need not go on in a large or summarised context. Where it may, a
+fenced block under the line holds the command that resumes the run, `/executioner` with the
+plan's path written out, so that the path never has to be remembered or looked up: `/clear`
+empties the view, so the command is copied first, then `/clear` is typed and the command pasted,
+and the fresh thread resumes the run from the file. A clear keeps the window, its name and the
+ref the other threads address it by, and gives the thread a new transcript; a restart of the
+session is what changes the ref. The line says `now` while only a release runs, since a release
+thread never messages here, or while nothing is out; `now, before you start` the step just
+handed over, where that step's thread reports here by message, the step then being started from
+the handoff the fresh thread gives again; and `not now`, with the event that makes a clear safe
+and no command, while such a thread is at work or the message asks the user something, since a
+message landing before the relaunch would meet a context without the skill's rules, and an
+exchange in flight lives only in the old context.
+
+A line that allows a clear also gives the size of the thread's context, in tokens and as a
+multiple of what its setup read, and says that a clear is worth making at twice that or more, or
+once after the context has been summarised. A context is paid for again in full at every turn
+that comes after the prompt cache has lapsed, as this thread's turns do while a milestone runs,
+so at twice a setup's size a clear, which costs one setup's reading, has paid for itself by the
+next such turn. For a plan of some 240 KB on a window of a million tokens, a setup reads about
+160,000 tokens, and twice that is about a third of the window, the share the editor shows.
+Whether to clear is the user's choice.
 
 ## The script
 
@@ -183,8 +196,13 @@ with `--exact` a typed message counts only where it is the text alone, as a fork
 user typed is. `<transcript> --last <n>` prints the last replies, which are the assistant's
 messages with any question they posed and the output of any command run directly in the thread,
 such as a forked skill the user typed, then the model and effort the assistant ran at and the
-name the tab shows. Transcripts live under `~/.claude/projects/<folder>`, the folder being the
-working directory with every character that is not a letter or a digit replaced by `-`.
+name the tab shows. `--size` prints the size of a thread's context: the tokens it held at the
+thread's last reply, how many times that is what the thread's first turn ended with, which for
+this thread and the guide is the setup, and how often the context has been summarised; with no
+thread id after it, it reads the thread it runs in, which is how the executioner and the guide
+read their own for the Clear line. Transcripts live under `~/.claude/projects/<folder>`, the
+folder being the working directory with every character that is not a letter or a digit
+replaced by `-`.
 
 ## With the other skills
 

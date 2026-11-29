@@ -74,8 +74,10 @@ the change cannot wait for the plan's order, as a redirect sent to the execution
 the user pastes into it at its next turn or into a fresh thread. The plan file is the state
 throughout: what each thread needs is in it, and nothing travels by memory. So the executioner
 and the guide can each move to a fresh context in its own window, `/clear` and its command again
-with the plan's path, at the moments its last message says a clear is safe: the window keeps its
-name and the address the other threads reach it by, and the thread resumes from the file.
+with the plan's path, at the moments its last message says a clear is safe: that message gives
+the command itself, to copy before the view empties, and the size of the context a clear would
+shed; the window keeps its name and the address the other threads reach it by, and the thread
+resumes from the file.
 
 ## Baseline
 

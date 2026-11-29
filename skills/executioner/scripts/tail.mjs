@@ -20,6 +20,13 @@
 //         it posed with AskUserQuestion, and the output of a command run directly in the thread,
 //         such as a forked skill the user typed; with the messages a person typed after them; then
 //         the model, effort and time of the last assistant message, and the name the tab shows
+//     node tail.mjs --size [<thread id>] [--cwd <dir>]
+//         print the size of a thread's context, so that a thread can say what clearing its window
+//         would save: the tokens the context held at the thread's last reply, how many times that
+//         is what its first turn ended with (for the executioner and the guide that turn is the
+//         setup, which reads the plan whole), and how often the context has been summarised. The
+//         thread is the one whose id is given, or whose transcript's path is; with neither, the
+//         thread the script runs in, by the id in the environment
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -71,6 +78,27 @@ const cut = (s) => (s.length > BLOCK_MAX ? `${s.slice(0, BLOCK_MAX)}\n[... ${s.l
 const tabName = (custom, title) => (custom ? (title ? `${custom}  [${title}]` : custom) : title);
 const isCaveat = (r) => Boolean(r?.isMeta) && /^\s*<local-command-caveat>/.test(textOf(r.message?.content));
 
+// Whether the i-th of a transcript's user records is a message a person typed: not a skill's
+// expanded text, a caveat, a summary or tool results; not a command run directly in Claude Code,
+// such as /rename or /clear, which is a user record with a caveat record beside it, where a
+// skill's command has none; and not the output such a command prints, as /model does, which the
+// harness writes as a user record of its own and leaves unmarked.
+const isTyped = (users, i) => {
+  const r = users[i];
+  if (r.isMeta || r.isSidechain || r.isCompactSummary) return false;
+  const t = textOf(r.message?.content);
+  if (!t.trim() || /^\[?tool_result/.test(t) || /^\s*<local-command-std(out|err)>/.test(t)) return false;
+  return !(/^\s*<command-name>/.test(t) && (isCaveat(users[i - 1]) || isCaveat(users[i + 1])));
+};
+
+// What a reply was produced from is what its request read: fresh input, input written to the
+// prompt cache and input read from it. A reply's blocks are separate records that share one
+// usage, and a synthetic or failed reply carries none.
+const contextOf = (r) => {
+  const u = r.message?.usage;
+  return u ? (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) : 0;
+};
+
 if (option('--find') !== undefined) {
   const text = option('--find');
   const exact = args.includes('--exact'); // the whole typed message is the text, as a forked command's record is
@@ -96,12 +124,8 @@ if (option('--find') !== undefined) {
     for (let i = 0; i < users.length; i++) {
       const r = users[i];
       if (r.permissionMode) mode = r.permissionMode;
-      if (r.isMeta || r.isSidechain || r.isCompactSummary) continue;
+      if (!isTyped(users, i)) continue;
       const t = textOf(r.message?.content);
-      if (!t.trim() || /^\[?tool_result/.test(t)) continue;
-      // A command run directly in Claude Code, such as /rename, is a user record with a caveat
-      // record beside it; a skill's command has none. The former is not a message a person typed.
-      if (/^\s*<command-name>/.test(t) && (isCaveat(users[i - 1]) || isCaveat(users[i + 1]))) continue;
       const holds = exact ? t.trim() === text : t.includes(text);
       if (first) { firstHit = holds; first = false; }
       if (holds) hit = true;
@@ -115,7 +139,46 @@ if (option('--find') !== undefined) {
   process.exit(0);
 }
 
-if (!file) { console.error('usage: tail.mjs --find "<text>" [--exact] [--cwd <dir>] [--not <id>]  |  tail.mjs <transcript.jsonl> [--last <n>]'); process.exit(2); }
+if (args.includes('--size')) {
+  const given = option('--size');
+  const id = given && !given.startsWith('--') ? given : (process.env.CLAUDE_CODE_SESSION_ID ?? process.env.CLAUDE_SESSION_ID ?? '');
+  if (!id) { console.error('usage: tail.mjs --size [<thread id>] [--cwd <dir>]  (no thread id was given and the environment holds none)'); process.exit(2); }
+  let path = id;
+  if (!id.endsWith('.jsonl')) {
+    const dir = projectFolder(option('--cwd') ?? process.cwd());
+    let names = [];
+    try { names = readdirSync(dir).filter((n) => n.endsWith('.jsonl') && n.startsWith(id)); } catch { /* no transcripts for this directory */ }
+    if (names.length !== 1) { console.log(names.length ? `${names.length} transcripts under ${dir} begin with "${id}": give more of the id` : `no transcript for thread "${id}" under ${dir}`); process.exit(0); }
+    path = join(dir, names[0]);
+  }
+  const recs = records(path);
+  const users = recs.filter((r) => r.type === 'user');
+  const typed = new Set(users.filter((_, i) => isTyped(users, i)));
+  // The first turn runs from the first message a person typed to the second: its last reply's
+  // context is what a fresh thread on the same plan would start from.
+  let turns = 0, summaries = 0, first = 0, now = 0, at = '';
+  for (const r of recs) {
+    if (r.isSidechain) continue;
+    if (r.type === 'user') {
+      if (r.isCompactSummary) summaries += 1;
+      if (typed.has(r)) turns += 1;
+    } else if (r.type === 'assistant') {
+      const size = contextOf(r);
+      if (!size) continue;
+      now = size; at = r.timestamp ?? '';
+      if (turns <= 1) first = size;
+    }
+  }
+  if (!now) { console.log(`no reply with a usage record in ${path}`); process.exit(0); }
+  const count = (v) => v.toLocaleString('en-US');
+  // Where no reply of the first turn carries a usage record, as when it failed, there is nothing
+  // to compare with, and the tokens stand alone.
+  const times = first ? `${(now / first).toFixed(1)} times the ${count(first)} its first turn ended with` : 'no reply of its first turn carries a usage record';
+  console.log(`context: ${count(now)} tokens at its last reply, ${at}; ${times}; summaries of its context: ${summaries}; ${path}`);
+  process.exit(0);
+}
+
+if (!file) { console.error('usage: tail.mjs --find "<text>" [--exact] [--cwd <dir>] [--not <id>]  |  tail.mjs <transcript.jsonl> [--last <n>]  |  tail.mjs --size [<thread id>] [--cwd <dir>]'); process.exit(2); }
 
 const last = Number(option('--last') ?? 2);
 // A command run directly in the thread, such as a forked skill the user typed, leaves no assistant
