@@ -74,8 +74,8 @@ same mode nothing is held, and a redirect is acted on as it arrives.
 ## How it runs
 
 The skill runs by hand only, on the model and effort the user sets, and its setup message says what
-they should be: the strongest model the account has, Fable 5.1 where the user's plan includes it,
-otherwise Opus 5.5, at high; a reply that designs a pipeline milestone or audits a whole tree says
+they should be: the strongest model the account has, Fable where the user's plan includes it,
+otherwise Opus, at high; a reply that designs a pipeline milestone or audits a whole tree says
 it calls for xhigh and goes on at the thread's setting unless the user changes it. Max is never
 dictated. It ends no message with a `Next turn` line and never adds a "Current step" section: the
 executioner restates the user's steps, and a step restated here drifts from the one the executioner
@@ -99,10 +99,10 @@ nothing with what the thread holds, and not after every topic below that: each s
 whole plan again, and the readings a topic has built up are what its next answer stands on.
 Under one and a half times the setup's size the line says instead that there is nothing to gain
 yet and gives no command, as in the reply that ends a setup, since a clear would spend a setup's
-reading to shed less than half of one. Work the user wants carried across a clear is written to
-a file in the scratchpad, and the command names it after the plan's path, so that one paste
-brings the guide back and hands it the work, whatever the context's size. The executioner's own
-Clear line says when its window may be cleared.
+reading to shed less than half of one. Work the user wants carried across a clear does not hold
+it back: it is written to a file in the scratchpad, and the command names it after the plan's
+path, so that one paste brings the guide back and hands it the work, whatever the context's
+size. The executioner's own Clear line says when its window may be cleared.
 
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
 to other threads, and the executioner's script; the later turns run under the thread's permission
