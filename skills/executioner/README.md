@@ -8,10 +8,10 @@ follows one step at a time, the release before the next prompt, guides what is l
 item by item until it closes the plan, and ends every message with the effort the next turn
 needs. The milestone threads send their questions here by message too, and it answers them from
 the plan, bringing the user only what is theirs to decide. It reads everything and writes only
-the plan file. A companion thread, `/executioner-guide`, may stand beside it for the user's
-questions and for changes to the plan, which it reads from the file at its next turn, and, where
-a change cannot wait for the plan's order, for a redirect sent here by message or pasted here at
-the next turn, or a fresh thread started on the guide's word.
+the plan file and its archive. A companion thread, `/executioner-guide`, may stand beside it for
+the user's questions and for changes to the plan, which it reads from the file at its next turn,
+and, where a change cannot wait for the plan's order, for a redirect sent here by message or
+pasted here at the next turn, or a fresh thread started on the guide's word.
 
 It is the generic form of the manager thread that ran one of the two plans this workflow comes
 from. That thread wrote its own contract into the plan's §0, and this skill carries the contract
@@ -55,13 +55,13 @@ otherwise Opus; high for the setup and from the first handoff, with the few revi
 names at xhigh, and xhigh for a setup that must write §0 or reconcile the plan with the tree. Max is
 never dictated: Fable at max is the heaviest setting there is, and the effort is decided from the
 plan at run time rather than fixed in the skill. Its `allowed-tools` pre-approve, for the invoking
-turn, read-only git, the script below, and the listing of and messages to other threads; the
+turn, read-only git, the scripts below, and the listing of and messages to other threads; the
 later turns run under the thread's permission mode, which is why plan mode is the fit: it holds
 the thread to the same limits. The plan's folder, `~/.claude/plans`, is a protected one that no
 rule pre-approves a write in: the thread's own plan file needs none, and any other plan there,
 whichever thread wrote it, is judged by auto mode's classifier, in plan mode too where auto mode
 is available, and asked about otherwise. The skill never asks for anything that changes the
-repository. The script needs Node 18 or later and nothing else.
+repository. The scripts need Node 18 or later and nothing else.
 
 Without a path, the skill runs the execution plan the thread wrote, whether or not the thread also
 made the source plan that one was written from, so one thread can lay out a plan, turn it into an
@@ -118,12 +118,16 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    that a later milestone relies on; then the next step goes over alone, a fresh thread of its
    own: a commit the release waits for, then the release (a prompt names its model and effort, a
    release names none where the skill's frontmatter sets its own), then, on the "Done" that
-   confirms it, the next milestone's prompt. Steps go together only where they can run at once,
-   and the message says so; the table's `Pending` line names the step out. The review ends with
-   a closing message to the thread: on CLEAR, that it is finished and its window is safe to
-   close, which the thread answers with one line in its own window and no message back, since a
-   message would start a turn here with nothing to do; on ACTION NEEDED, once the user has
-   acted, the prompt that continues the milestone in that thread, sent there rather than pasted.
+   confirms it, the next milestone's prompt. That confirmation also moves the finished
+   milestone's record, its progress row and its section of the plan, word for word into the
+   plan's archive, a file beside the plan that no thread reads unless a question sends it there,
+   and leaves a short row behind, so that the plan every thread carries holds only what is still
+   ahead. Steps go together only where they can run at once, and the message says so; the table's
+   `Pending` line names the step out. The review ends with a closing message to the thread: on
+   CLEAR, that it is finished and its window is safe to close, which the thread answers with one
+   line in its own window and no message back, since a message would start a turn here with nothing
+   to do; on ACTION NEEDED, once the user has acted, the prompt that continues the milestone in
+   that thread, sent there rather than pasted.
 4. **A question from a milestone thread**, sent here by message as its prompt asks, is answered by
    message from the plan where the plan decides it; a decision that is the user's is posed to them
    here first, with a recommendation, and the answer sent on once given. **Anything else** gets an
@@ -187,7 +191,20 @@ yet, with the size and no command, since a clear would spend a setup's reading t
 half of one, so the message that ends a setup or a resume never offers to spend it again.
 Whether to clear is the user's choice.
 
-## The script
+## The scripts
+
+`scripts/archive.mjs` moves a finished part of the plan into its archive, the file beside the plan
+that takes its name with `-archive` before `.md`, and writes those two files and no other.
+`<plan> M<n> --notes "<short notes>"` moves a milestone's progress row as it stands and its
+section of the plan, leaving the row's release, state and date with the short notes and one line
+under the section's heading; `--row` moves the row alone, for a milestone that goes on after a
+review; `--line "<opening words>" --under "<heading>" --leave "<text>"` moves one line, as a
+decision on how the run is conducted is one. Before it writes, it checks that the target is found
+exactly once, that the plan's headings read the same, and that putting the moved text back gives
+the plan as it was, character for character; `--dry` writes nothing and prints the sizes. It
+exists because a thread's every request re-reads its whole context, the plan in it: on a run of
+ten milestones with seven released, measured 2026-11-30, their rows and sections were about a third
+of the plan.
 
 `scripts/tail.mjs` finds and reads another thread's transcript, and changes nothing.
 `--find "<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed
@@ -243,6 +260,7 @@ COPY=/path/to/project/.claude/skills/executioner
 grep -n '^  baseline:' skills/executioner/SKILL.md "$COPY/SKILL.md"
 diff skills/executioner/SKILL.md "$COPY/SKILL.md"
 diff skills/executioner/scripts/tail.mjs "$COPY/scripts/tail.mjs"
+diff skills/executioner/scripts/archive.mjs "$COPY/scripts/archive.mjs"
 ```
 
 Differences that are the project's own additions stay; the rest is drift to carry over, after

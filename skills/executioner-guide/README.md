@@ -6,7 +6,8 @@ executioner: the thread the user thinks in while `/executioner` runs an executio
 the work builds on, from the tree and their sources; on the user's word it expands or changes the
 plan, writing each addition in the plan's own shape with every cross-reference carried, and tells
 the executioner what changed; and where the user asks, it audits the code, a milestone thread's
-report or the run so far, reporting without fixing. It changes nothing but the plan file, marks
+report or the run so far, reporting without fixing. It changes nothing but the plan file and its
+archive, where the finished milestones' records are kept out of every thread's context, marks
 no milestone's state and restates no step; the milestones' prompts are the executioner's to hand
 over, and the guide writes a prompt only where a change cannot wait for the plan's order: a
 redirect for the executioner, mid-flow or at its next turn, or the first message of a fresh
@@ -105,7 +106,7 @@ path, so that one paste brings the guide back and hands it the work, whatever th
 size. The executioner's own Clear line says when its window may be cleared.
 
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
-to other threads, and the executioner's script; the later turns run under the thread's permission
+to other threads, and the executioner's scripts; the later turns run under the thread's permission
 mode. The default or auto mode suits it, since its backups, edit scripts and trials run in the
 scratchpad directory the harness names; plan mode holds it to reads and the plan file, which suits
 a thread that only answers questions. The plan's folder, `~/.claude/plans`, is a protected one that
@@ -121,10 +122,10 @@ reasons, until its context is summarised or cleared; a fresh one reads them from
 
 ## What a turn does
 
-1. **Setup**, the first turn. The plan is read whole once; the thread's name is read and the
-   `/rename` given where it differs; the tree's tip is confirmed against the plan's progress table
-   with read-only git; the message says what the thread does and does not do, then answers what
-   was asked or sits.
+1. **Setup**, the first turn. The plan is read whole once, its archive left unread; the thread's
+   name is read and the `/rename` given where it differs; the tree's tip is confirmed against the
+   plan's progress table with read-only git; the message says what the thread does and does not do,
+   then answers what was asked or sits.
 2. **A question** gets an assessment from the tree and the sources, with the files and functions
    named, and no change: a change waits for the user's word.
 3. **"Add to the plan"**, a change or a brief: the state is re-read from the file; the change is

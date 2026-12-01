@@ -129,6 +129,10 @@ skill the user runs afterwards, in the thread that skill's rules ask for: a plai
 wherever the skill's own bump gives the right number, and `/commit <version>` only where it does
 not, a jump or a line's first version.
 
+The plan also says once, for every prompt, how a thread spends its context: in few tool calls that
+each do much, since every call re-reads all of it, which on a run measured 2026-11-30 was 70 to
+80 % of each milestone thread's cost.
+
 ## With the other skills
 
 - `/executioner` runs the plan, in the thread that wrote it or from a fresh thread: it hands each

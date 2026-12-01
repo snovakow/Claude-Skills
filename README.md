@@ -17,15 +17,15 @@ skills into a project, or out of it, with one command.
   fresh one given its path, the plan's manager: it hands each milestone's prompt to a fresh
   thread, reviews each result against the plan's acceptance checks, folds the corrections into the
   plan, says how to proceed, guides what is left at the end until the plan is closed, and ends
-  every message with the effort the next turn needs. It reads everything and writes only the plan.
-  See its [README](skills/executioner/README.md).
+  every message with the effort the next turn needs. It reads everything and writes only the plan
+  and the archive its finished milestones move to. See its [README](skills/executioner/README.md).
 - [executioner-guide](skills/executioner-guide/) — `/executioner-guide` makes the thread it runs
   in the executioner's companion: the user's questions about the plan, the code and the libraries
   are answered there from the tree and their sources, additions and changes to the plan are
   written there in the plan's own shape with every cross-reference carried and reported to the
   executioner, and an audit is made there where the user asks for one. It changes nothing but the
-  plan and restates no step, and writes a prompt only where a change cannot wait for the plan's
-  order: a redirect for the executioner, or the first message of a fresh thread. See its
+  plan and its archive, restates no step, and writes a prompt only where a change cannot wait for
+  the plan's order: a redirect for the executioner, or the first message of a fresh thread. See its
   [README](skills/executioner-guide/README.md).
 - [commit](skills/commit/) — `/commit` reviews everything since the last reviewed point, fixes
   what can still be fixed, commits the working tree as itemised commits with real messages, keeps
