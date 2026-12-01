@@ -47,8 +47,9 @@ recommended: it runs in place of any project's own `execution-runbook`, which wo
 of its own; the repository's [Install](../../README.md#install) says when it suits.
 
 The skill runs by hand only, on the model and effort the thread is set to. It sizes the job from its
-survey and says what the source plan calls for: the strongest model the account has, Fable
-where the user's plan includes it, otherwise Opus, at high for a source plan within one area
+survey and says what the source plan calls for, a judgment and never the strongest model by default:
+Opus, and Fable, where available and with Opus at xhigh as its fallback, only where the design
+would clearly benefit; at high for a source plan within one area
 and xhigh for one that spans areas, branches or a pipeline change, never max; below that setting
 it stops and waits for the change. Its `allowed-tools` pre-approve, for the invoking turn,
 read-only git, the Explore and Plan subagents, the question tool, and opening the finished file in
@@ -124,7 +125,9 @@ removal it frees; an editor half after the player half it needs is released; dem
 last; stretch and optional work at the end. Each names its model and effort with the reason, from
 Sonnet at medium for a pure rule to Fable or Opus at xhigh for a change that sits ahead of every
 frame or every input, a model by its family alone and never a version, so that no plan or skill
-has a number to keep up. Each Commit line names the branch, the content commits, and the release
+has a number to keep up. A line names Fable only where the work would clearly benefit, and only
+then gives a fallback, since not every account has it: Opus at the same effort or higher, never
+lower. Each Commit line names the branch, the content commits, and the release
 skill the user runs afterwards, in the thread that skill's rules ask for: a plain `/commit`
 wherever the skill's own bump gives the right number, and `/commit <version>` only where it does
 not, a jump or a line's first version.

@@ -75,9 +75,10 @@ same mode nothing is held, and a redirect is acted on as it arrives.
 ## How it runs
 
 The skill runs by hand only, on the model and effort the user sets, and its setup message says what
-they should be: the strongest model the account has, Fable where the user's plan includes it,
-otherwise Opus, at high; a reply that designs a pipeline milestone or audits a whole tree says
-it calls for xhigh and goes on at the thread's setting unless the user changes it. Max is never
+its work calls for, a judgment and never the strongest model by default: Opus at high; a reply
+that designs a pipeline milestone or audits a whole tree says it calls for xhigh, one that would
+clearly benefit from Fable says so, where available and with Opus at xhigh as the fallback, and
+either goes on at the thread's setting unless the user changes it. Max is never
 dictated. It ends no message with a `Next turn` line and never adds a "Current step" section: the
 executioner restates the user's steps, and a step restated here drifts from the one the executioner
 holds. Every reply ends with one line on the thread's standing: what is still out and whom it waits

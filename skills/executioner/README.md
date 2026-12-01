@@ -50,8 +50,9 @@ runs in place of any project's own `executioner`, which would then need a name o
 repository's [Install](../../README.md#install) says when it suits.
 
 The skill runs by hand only, on the model and effort the user sets, and its setup message says what
-they should be: the strongest model the account has, Fable where the user's plan includes it,
-otherwise Opus; high for the setup and from the first handoff, with the few reviews the plan
+its work calls for, a judgment made from the plan and never the strongest model by default: Opus,
+and Fable, where available and with Opus as its fallback, only where the plan's reviews would
+clearly benefit; high for the setup and from the first handoff, with the few reviews the plan
 names at xhigh, and xhigh for a setup that must write §0 or reconcile the plan with the tree. Max is
 never dictated: Fable at max is the heaviest setting there is, and the effort is decided from the
 plan at run time rather than fixed in the skill. Its `allowed-tools` pre-approve, for the invoking
