@@ -7,8 +7,9 @@
 //         list the transcripts of the project at <dir> (the working directory by default) in which
 //         a message a person typed holds <text>, newest first, each marked "first message" where
 //         that is the thread's first typed message, as a milestone thread's prompt is (a command
-//         run directly in Claude Code before it, such as /rename, does not count), and "later
-//         message" otherwise, and each ending with the name the thread's tab shows: the name a
+//         run directly in Claude Code before it, such as /rename, does not count, and neither does
+//         a /compact-prep typed ahead of the prompt, which opens no work), and "later message"
+//         otherwise, and each ending with the name the thread's tab shows: the name a
 //         /rename set, with the harness's title after it in brackets, or that title alone; a
 //         transcript that holds the words only in replies, tool output or a skill's text, such as
 //         the executioner's own handoffs, is not listed. The thread named by --not (this thread's
@@ -24,9 +25,10 @@
 //         print the size of a thread's context, so that a thread can say what clearing its window
 //         would save: the tokens the context held at the thread's last reply, how many times that
 //         is what its first turn ended with (for the executioner and the guide that turn is the
-//         setup, which reads the plan whole), and how often the context has been summarised. The
-//         thread is the one whose id is given, or whose transcript's path is; with neither, the
-//         thread the script runs in, by the id in the environment
+//         setup, which reads the plan whole; a /compact-prep typed ahead of it is no first turn),
+//         and how often the context has been summarised. The thread is the one whose id is given,
+//         or whose transcript's path is; with neither, the thread the script runs in, by the id in
+//         the environment
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -91,6 +93,12 @@ const isTyped = (users, i) => {
   return !(/^\s*<command-name>/.test(t) && (isCaveat(users[i - 1]) || isCaveat(users[i + 1])));
 };
 
+// Whether a typed message is the /compact-prep command. That skill puts a thread under a rule and
+// opens no work, so one typed ahead of a prompt is not the thread's first message, nor its turn
+// the thread's first: the prompt after it still is. Started by the thread itself, as a handoff's
+// first line has it do, the skill leaves no typed message at all.
+const setsARule = (r) => /<command-name>\/compact-prep<\/command-name>/.test(textOf(r.message?.content));
+
 // What a reply was produced from is what its request read: fresh input, input written to the
 // prompt cache and input read from it. A reply's blocks are separate records that share one
 // usage, and a synthetic or failed reply carries none.
@@ -124,7 +132,7 @@ if (option('--find') !== undefined) {
     for (let i = 0; i < users.length; i++) {
       const r = users[i];
       if (r.permissionMode) mode = r.permissionMode;
-      if (!isTyped(users, i)) continue;
+      if (!isTyped(users, i) || setsARule(r)) continue;
       const t = textOf(r.message?.content);
       const holds = exact ? t.trim() === text : t.includes(text);
       if (first) { firstHit = holds; first = false; }
@@ -153,7 +161,7 @@ if (args.includes('--size')) {
   }
   const recs = records(path);
   const users = recs.filter((r) => r.type === 'user');
-  const typed = new Set(users.filter((_, i) => isTyped(users, i)));
+  const typed = new Set(users.filter((r, i) => isTyped(users, i) && !setsARule(r)));
   // The first turn begins at the first message a person typed, and what its last reply held is
   // what a fresh thread on the same plan would start from. It is over at the next message a
   // person types, or sooner, once a reply has ended the turn, at the next user record that

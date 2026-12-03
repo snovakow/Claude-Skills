@@ -86,8 +86,9 @@ on, or, word for word, that nothing is pending and the thread has wrapped up and
 user's next word. Above it, a line opening `Clear:` says whether the thread's window may be
 cleared, and where it may, a fenced block under the line holds the command that brings the guide
 back. A prompt it writes for a fresh thread goes out as the executioner hands a milestone's over,
-the model and effort on the line above the block, as a milestone's Model line gives them; a prompt
-for the executioner names none.
+the model and effort on the line above the block, as a milestone's Model line gives them, and a
+milestone run out of order under the line that has its thread start `/compact-prep`, in the words
+the plan's §0 gives; a prompt for the executioner names none.
 
 A clear, `/clear` in the guide's window followed by `/executioner-guide <plan path>`, starts the
 guide fresh from the plan in the same window, which keeps its name and the ref the executioner
@@ -170,6 +171,11 @@ reasons, until its context is summarised or cleared; a fresh one reads them from
   thread.
 - `/commit` releases each milestone. The guide never runs it and never edits the tree while it
   runs.
+- `/compact-prep` is started by every milestone's thread on the first line of its block, and a
+  milestone the guide has run out of order goes out under the same line, in the words the plan's §0
+  gives, unless §0 records that the run goes without it, so that it too pauses for a compaction at a
+  whole point with its state on file. The guide's own thread is not put under it: its Clear line,
+  and the carry-over of work across a clear, serve a thread whose state is the plan file.
 
 ## Keeping a copy current
 

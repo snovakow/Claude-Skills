@@ -93,18 +93,23 @@ in the same mode nothing is held, and a message is acted on as it arrives.
 1. **Setup**, the first turn. The plan is read whole once; the thread's name is read and the
    `/rename executioner` to type is given where it differs; §0 is checked for the contract and
    written in where a plan lacks it; the tree is confirmed against the plan's preamble; the model
-   and effort for the thread are stated; a progress table is filled under §0, one row per
-   milestone; the message ends `Next turn: high (setup)`. On a plan already running, as in a
-   window cleared for a fresh context, the setup resumes the run instead: the tree is confirmed
-   against the progress table and its `Pending` line, the table is kept as it stands, the step
-   out is given again with its block where no thread has started on it, and the message ends
-   with the table's own `Next turn`.
+   and effort for the thread are stated; a line says so where `/compact-prep` is not installed for
+   the milestone threads; a progress table is filled under §0, one row per milestone; the message
+   ends `Next turn: high (setup)`. On a plan already running, as in a window cleared for a fresh
+   context, the setup resumes the run instead: the tree is confirmed against the progress table and
+   its `Pending` line, the table is kept as it stands, the step out is given again with its block
+   where no thread has started on it, and the message ends with the table's own `Next turn`.
 2. **"Start"** hands M1's prompt over: one line saying to paste the block as the first message of a
-   fresh thread and naming its model and effort, one fenced block written for that thread alone,
-   holding the branch tips and versions as git shows them and the prompt copied verbatim from the
-   plan, and the closing `Next turn` line. The user pastes the block into a fresh thread and lets
-   it run. The prompt ends by having the thread send its verdict here by message once its report
-   is written, and any decision that is not its own on the way, instead of asking the user.
+   fresh thread and naming its model and effort, one fenced block written for that thread alone, and
+   the closing `Next turn` line. The block opens with a line that has the thread start
+   `/compact-prep` before anything else, where the project has that skill, then gives the branch
+   tips and versions as git shows them and the prompt copied verbatim from the plan. The user pastes
+   the block into a fresh thread and lets it run. Under that skill's rule a long milestone pauses
+   for a compaction at a whole point of its work, with its state on file: `/compact` and then the
+   prompt the thread gives are typed in that thread's own window and nothing here, where a
+   "Continue" meanwhile is answered with that and no review. The prompt ends by having the thread
+   send its verdict here by message once its report is written, and any decision that is not its own
+   on the way, instead of asking the user.
 3. **The thread's closing message**, or the user's **"Done"** where none arrives, starts the
    review. A closing message needs no word from the user: the turn opens with one line saying it
    arrived, from which window and with what verdict, and that the review runs now, so that the
@@ -209,21 +214,22 @@ of the plan.
 
 `scripts/tail.mjs` finds and reads another thread's transcript, and changes nothing.
 `--find "<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed
-holds the words, newest first, leaving this thread's own out, each with the name its tab shows,
-and marks the ones where that is the thread's first message, as a milestone thread's prompt is,
-a command run directly in the thread before it, such as `/rename`, not counting; a transcript
-that only quotes the words in its replies, such as this thread's handoffs, is not listed, and
-with `--exact` a typed message counts only where it is the text alone, as a forked command the
-user typed is. `<transcript> --last <n>` prints the last replies, which are the assistant's
-messages with any question they posed and the output of any command run directly in the thread,
-such as a forked skill the user typed, then the model and effort the assistant ran at and the
-name the tab shows. `--size` prints the size of a thread's context: the tokens it held at the
-thread's last reply, how many times that is what the thread's first turn ended with, which for
-this thread and the guide is the setup, and how often the context has been summarised; with no
-thread id after it, it reads the thread it runs in, which is how the executioner and the guide
-read their own for the Clear line. Transcripts live under `~/.claude/projects/<folder>`, the
-folder being the working directory with every character that is not a letter or a digit
-replaced by `-`.
+holds the words, newest first, leaving this thread's own out, each with the name its tab shows, and
+marks the ones where that is the thread's first message, as a milestone thread's prompt is, a
+command run directly in the thread before it, such as `/rename`, not counting, nor a `/compact-prep`
+typed ahead of the prompt, which opens no work; a transcript that only quotes the words in its
+replies, such as this thread's handoffs, is not listed, and with `--exact` a typed message counts
+only where it is the text alone, as a forked command the user typed is. `<transcript> --last <n>`
+prints the last replies, which are the assistant's messages with any question they posed and the
+output of any command run directly in the thread, such as a forked skill the user typed, then the
+model and effort the assistant ran at and the name the tab shows. `--size` prints the size of a
+thread's context: the tokens it held at the thread's last reply, how many times that is what the
+thread's first turn ended with, which for this thread and the guide is the setup, and how often the
+context has been summarised; with no thread id after it, it reads the thread it runs in, which is
+how the executioner and the guide read their own for the Clear line, and with one, the thread named,
+which is how `/compact-prep` has a thread measure itself. Transcripts live under
+`~/.claude/projects/<folder>`, the folder being the working directory with every character that is
+not a letter or a digit replaced by `-`.
 
 ## With the other skills
 
@@ -247,9 +253,22 @@ replaced by `-`.
   frontmatter sets where it declares them, which no release step need name, and the next turn
   reads the changelog section it wrote and its report's tail for what it corrected, what it
   reported and left, and what the user decided in it.
-- `/compact-prep` measures the context of the thread it runs in with this skill's
-  `tail.mjs --size`, and goes beside it for that, as a link or a copy of the same kind. It reads
-  the size from the line the script prints, so a change to that line is a change to both skills.
+- `/compact-prep` is what every milestone's thread is put under: each milestone's block opens with
+  one line, the same at every handoff, that has the thread start that skill before its first read
+  where the project has it, and work on without it where it has not, so this thread makes no call
+  and reads no skill for it. A long milestone then pauses for a compaction at a whole point of its
+  work, with its state on file, where the harness would otherwise summarise it mid-step: on two
+  projects 13 of 14 milestone threads passed 300,000 tokens and 8 were compacted, 17 times in all, 6
+  of them by the harness unasked (2026-12-03). A run goes without it on the user's word, installed
+  or not: this thread records the word in the plan's §0 and leaves the line out of every block from
+  then on, which suits a run left unattended, where a paused thread waits for the user while the
+  harness's own summary lets it work on. Where the skill is not installed the run goes on as before,
+  and the setup's one line about it stops once that word is given. This thread and the guide are not
+  put under it, since the plan file is their whole state and the Clear line's clear serves them
+  better. That skill measures a thread's context with this skill's `tail.mjs --size`, and goes
+  beside it for that, as a link or a copy of the same kind; it reads the size from the line the
+  script prints, and the script leaves a typed `/compact-prep` out of what it takes for a thread's
+  first message, so a change to either is a change to both skills.
 
 ## Keeping a copy current
 

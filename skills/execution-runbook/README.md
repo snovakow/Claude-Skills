@@ -48,15 +48,15 @@ of its own; the repository's [Install](../../README.md#install) says when it sui
 
 The skill runs by hand only, on the model and effort the thread is set to. It sizes the job from its
 survey and says what the source plan calls for, a judgment and never the strongest model by default:
-Opus, and Fable, where available and with Opus at xhigh as its fallback, only where the design
-would clearly benefit; at high for a source plan within one area
-and xhigh for one that spans areas, branches or a pipeline change, never max; below that setting
-it stops and waits for the change. Its `allowed-tools` pre-approve, for the invoking turn,
-read-only git, the Explore and Plan subagents, the question tool, and opening the finished file in
-the editor; nothing that changes the repository is approved, and the skill never asks for it. The
-plan's folder, `~/.claude/plans`, is a protected one that no rule pre-approves a write in: the
-thread's own plan file needs none, and a plan written beside the source plan is asked about in the
-default permission mode and judged by auto mode's classifier.
+Opus, and Fable, where available and with Opus at xhigh as its fallback, only where the design would
+clearly benefit; at high for a source plan within one area and xhigh for one that spans areas,
+branches or a pipeline change, never max; below that setting it stops and waits for the change. Its
+`allowed-tools` pre-approve, for the invoking turn, read-only git, the Explore and Plan subagents,
+the question tool, the start of `/compact-prep`, and opening the finished file in the editor;
+nothing that changes the repository is approved, and the skill never asks for it. The plan's folder,
+`~/.claude/plans`, is a protected one that no rule pre-approves a write in: the thread's own plan
+file needs none, and a plan written beside the source plan is asked about in the default permission
+mode and judged by auto mode's classifier.
 
 The arguments are an optional version, such as `7.1.0`, and an optional path to the source plan.
 The version is what the execution plan's first release carries where the project keeps version
@@ -74,9 +74,9 @@ the execution plan goes beside the source plan at
 ## What a run does
 
 1. **Survey.** Takes the facts that frame everything from git and the tree: the branches and their
-   versions, the release, executioner and guide skills installed, with the release skill's
-   settings, the project's own instructions and the memory notes that bear on the source plan,
-   the test count and the build's cautions, the size of what is replaced, and the precedent
+   versions, the release, executioner, guide and compact-prep skills installed, with the release
+   skill's settings, the project's own instructions and the memory notes that bear on the source
+   plan, the test count and the build's cautions, the size of what is replaced, and the precedent
    commit whose touched files are the seam list a milestone copies.
 2. **Size.** From the survey, the effort the source plan calls for, high or xhigh, stated beside
    the thread's own setting; the run stops and waits where the thread is below it.
@@ -95,15 +95,29 @@ the execution plan goes beside the source plan at
    tree: the seams exist, each change keeps what the existing projects show, the acceptance checks
    would catch failure, the effort levels are right, and the source plan's specific risks are
    checked. Its corrections are folded in and its open risks become §6.
-7. **Report.** The plan's absolute path; the plan shown rendered, through the plan-mode exit in
-   plan mode or by opening the file in the editor otherwise; and the next step, `/executioner`
-   with nothing after it in the same thread, or with the path as the first message of a fresh
-   thread, with `/executioner-guide` beside it, the executioner fresh and the guide in the
-   thread that laid out the plan where there is one, since that thread holds the design's
-   reasons until its context is summarised or cleared, after which a fresh guide does as well.
-   Where the executioner skill is not installed, the report says how the plan runs by hand: each
-   prompt pasted in order into a fresh thread, the release after each CLEAR, each report read
-   against the milestone's acceptance before the next prompt goes out.
+7. **Report.** The plan's absolute path; the plan shown rendered, through the plan-mode exit in plan
+   mode or by opening the file in the editor otherwise; and the next step, `/executioner` with
+   nothing after it in the same thread, or with the path as the first message of a fresh thread,
+   with `/executioner-guide` beside it, the executioner fresh and the guide in the thread that laid
+   out the plan where there is one, since that thread holds the design's reasons until its context
+   is summarised or cleared, after which a fresh guide does as well. It says whether `/compact-prep`
+   is installed: where it is, each milestone's handoff has its thread start it, and where it is not,
+   a long milestone thread is summarised by the harness unprepared; and that the run goes without it
+   on the user's word to the executioner, as suits a run left unattended. Where the executioner
+   skill is not installed, the report says how the plan runs by hand: each prompt pasted in order
+   into a fresh thread, after `/compact-prep` typed there where that skill is installed, the release
+   after each CLEAR, each report read against the milestone's acceptance before the next prompt goes
+   out.
+
+A run outgrows a context: the survey, what the subagents return and the plan itself all stay in the
+thread's. On the three runs measured 2026-12-03 the thread held 173,000 to 384,000 tokens when it
+first wrote to the plan and about 370,000 to 580,000 when the plan was done, each at or past the
+367,000 or so at which the harness summarises a thread unasked on a window of 400,000. So before its
+survey the thread starts `/compact-prep` for itself, where that skill is installed and the thread is
+not in plan mode, which lets it write its plan file alone: under the rule it pauses between two
+steps or two sections of the plan, with what the sections ahead need written to its note. After any
+summary of its context, prepared or not, it reads the skill's text again whole before writing more,
+since the harness brings back only its first part, and reads in the tree again what no file holds.
 
 ## The plan's shape
 
@@ -153,6 +167,10 @@ each do much, since every call re-reads all of it, which on a run measured 2026-
   runs the release skill afterwards for the review, the version and the changelog section. The
   plan's Commit lines say so, with the version written in only where the release skill's own
   bump would not give it.
+- `/compact-prep` pauses a long thread for a compaction at a whole point of its work, with its state
+  on file. The plan's §0 has every milestone's handoff open with the line that starts it in the
+  milestone's thread, the report says whether it is installed, and this skill starts it for its own
+  thread, as above. It stays a skill of its own, typed in any thread.
 
 ## Keeping a copy current
 

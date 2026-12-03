@@ -41,14 +41,14 @@ a project, or out of it, with one command.
   and uncommitted work are never touched. It is linked, never adapted: a project whose deploy is
   more than its build adds the rest in a settings file of its own. See its
   [README](skills/deploy/README.md).
-- [compact-prep](skills/compact-prep/) — `/compact-prep`, typed once in a thread, has it measure
-  its own context at each whole point of its work and, past a minimum size, 300,000 tokens unless
-  one is given, pause for a compaction at an opportune moment: what only its context holds is
-  written to the thread's state file, or to its note where it keeps none, the real state is
-  checked, and the message ends by asking for `/compact` and giving the one prompt to send after
-  it. The rule stands across every compaction the thread pauses for. It never compacts, commits or
-  stops anything, and measures with the executioner's script, which goes beside it. See its
-  [README](skills/compact-prep/README.md).
+- [compact-prep](skills/compact-prep/) — `/compact-prep`, typed once in a thread, or started by the
+  thread where a milestone's handoff or the user asks for it, has it measure its own context at each
+  whole point of its work and, past a minimum size, 300,000 tokens unless one is given, pause for a
+  compaction at an opportune moment: what only its context holds is written to the thread's state
+  file, or to its note where it keeps none, the real state is checked, and the message ends by
+  asking for `/compact` and giving the one prompt to send after it. The rule stands across every
+  compaction the thread pauses for. It never compacts, commits or stops anything, and measures with
+  the executioner's script, which goes beside it. See its [README](skills/compact-prep/README.md).
 - [link-skill](skills/link-skill/) — `/link-skill` links a skill of this clone into a project's
   `.claude/skills` and keeps the link out of the project's history, from the clone or from the
   project, with the arguments worked out from where it runs. With nothing after it, it links
@@ -87,7 +87,12 @@ with the plan's path, at the moments its last message says a clear is safe: that
 the command itself, to copy before the view empties, and the size of the context a clear would
 shed, or says that there is nothing to gain yet while the context is still near its setup's
 size; the window keeps its name and the address the other threads reach it by, and the thread
-resumes from the file.
+resumes from the file. A milestone's thread, which works long between replies and holds what a clear
+would lose, is kept by `/compact-prep` instead, where that skill is linked beside the others: the
+first line of its handoff has the thread start it, and past a minimum size the thread pauses at a
+whole point of its work with its state on file, for the user to type `/compact` and the one prompt
+it gives, where the harness would otherwise summarise it mid-step. `/execution-runbook` starts it
+for its own thread the same way.
 
 ## Baseline
 

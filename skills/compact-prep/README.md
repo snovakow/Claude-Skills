@@ -1,11 +1,13 @@
 # compact-prep
 
 A `/compact-prep` skill for Claude Code. It puts the thread it runs in under a standing rule: the
-thread measures its own context at each whole point of its work and, once that has passed a
-minimum size, pauses for a compaction at an opportune moment, with everything it needs written to
-a file, the real state checked, and the one prompt to send once `/compact` has run. It is typed
-once in a thread; the rule then stands across every compaction the thread pauses for. It never
-compacts, commits or stops anything: `/compact` is the user's to type.
+thread measures its own context at each whole point of its work and, once that has passed a minimum
+size, pauses for a compaction at an opportune moment, with everything it needs written to a file,
+the real state checked, and the one prompt to send once `/compact` has run. It is typed once in a
+thread, or started by the thread itself where the user or its prompt asks for it, as an
+executioner's handoff has every milestone's thread do; the rule then stands across every compaction
+the thread pauses for. It never compacts, commits or stops anything: `/compact` is the user's to
+type.
 
 It is the generic form of what one long run's thread did, on its user's request, before each of
 its last compactions by hand: it brought its ledger current, recorded what was in flight, checked
@@ -59,10 +61,12 @@ user level suits.
 
 A cycle, from the user's side:
 
-1. `/compact-prep`, once. Under the minimum the thread answers with one line, `Watching: this
-   thread pauses for a compaction once its context passes 300,000 tokens. It holds 131,000 now.`,
-   and works on. Typed before a fresh thread's first prompt, it has the rule standing from the
-   first read: a thread handed a long prompt can pass the minimum within its first turn.
+1. `/compact-prep`, once. Under the minimum the thread answers with one line, `Watching: this thread
+   pauses for a compaction once its context passes 300,000 tokens. It holds 131,000 now.`, and works
+   on. Typed before a fresh thread's first prompt, it has the rule standing from the first read: a
+   thread handed a long prompt can pass the minimum within its first turn. The executioner's script
+   does not take the command for the thread's first message, so a milestone's prompt pasted after it
+   is still found by its opening words.
 2. Past the minimum the thread reaches a whole point, prepares and stops. Its message opens
    `Paused for a compaction` and ends on `Type /compact, then send this:` with one fenced block.
 3. Type `/compact`, then paste the block. The thread reads its files back in and carries on,
@@ -71,6 +75,14 @@ A cycle, from the user's side:
 The size is a minimum: the thread never pauses under it, and past it pauses at its first
 opportune moment, which may be well past. A form it cannot read, such as a bare `300`, sets
 nothing and is answered with the forms above.
+
+A thread may also start the skill itself, with the Skill tool, where the user or its prompt asks for
+it by name, as the first line of an executioner's handoff does and `/execution-runbook` does for its
+own thread, or where the user asks in their own words that the thread be made ready for a
+compaction, which is `now`. It is the same run: the thread's id and the skill's folder are filled
+in, the measure is pre-approved, and the harness attaches the text again after a summary (tested
+2026-12-03 on Claude Code 2.1.334). A thread never starts it on its own judgment, whatever its
+context holds. Run again with no size, typed or started, it keeps the minimum the note records.
 
 It sets no model and no effort: the thread prepares its own pause on the ones it works at. A
 `model` field would hold for the one turn the command opens, not for the pauses that follow, and
@@ -108,23 +120,28 @@ moved, as `/autocompact` moves it, the minimum is moved with it by hand.
 - Writes the rule into the thread's note, `~/.claude/plans/compact-prep/<thread id>.md`, the one
   place a resume starts from, with the path of this skill's text, which the thread reads again
   after a summary that has not brought it back.
-- From then on the thread measures at each whole point, between the steps of its work and before
-  it ends a turn, and says nothing while it is under the minimum. Between steps the measure goes
-  out with the next step's first call, so that it costs no round of its own: every round reads
-  the whole context again.
+- From then on the thread measures at each whole point, between the steps of its work and before it
+  ends a turn, and says nothing while it is under the minimum. Between steps the measure goes out
+  with the next step's first call, so that it costs no round of its own: every round reads the whole
+  context again. The turn that closes the thread's work takes none, there being nothing ahead to
+  prepare for.
 - Past the minimum it pauses at the first point where its own step is whole, nothing in flight
   needs it before it ends, and no exchange lives in the context alone. Asked while it is mid-step,
   it says what it finishes first and about how long, writes its state at once, and pauses at the
   step's end.
-- At a pause it writes down what only its context holds, records what is in flight with how
-  to read each result from disk, and checks the real state with read-only commands. A thread that
-  keeps its state in a file of its own, a plan, a ledger or a handoff, brings that file current,
-  and its note names the files to read and their order; a thread with none keeps its state in the
-  note. A state file kept in a scratchpad or another temporary folder is moved beside the note
-  first, once, where a reboot does not reach it.
+- At a pause it writes down what only its context holds, records what is in flight with how to read
+  each result from disk, and checks the real state with read-only commands. A thread that keeps its
+  state in a file of its own, a plan, a ledger or a handoff, brings that file current, and its note
+  names the files to read and their order; a thread with none keeps its state in the note, under the
+  paths of what its prompt had it read first, a plan's sections or a handoff's files, which a resume
+  reads again. A state file kept in a scratchpad or another temporary folder is moved beside the
+  note first, once, where a reboot does not reach it.
 - It writes no line for `/compact` to carry: everything such a line would hold is in the files,
   the report is the last thing the summary reads, and the prompt sends the thread to the files
   whatever the summary says. A line of the user's own after `/compact` still steers the summary.
+- The report goes to the user and to no other thread: a message about a pause would start a turn in
+  the thread that got it, with nothing for it to do. A thread that reports to another when its work
+  is done, as a plan's milestone thread does, sends that report as its prompt says.
 - While paused it builds on nothing that arrives: a task's notice or another thread's message is
   recorded, what frees something another thread waits on is done, and the last lines are given
   again. Its own prompt arriving before any compaction is no word to carry on: it is answered in
@@ -136,17 +153,31 @@ moved, as `/autocompact` moves it, the minimum is moved with it by hand.
 
 ## The limits
 
-- **The rule is one the thread keeps, not a mechanism of the harness.** After a compaction it
-  rests on this skill's text, which the harness attaches again after a summary (the most recent
-  run of each skill, to its first 5,000 tokens, which is why `SKILL.md` is kept well under that),
-  and on the note. The text does not always come back: on two projects it was missing after 5 of
-  21 compactions, for a cause not found. After the user's `/compact` the prompt then brings it
-  back by way of the note, which gives its path; after a compaction of the harness's own nothing
-  does, and the rule has lapsed until `/compact-prep` is typed again, which sets it at any time.
-  A hook that measured for the thread would hold it more surely, and is not part of this skill.
+- **The rule is one the thread keeps, not a mechanism of the harness.** After a compaction it rests
+  on this skill's text, which the harness attaches again after a summary (the most recent run of
+  each skill, to its first 5,000 tokens, which is why `SKILL.md` is kept well under that), and on
+  the note. The text does not always come back: on two projects it was missing after 5 of 21
+  compactions. The likely cause is a restart of the thread's process between the skill's run and the
+  compaction, as when the editor is reloaded: tested 2026-12-03, the text came back where the run
+  and `/compact` were in one process, typed or started by the thread, and did not where the thread
+  was resumed in a new process between them; four of the five misses show signs of such a restart in
+  that stretch, and the fifth is the next compaction of a thread that had already lost the text.
+  After the user's `/compact` the prompt then brings it back by way of the note, which gives its
+  path; after a compaction of the harness's own nothing does, and the rule has lapsed until
+  `/compact-prep` is typed again, which sets it at any time, keeps the minimum the note records, and
+  is worth doing after a restart. A hook that measured for the thread would hold it more surely, and
+  is not part of this skill.
 - **Each measure is a command.** It is pre-approved for the turn the skill opens. In a thread
   whose permission mode asks about each command, later measures are asked about too; the thread
   then says once which command the rule needs allowed.
+- **In a permission mode that asks, a start by the thread and the note's write are asked about.**
+  The start, because the skill names tools of its own: `Skill(compact-prep)` in the settings' allow
+  list lets it go unasked, and so does the same entry in the `allowed-tools` of a skill that starts
+  it, as `/execution-runbook` has it; a start with a size, as a run's minimum gives a milestone's
+  thread, takes `Skill(compact-prep *)`, Claude Code's form for a skill started with arguments. The
+  write, because the note is under `~/.claude`, a protected folder that no rule pre-approves a write
+  in. Auto mode asked about neither (tested 2026-12-03). In plan mode nothing is set, since a thread
+  there may write its plan file alone.
 - **A compaction the harness makes under the minimum finds nothing prepared,** as it may for a
   thread left idle for an hour or more: the note then holds the rule alone, and the thread has
   the summary to go on. On two projects the harness compacted an idle thread only from about
@@ -162,13 +193,29 @@ moved, as `/autocompact` moves it, the minimum is moved with it by hand.
 
 ## With the other skills
 
-- `/executioner` and `/executioner-guide` keep their own Clear line, which says at every message
-  whether their window may be cleared and what its context holds, read with the same script. A
-  clear suits those two, since the plan file is their whole state; this skill is for a thread
-  that works long between replies, or holds what a clear would lose. It shares the executioner's
-  `tail.mjs` and changes nothing of either skill.
-- `/commit` is untouched by it: a pause commits nothing, and an uncommitted change is recorded by
-  its paths for the resume.
+- `/executioner` puts every milestone's thread under the rule: each milestone's block opens with one
+  line, the same at every handoff, that has the thread start this skill before its first read where
+  the project has it, and work on without it where it has not. The thread pauses in its own window,
+  and nothing is owed in the executioner's, where a "Continue" on a paused thread is answered with
+  what to type there and no review. A project without this skill runs as before, and a run goes
+  without it on the user's word to the executioner, installed or not, as suits a run left
+  unattended, where a paused thread would wait. The reason is a measurement: on two projects 13 of
+  14 milestone threads passed 300,000 tokens and 8 were compacted, 17 times in all, 6 of them by the
+  harness unasked (2026-12-03).
+- `/executioner-guide` puts the same line above a milestone it has run out of order.
+- `/execution-runbook` writes that line into the plan's §0, says in its report whether this skill is
+  installed, and starts it for its own thread before its survey, outside plan mode: its three
+  measured runs ended at about 370,000 to 580,000 tokens, each at or past the harness's line.
+- The executioner's and the guide's own threads are not put under it. They keep their Clear line,
+  which says at every message whether their window may be cleared and what its context holds, read
+  with the same script: a clear suits those two, since the plan file is their whole state, and a
+  pause asked for there names the clear as the better route. This skill is for a thread that works
+  long between replies, or holds what a clear would lose. It shares the executioner's `tail.mjs`,
+  which leaves a typed `/compact-prep` out of what it takes for a thread's first message.
+- `/commit` is never run under it: it is the first thing in a fresh thread and ends with its
+  release, and none of 92 such threads on two projects was compacted, 6 of them having passed
+  300,000 tokens (2026-12-03). A pause in any other thread commits nothing, and an uncommitted
+  change is recorded by its paths for the resume.
 
 ## Keeping a copy current
 
