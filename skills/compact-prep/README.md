@@ -1,0 +1,188 @@
+# compact-prep
+
+A `/compact-prep` skill for Claude Code. It puts the thread it runs in under a standing rule: the
+thread measures its own context at each whole point of its work and, once that has passed a
+minimum size, pauses for a compaction at an opportune moment, with everything it needs written to
+a file, the real state checked, and the one prompt to send once `/compact` has run. It is typed
+once in a thread; the rule then stands across every compaction the thread pauses for. It never
+compacts, commits or stops anything: `/compact` is the user's to type.
+
+It is the generic form of what one long run's thread did, on its user's request, before each of
+its last compactions by hand: it brought its ledger current, recorded what was in flight, checked
+the real state against what it remembered, and handed over what to type and what to send after.
+The earlier compactions of that thread had been a bare `/compact`, carried only by a rule in the
+run's prompt to read its files again after every summary. This skill carries both, and adds the
+measure that starts the pause without being asked.
+
+## Install
+
+Link the folder into the project and run `/compact-prep` in the thread to be compacted. The
+executioner skill goes beside it, as a link or a copy of the same kind, since the context is
+measured with the executioner's `tail.mjs`. A link runs the skill as this repository has it, with
+no copy to keep current, and is kept out of the project's history.
+
+Run these from the root of this repository, the Claude-Skills clone, not from the project.
+`/path/to/project` is the root of the project that gets the skill:
+
+```bash
+mkdir -p /path/to/project/.claude/skills
+ln -sn "$PWD/skills/compact-prep" /path/to/project/.claude/skills/compact-prep
+echo .claude/skills/compact-prep >> /path/to/project/.git/info/exclude
+```
+
+With `/link-skill`, the three lines are one command: `/link-skill compact-prep /path/to/project`
+from the clone, or `/link-skill compact-prep` from the project; both skills go in one run as
+`/link-skill executioner compact-prep /path/to/project`, and a bare `/link-skill` in the project
+links them with the rest.
+
+A copy, for a project's own version, also from the root of the Claude-Skills clone:
+
+```bash
+mkdir -p /path/to/project/.claude/skills
+cp -R skills/compact-prep /path/to/project/.claude/skills/compact-prep
+```
+
+A link or copy at `~/.claude/skills/compact-prep` works in every project where the executioner
+is at the user level beside it; the repository's [Install](../../README.md#install) says when the
+user level suits.
+
+## Usage
+
+```
+/compact-prep            pause for a compaction once the context passes 300,000 tokens
+/compact-prep 0.3        the same size, in millions of tokens
+/compact-prep 300k       the same, in thousands
+/compact-prep 300,000    the same, written out; 300000 too
+/compact-prep now        pause at the nearest whole point, whatever the size
+/compact-prep off        lift the rule
+```
+
+A cycle, from the user's side:
+
+1. `/compact-prep`, once. Under the minimum the thread answers with one line, `Watching: this
+   thread pauses for a compaction once its context passes 300,000 tokens. It holds 131,000 now.`,
+   and works on. Typed before a fresh thread's first prompt, it has the rule standing from the
+   first read: a thread handed a long prompt can pass the minimum within its first turn.
+2. Past the minimum the thread reaches a whole point, prepares and stops. Its message opens
+   `Paused for a compaction` and ends on `Type /compact, then send this:` with one fenced block.
+3. Type `/compact`, then paste the block. The thread reads its files back in and carries on,
+   still under the rule, until the next pause.
+
+The size is a minimum: the thread never pauses under it, and past it pauses at its first
+opportune moment, which may be well past. A form it cannot read, such as a bare `300`, sets
+nothing and is answered with the forms above.
+
+It sets no model and no effort: the thread prepares its own pause on the ones it works at. A
+`model` field would hold for the one turn the command opens, not for the pauses that follow, and
+a change of model reads the whole context again with no cache, where the context is largest.
+
+## Choosing the size
+
+The minimum has to leave work to do above what the thread holds once it has read itself back in,
+and room below the harness's own line, where the harness compacts without asking: with its
+auto-compact window at the default of 400,000 tokens, that compaction runs at about 367,000
+(2026-12-03). The measure reads low besides, being taken at the thread's last reply: by
+under 6,000 tokens as a rule and by 19,000 at most, against the harness's own count at one
+project's compactions. That leaves a minimum of 300,000 some 50,000 to 65,000 tokens of room,
+not 100,000. The default of 300,000 was measured on the run this skill comes from (2026-12-03),
+a thread that held between 109,000 and 200,000 tokens once it had resumed, with its ledger
+writes taken as its whole points:
+
+| | Minimum 200,000 | Minimum 300,000 |
+|---|---|---|
+| Work between a resume and the next pause | about 70,000 tokens | about 170,000 tokens |
+| Where the pause would have come, median | 233,000 | 321,000 |
+| Where it would have come latest | 355,000 | 439,000 |
+| Stretches the harness's line would have ended first | 0 of 23 | 1 of 20 |
+
+Its context grew by a median of 11,000 tokens from one whole point to the next, and by more than
+100,000 in 8 of 280. A pause the table puts past 367,000 is one the harness reaches first. A
+thread that resumes small can take a smaller minimum, such as `0.2`; a minimum at or past the
+harness's line never brings a pause, since the harness compacts first; and where that line is
+moved, as `/autocompact` moves it, the minimum is moved with it by hand.
+
+## What a run does
+
+- Measures the thread's context from its transcript, with the executioner's `tail.mjs --size`,
+  and sets nothing where that prints no size.
+- Writes the rule into the thread's note, `~/.claude/plans/compact-prep/<thread id>.md`, the one
+  place a resume starts from, with the path of this skill's text, which the thread reads again
+  after a summary that has not brought it back.
+- From then on the thread measures at each whole point, between the steps of its work and before
+  it ends a turn, and says nothing while it is under the minimum. Between steps the measure goes
+  out with the next step's first call, so that it costs no round of its own: every round reads
+  the whole context again.
+- Past the minimum it pauses at the first point where its own step is whole, nothing in flight
+  needs it before it ends, and no exchange lives in the context alone. Asked while it is mid-step,
+  it says what it finishes first and about how long, writes its state at once, and pauses at the
+  step's end.
+- At a pause it writes down what only its context holds, records what is in flight with how
+  to read each result from disk, and checks the real state with read-only commands. A thread that
+  keeps its state in a file of its own, a plan, a ledger or a handoff, brings that file current,
+  and its note names the files to read and their order; a thread with none keeps its state in the
+  note. A state file kept in a scratchpad or another temporary folder is moved beside the note
+  first, once, where a reboot does not reach it.
+- It writes no line for `/compact` to carry: everything such a line would hold is in the files,
+  the report is the last thing the summary reads, and the prompt sends the thread to the files
+  whatever the summary says. A line of the user's own after `/compact` still steers the summary.
+- While paused it builds on nothing that arrives: a task's notice or another thread's message is
+  recorded, what frees something another thread waits on is done, and the last lines are given
+  again. Its own prompt arriving before any compaction is no word to carry on: it is answered in
+  one line, and the thread stays paused.
+- After any summary, the user's or the harness's, the thread reads its note first, and takes a
+  file over the summary where the two disagree. Where the harness compacted before a pause the
+  thread had announced, it says in one line that no `/compact` is due; and a `now` that finds
+  the thread just compacted prepares nothing and says so.
+
+## The limits
+
+- **The rule is one the thread keeps, not a mechanism of the harness.** After a compaction it
+  rests on this skill's text, which the harness attaches again after a summary (the most recent
+  run of each skill, to its first 5,000 tokens, which is why `SKILL.md` is kept well under that),
+  and on the note. The text does not always come back: on two projects it was missing after 5 of
+  21 compactions, for a cause not found. After the user's `/compact` the prompt then brings it
+  back by way of the note, which gives its path; after a compaction of the harness's own nothing
+  does, and the rule has lapsed until `/compact-prep` is typed again, which sets it at any time.
+  A hook that measured for the thread would hold it more surely, and is not part of this skill.
+- **Each measure is a command.** It is pre-approved for the turn the skill opens. In a thread
+  whose permission mode asks about each command, later measures are asked about too; the thread
+  then says once which command the rule needs allowed.
+- **A compaction the harness makes under the minimum finds nothing prepared,** as it may for a
+  thread left idle for an hour or more: the note then holds the rule alone, and the thread has
+  the summary to go on. On two projects the harness compacted an idle thread only from about
+  200,000 tokens up: in 13 of 44 waits of fifty minutes or more between that size and 300,000,
+  and in none of 93 under it (2026-12-03). `"idleCompaction": false` in Claude Code's settings
+  stops it; a minimum of `0.2` has the thread paused before it gets there, at the cost in work
+  between pauses that the table above shows.
+- **A step longer than the room under the harness's line overruns it,** as one stretch in 20 of
+  the measured run would have at the default. The harness then compacts first, and the thread
+  resumes from the files as they stood at its last whole point.
+- **The thread reads the size's form itself,** there being no script of the skill's own; the
+  `Watching:` line gives the size back in full, so a misreading shows at once.
+
+## With the other skills
+
+- `/executioner` and `/executioner-guide` keep their own Clear line, which says at every message
+  whether their window may be cleared and what its context holds, read with the same script. A
+  clear suits those two, since the plan file is their whole state; this skill is for a thread
+  that works long between replies, or holds what a clear would lose. It shares the executioner's
+  `tail.mjs` and changes nothing of either skill.
+- `/commit` is untouched by it: a pause commits nothing, and an uncommitted change is recorded by
+  its paths for the resume.
+
+## Keeping a copy current
+
+This repository is the baseline; a project that links the skill runs the baseline itself and needs
+none of this. The frontmatter's `metadata.baseline` is the date of the baseline a copy was adapted
+from. A copy has nothing of its own but the rules a project adds, so compare the file whole, from
+the root of the Claude-Skills clone, with `/path/to/project` as the root of the project that holds
+the copy:
+
+```bash
+COPY=/path/to/project/.claude/skills/compact-prep
+grep -n '^  baseline:' skills/compact-prep/SKILL.md "$COPY/SKILL.md"
+diff skills/compact-prep/SKILL.md "$COPY/SKILL.md"
+```
+
+Differences that are the project's own additions stay; the rest is drift to carry over, after
+which the copy's `metadata.baseline` is set to this file's.

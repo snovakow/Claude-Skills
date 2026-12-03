@@ -2,8 +2,9 @@
 Claude skills to accelerate and enhance project workflow by compiling plans into precise execution
 plans, running those plans milestone by milestone from a manager thread, thinking about and changing
 them from a companion thread while they run, autonomously analyzing, staging, and committing
-workspace changes, deploying a clean build of a project to its live folder, and linking any of the
-skills into a project, or out of it, with one command.
+workspace changes, deploying a clean build of a project to its live folder, pausing a long thread
+for a compaction at an opportune moment with its state on file, and linking any of the skills into
+a project, or out of it, with one command.
 
 ## Skills
 
@@ -40,6 +41,14 @@ skills into a project, or out of it, with one command.
   and uncommitted work are never touched. It is linked, never adapted: a project whose deploy is
   more than its build adds the rest in a settings file of its own. See its
   [README](skills/deploy/README.md).
+- [compact-prep](skills/compact-prep/) — `/compact-prep`, typed once in a thread, has it measure
+  its own context at each whole point of its work and, past a minimum size, 300,000 tokens unless
+  one is given, pause for a compaction at an opportune moment: what only its context holds is
+  written to the thread's state file, or to its note where it keeps none, the real state is
+  checked, and the message ends by asking for `/compact` and giving the one prompt to send after
+  it. The rule stands across every compaction the thread pauses for. It never compacts, commits or
+  stops anything, and measures with the executioner's script, which goes beside it. See its
+  [README](skills/compact-prep/README.md).
 - [link-skill](skills/link-skill/) — `/link-skill` links a skill of this clone into a project's
   `.claude/skills` and keeps the link out of the project's history, from the clone or from the
   project, with the arguments worked out from where it runs. With nothing after it, it links

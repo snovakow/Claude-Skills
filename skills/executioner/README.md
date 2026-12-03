@@ -247,6 +247,9 @@ replaced by `-`.
   frontmatter sets where it declares them, which no release step need name, and the next turn
   reads the changelog section it wrote and its report's tail for what it corrected, what it
   reported and left, and what the user decided in it.
+- `/compact-prep` measures the context of the thread it runs in with this skill's
+  `tail.mjs --size`, and goes beside it for that, as a link or a copy of the same kind. It reads
+  the size from the line the script prints, so a change to that line is a change to both skills.
 
 ## Keeping a copy current
 
