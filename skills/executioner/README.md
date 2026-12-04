@@ -50,14 +50,27 @@ runs in place of any project's own `executioner`, which would then need a name o
 repository's [Install](../../README.md#install) says when it suits.
 
 The skill runs by hand only, on the model and effort the user sets, and its setup message says what
-its work calls for, a judgment made from the plan and never the strongest model by default: Opus,
-and Fable, where available and with Opus as its fallback, only where the plan's reviews would
-clearly benefit; high for the setup and from the first handoff, with the few reviews the plan
-names at xhigh, and xhigh for a setup that must write §0 or reconcile the plan with the tree. Max is
+its work calls for, a judgment made from the plan: the strongest model any thread it has yet to
+review runs on, the milestones not yet reviewed and the verification's after them, Fable being
+given as where available with Opus as its fallback, and Opus where none runs on a stronger. The
+executioner reviews that work, answers its threads' questions as the user's word and recommends on
+what it puts to the user, none of which is left to a weaker model than did the work; a review turn
+that finds the thread it reviews ran on a stronger model than its own stops and says so. Its other
+turns write little, so the stronger model adds little while its window is cleared as its Clear
+line says (measured 2026-12-04 on a run of Fable milestones at API prices, the executioner's
+context between 54,000 and 165,000 tokens: its turns came to about $1.70 a milestone on Opus and
+would have come to about $3 on Fable, beside $16 to $29 for each milestone's thread), and much on
+a context left to grow: the eight turns that each wrote a never-cleared executioner's 400,000 to
+660,000 tokens again after a lapsed cache come to $26 to $42 on Opus and to $51 to $84 on Fable.
+The effort is high for the setup and from the first handoff, with the few reviews the plan names
+at xhigh, and xhigh for a setup that must write §0 or reconcile the plan with the tree. Max is
 never dictated: Fable at max is the heaviest setting there is, and the effort is decided from the
-plan at run time rather than fixed in the skill. A change of model is made at the setup or in a
-window just cleared: a prompt cache is one model's own, so the first request after a change writes
-the thread's whole context to the cache again. Its `allowed-tools` pre-approve, for the invoking
+plan at run time rather than fixed in the skill. A thread keeps one model from its first message
+to its clear: a prompt cache is one model's own, so the first request after a change of model
+writes the thread's whole context to the cache again, where a change of effort writes nothing
+again. So the model is set before the command that starts or resumes the run, the Clear line
+naming it, and is never changed for a setup or a turn and changed back, while the effort follows
+the flow turn by turn. Its `allowed-tools` pre-approve, for the invoking
 turn, read-only git, the scripts below, and the listing of and messages to other threads; the
 later turns run under the thread's permission mode, which is why plan mode is the fit: it holds
 the thread to the same limits. The plan's folder, `~/.claude/plans`, is a protected one that no
@@ -172,10 +185,12 @@ run, and each message says which may close and which stay, by the names their ta
 with what it waits on, so that the open tabs show where the run is. A milestone thread's window
 closes when a CLEAR review tells the thread it is finished, a release's or a change's when its
 "Done" is confirmed; this thread's and the guide's stay until the message that closes the plan,
-and a window just opened goes by its step's name until the harness titles it. A window not named
-closed is still live. A "Done" for one already closed, or with nothing out, and a message that
-asks nothing, such as a thread's one line sent here on its closing word, are answered with what
-is still out, in the words it was handed over with, the Clear line and the windows line again,
+and quotation marks are kept for a title a tab shows: a window the step has yet to open, or one
+not yet titled, is named in plain words, as `the thread you open for the release`, and never by a
+name of the executioner's making, which would read as a title the tab will not show. A window not
+named closed is still live. A "Done" for one already closed, or with nothing out, and a message
+that asks nothing, such as a thread's one line sent here on its closing word, are answered with
+what is still out, in the words it was handed over with, the Clear line and the windows line again,
 and nothing else, since a reply that names only what the flow waits on reads as a word to type
 now.
 
@@ -201,17 +216,17 @@ neither what the context costs at every turn nor what a clear saves. A clear spe
 written to the prompt cache at twice the price of fresh input, and once more where the thread then
 waits out the cache's hour; what it sheds is saved at every request after, and in full at every turn
 that follows a lapsed cache, as this thread's turns do while a milestone runs. So a clear is worth
-making, and the line says so, once it would shed 100,000 tokens or more, about what a resume reads,
-or once the context is within 67,000 of the size at which the harness summarises a thread unasked,
-about 367,000 on its default window. Where a clear would shed under 50,000 tokens the line says
-instead that there is nothing to gain yet, with the size and no command, so the message that ends a
-setup or a resume never offers to spend that reading again, and neither does the first message after
-a summary. Whether to clear is the user's choice. Where the auto-compact window for the thread's
-model is under a million tokens, the size script also gives the sentence that has the user type
-`/autocompact 1m`, which the message puts above the Clear line with its command in a block of its
-own, typed once in this window, unless the run goes without `/compact-prep`: the setting is the
-model's, for every thread on the machine, and a milestone thread with no rule to pause it would then
-run on to a full window.
+making, and the line says so, once it would shed 100,000 tokens or more, about what a resume reads.
+Under that the line says instead that there is nothing to gain yet, with the size and no command:
+a line that allows a clear and gives its command reads at a glance as an instruction, so both are
+given only once a clear is worth making, and the message that ends a setup or a resume never
+offers to spend that reading again, nor does the first message after a summary. Whether to clear
+is the user's choice, and the command is given to a user who asks for it. Where the auto-compact
+window for the thread's model is under a million tokens, the size script also gives the sentence
+that has the user type `/autocompact 1m`, which the message puts above the Clear line with its
+command in a block of its own, typed once in this window, unless the run goes without
+`/compact-prep`: the setting is the model's, for every thread on the machine, and a milestone thread
+with no rule to pause it would then run on to a full window.
 
 The harness's own summaries reach this thread more than any other, since it sits idle while each
 milestone runs: once a thread of 200,000 tokens or more has sat for 54 minutes the harness writes a
