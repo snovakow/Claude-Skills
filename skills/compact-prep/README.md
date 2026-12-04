@@ -227,10 +227,11 @@ minimum at or past the harness's line never brings a pause, since the harness su
   from 67,000 short of the harness's line too, where a size was given that the window does not allow
   or the thread has moved to a model on a smaller window. A minimum the note records as the default
   it works out again at every measure, from the model the thread then runs on and the harness's
-  line, and an event from inside a subagent it leaves alone. The thread measures once itself after
-  any summary and before a turn that ends on a wait, and the hook answers that measure; where no
-  answer comes, the hook is not running, and the thread measures at each whole point as it did
-  before there was one.
+  line, and an event from inside a subagent it leaves alone. A rule line with no number, `minimum
+  tokens, the default.`, it reads as the default: one thread wrote its line so on 2026-12-04 and was
+  watched by nothing until the hook read it. The thread measures once itself after any summary and
+  before a turn that ends on a wait, and the hook answers that measure; where no answer comes, the
+  hook is not running, and the thread measures at each whole point as it did before there was one.
 - Past the minimum it puts its state on file at once, since the harness may summarise it before a
   whole point comes, and pauses at the first point where its own step is whole, nothing in flight
   needs it before it ends, and no exchange lives in the context alone. Where only its last steps and

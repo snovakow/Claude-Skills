@@ -520,10 +520,13 @@ if (args.includes('--watch')) {
     }
     const notePath = join(homedir(), '.claude', 'plans', 'compact-prep', `${id}.md`);
     const note = id ? readFileSync(notePath, 'utf8') : '';
-    const rule = /^Rule: \/compact-prep, minimum ([\d,]+) tokens(, the default)?/m.exec(note);
+    // The number may be missing where no size was given: a thread has written the line as
+    // `minimum tokens, the default.` and was then watched by nothing (2026-12-04). Such a line
+    // is the default's, which is worked out here whatever number the line holds.
+    const rule = /^Rule: \/compact-prep, minimum (?:([\d,]+) )?tokens(, the default)?/m.exec(note);
     if (!rule) process.exit(0); // no rule stands for this thread
-    const noted = Number(rule[1].replace(/,/g, ''));
-    const byDefault = Boolean(rule[2]); // no size was given: the number is the default as it stood when written
+    const byDefault = Boolean(rule[2]) || !rule[1]; // no size was given: the number is the default as it stood when written
+    const noted = rule[1] ? Number(rule[1].replace(/,/g, '')) : MINIMUM;
     const skillText = /Its text is (\S+\.md)/.exec(note)?.[1];
     if (event.hook_event_name === 'PreCompact') {
       // What a PreCompact hook prints becomes instructions for the summary, the harness's own or
