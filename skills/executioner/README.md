@@ -238,7 +238,7 @@ every request re-reads its whole context, what it holds of the plan in it: on a 
 milestones with seven released, measured 2026-11-30, their rows and sections were about a third of
 the plan.
 
-`scripts/tail.mjs` finds and reads another thread's transcript, and changes nothing. `--find
+`scripts/tail.mjs` finds and reads another thread's transcript, and writes only its log. `--find
 "<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed holds the
 words, newest first, leaving this thread's own out, each with the name its tab shows, and marks the
 ones where that is the thread's first message, as a milestone thread's prompt is, a command run
@@ -253,16 +253,24 @@ tokens it held at the thread's last reply, how many more or fewer that is than t
 turn ended with, which for this thread and the guide is the setup or the resume, the two sizes at
 which the harness summarises a thread unasked, its line, worked out from the auto-compact window the
 settings give for the thread's model, and the size from which it summarises a thread that sits idle,
-the minimum `/compact-prep` takes for the thread where none is given, and how often the context has
-been summarised; with no thread id after it, it reads the thread it runs in, which is how the
-executioner and the guide read their own for the Clear line, and with one, the thread named, which
-is how `/compact-prep` has a thread measure itself. `--watch` is a hook, which the harness runs with
-the event on its input. With nothing after it, it is that skill's: after a tool call it tells the
-thread the event names once its context has passed the minimum its note records, or come within
-67,000 tokens of the harness's line, and before and after a summary it sends the thread to its note.
-With `executioner` or `executioner-guide` and the skills' folder after it, it is this skill's or the
-guide's: before and after a summary it sends the thread to its skill's file, the plan and its own
-last message, and after a tool call it speaks only within 67,000 tokens of the harness's line.
+the minimum `/compact-prep` takes for the thread where none is given, raised by what the thread held
+past 100,000 tokens at the measure it marked `--resumed` after its last summary, with the sentence
+that has the user type `/autocompact 1m` where that window is under a million tokens, and how often
+the context has been summarised; with no thread id after it, it reads the thread it runs in, which
+is how the executioner and the guide read their own for the Clear line, and with one, the thread
+named, which is how `/compact-prep` has a thread measure itself. `--window <model>...` prints the
+auto-compact window the settings give each model, named by its family as a Model line names it, with
+the same sentence for each that is under a million tokens, since the setting is each model's own and
+each machine's. `--watch` is a hook, which the harness runs with the event on its input. With
+nothing after it, it is that skill's: after a tool call it tells the thread the event names once its
+context has passed its minimum, the one its note records raised as `--size` raises it, or come
+within 67,000 tokens of the harness's line, and before and after a summary it sends the thread to
+its note. With `executioner` or `executioner-guide` and the skills' folder after it, it is this
+skill's or the guide's: before and after a summary it sends the thread to its skill's file, the plan
+and its own last message, and after a tool call it speaks only within 67,000 tokens of the harness's
+line. Either way the line that follows a summary comes again at the first tool call after it, the
+one event the harness has been seen to run a skill's hook for across a summary, and each event that
+shows the hook a summary is a line in its log, `~/.claude/plans/compact-prep/summaries.log`.
 Transcripts live under `~/.claude/projects/<folder>`, the folder being the working directory with
 every character that is not a letter or a digit replaced by `-`.
 

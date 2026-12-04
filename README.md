@@ -43,13 +43,13 @@ a project, or out of it, with one command.
   [README](skills/deploy/README.md).
 - [compact-prep](skills/compact-prep/) — `/compact-prep`, typed once in a thread, or started by the
   thread where a milestone's handoff or the user asks for it, has a hook of the skill's measure its
-  context after every tool call and, past a minimum size, 500,000 tokens on Fable and 400,000 on
-  Opus unless one is given or the harness would summarise the thread sooner, has the thread pause
-  for a compaction at an opportune moment: what only its context holds is written to the thread's
-  state file, or to its note where it keeps none, the real state is checked, and the message ends by
-  asking for `/compact` and giving the one prompt to send after it. The rule stands across every
-  compaction the thread pauses for. It never compacts, commits or stops anything, and measures with
-  the executioner's script, which goes beside it. See its [README](skills/compact-prep/README.md).
+  context after every tool call and, past a minimum size, 400,000 tokens unless one is given or the
+  harness would summarise the thread sooner, has the thread pause for a compaction at an opportune
+  moment: what only its context holds is written to the thread's state file, or to its note where it
+  keeps none, the real state is checked, and the message ends by asking for `/compact` and giving
+  the one prompt to send after it. The rule stands across every compaction the thread pauses for. It
+  never compacts, commits or stops anything, and measures with the executioner's script, which goes
+  beside it. See its [README](skills/compact-prep/README.md).
 - [link-skill](skills/link-skill/) — `/link-skill` links a skill of this clone into a project's
   `.claude/skills` and keeps the link out of the project's history, from the clone or from the
   project, with the arguments worked out from where it runs. With nothing after it, it links
