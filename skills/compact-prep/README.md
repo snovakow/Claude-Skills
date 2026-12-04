@@ -51,9 +51,8 @@ user level suits.
 ## Usage
 
 ```
-/compact-prep            pause for a compaction once the context passes the default minimum:
-                         500,000 tokens on Fable, 400,000 on Opus, or 300,000 on either while
-                         the harness's window is at its default
+/compact-prep            pause for a compaction once the context passes the default minimum,
+                         400,000 tokens, or 300,000 while the harness's window is at its default
 /compact-prep 0.4        a minimum of 400,000, in millions of tokens
 /compact-prep 400k       the same, in thousands
 /compact-prep 400,000    the same, written out; 400000 too
@@ -64,13 +63,12 @@ user level suits.
 A cycle, from the user's side:
 
 1. `/compact-prep`, once. Under the minimum the thread answers with one line, `Watching: this thread
-   pauses for a compaction once its context passes 300,000 tokens. It holds 131,000 now.`, and works
-   on; where the harness's own line holds the minimum well under the model's own, as on Fable at the
-   default window, a second sentence gives the command that moves it. Typed before a fresh thread's
-   first prompt, it has the rule standing from the first read: a thread handed a long prompt can
-   pass the minimum within its first turn. The executioner's script does not take the command for
-   the thread's first message, so a milestone's prompt pasted after it is still found by its opening
-   words.
+   pauses for a compaction once its context passes 400,000 tokens. It holds 131,000 now.`, and works
+   on; where the harness's auto-compact window is under a million tokens, a second sentence has the
+   user type the `/autocompact` that sets it. Typed before a fresh thread's first prompt, it has the
+   rule standing from the first read: a thread handed a long prompt can pass the minimum within its
+   first turn. The executioner's script does not take the command for the thread's first message, so
+   a milestone's prompt pasted after it is still found by its opening words.
 2. Past the minimum the thread reaches a whole point, prepares and stops. Its message opens
    `Paused for a compaction` and ends on `Type /compact, then send this:` with one fenced block.
 3. Type `/compact`, then paste the block. The thread reads its files back in and carries on,
@@ -95,35 +93,63 @@ a change of model reads the whole context again with no cache, where the context
 
 ## Choosing the size
 
-With no size given the minimum follows the thread's model: 500,000 tokens on Fable, 400,000 on Opus
-and Sonnet and 300,000 on any other, or 67,000 under the harness's own line where that is less. The
-measure prints it, worked out from the model the thread's last request ran on, so the skill's text
-holds no arithmetic and a thread moved to another model is measured by that one. The line is where
-the harness summarises a thread without asking, some 33,000 tokens under its auto-compact window:
-about 367,000 on the default window of 400,000, which a model with a window of a million tokens is
-given, as Fable and Opus both are, and about 967,000 on a window of a million (Claude Code's
-documentation, 2026-12-04; 368,332 measured that day on Fable and 369,185 the day before on Opus).
-So the default is 300,000 on either model until the window is raised. On Fable the thread's first
-line says so, with the command that raises it: `/autocompact 700k`, typed once in a window on the
-model, is saved for that model in the user's settings, moves the line to about 667,000 and leaves a
-minimum of 500,000 some 167,000 of room; a larger window, up to `1m`, serves as well, since the
-minimum does the pacing and a window costs nothing until it is filled. On Opus the line holds the
-default only 100,000 under the model's own, which the replay below prices at two points in a
-hundred, so the first line says nothing of it; `/autocompact 500k` or more, typed in a window on
-Opus, gives its threads their 400,000. The setting is each model's own, so a run whose milestones
-fall back from Fable to Opus wants it on both. `autoCompactWindow` in a project's settings does the
-same for one project. The harness's own compaction is best kept as the backstop it then is, and not
-turned off: with auto-compact off, a thread that reaches its model's window stops there on `Context
-limit reached`, mid-step, until `/compact` or `/clear` is typed.
+The size is chosen for the work and not for the price. A context is read again whole at every
+request, and what it holds past the work in hand crowds that work: a thread that runs task after
+task on one context, or one long task on a context left to fill, pays for the filling at every
+request, works less well inside it, and has the most to lose when the harness cuts in. So a thread
+works up to a moderate size, puts its state on file, is summarised, and goes on from a small
+context. A model that can hold a million tokens is not thereby best worked at a million.
 
-The size weighs two costs. A context is read again at every round, at the cached rate while the
-cache is warm: 0.1 of the input price as a rule, 0.05 on Opus 5.5 and 0.025 on Fable 5.2
-(Anthropic's price list, 2026-12-04). A pause costs a summary, then what the summary leaves and the
-files read back in, both written to the cache anew, at twice the input price on the one-hour cache
-a subscription's main thread uses. One milestone's thread, replayed (2026-12-04: Fable 5.2, 63
-requests and 434,000 tokens of growth, summarised once by the harness at 368,332 and back at 130,000
-once it had read 62,000 tokens of files in again), in input-token equivalents, with the output left
-out as the same in every row:
+With no size given the minimum is 400,000 tokens, on any model. A thread that resumes lean, at some
+100,000, then has 300,000 tokens of work ahead of it before the next pause, which would have carried
+the milestone replayed below, 434,000 tokens of growth, to its end with one pause or, its end being
+near, none. A second milestone's thread, the first to run under this default (2026-12-04, Fable
+5.2), bore that out: 38,600 tokens at its start and some 175,000 once it had read its plan and the
+code in, it passed 400,000 after 39 minutes with little left, worked on, and closed at 472,793 ten
+minutes later, never summarised. The measure prints the minimum, worked out from the harness's
+settings as they stand, so the skill's text holds no arithmetic.
+
+The harness's own limit is set as far off as it goes, and the skills say what to type. The harness
+summarises a thread without asking at its line, some 33,000 tokens under its auto-compact window,
+wherever the thread then is: in the middle of a step, with nothing put on file for it. That summary
+is what the rule keeps a thread from, since it loses state and comes at no moment the thread chose,
+so the window wanted is the largest, a million tokens, whatever the minimum: `/autocompact 1m`,
+typed once in a window on the model, which is saved for that model in the user's settings and puts
+the line at about 967,000. It is the pause that keeps a context to a moderate size, and not the
+window: the state is put on file on purpose, the thread pauses at a moment that suits the work, it
+is compacted, and it goes on from the file. Wherever a skill measures a thread whose window is under
+a million, it gives that command to type: `/compact-prep` with its first line and again where the
+minimum is passed, the executioner and the guide above their Clear line, and the executioner in a
+milestone's handoff, for the model the fresh thread runs on (a step may add 67,000 tokens before the
+next measure, the largest measured being 68,231, which is the room the hook keeps under any line).
+The setting is each model's own and each machine's, so it is checked every time and never assumed: a
+window raised in a thread on Fable leaves Opus where it was, and a machine left on the default has
+400,000, which Claude Code sets, and recommends, for a model whose own window is a million tokens,
+as Fable's and Opus's are.
+
+That default did not serve a long thread. Its line is about 367,000 (Claude Code's documentation,
+2026-12-04; 368,332 measured that day on Fable and 369,185 the day before on Opus), which holds a
+minimum to 300,000 and leaves a resumed thread 200,000 tokens of work or less before the next reset,
+and the milestone's thread it caught unprepared (2026-12-04) was back at 130,000 once it had read
+its files in again, 170,000 short of that minimum. A window between the two, as 600,000, only moves
+the same harm to where a thread that works on past its minimum meets it. With the line a million
+tokens off, what keeps a thread from filling the window is the rule itself: past its minimum a
+thread works on only where little of its work is left, and from 100,000 past it the hook says that
+the pause is due whatever is left but the closing report. Under a window that leaves a minimum no
+room, the thread is taken as past its minimum from 67,000 short of the line. `autoCompactWindow` in
+a project's settings sets the window for one project. The harness's own compaction is not turned
+off: with auto-compact off, a thread that reaches its model's window stops there on `Context limit
+reached`, mid-step, until `/compact` or `/clear` is typed.
+
+What the size costs is known, and is not what decides it. A context is read again at every round, at
+the cached rate while the cache is warm: $0.20 a million tokens on Fable 5.2 and on Opus 5.5 alike,
+which is 0.025 and 0.05 of their input prices, and 0.1 of it as a rule (Anthropic's price list,
+2026-12-04). A pause costs a summary, then what the summary leaves and the files read back in, both
+written to the cache anew at twice the input price on the one-hour cache a subscription's main
+thread uses, $16 a million on Fable and $8 on Opus. One milestone's thread, replayed (2026-12-04:
+Fable 5.2, 63 requests and 434,000 tokens of growth, summarised once by the harness at 368,332 and
+back at 130,000 once it had read 62,000 tokens of files in again), in input-token equivalents, with
+the output left out as the same in every row:
 
 | The thread pauses | Pauses | Cached read at 0.025 | at 0.05 | at 0.1 |
 |---|---|---|---|---|
@@ -134,37 +160,56 @@ out as the same in every row:
 | past 400,000 | 1 | 105% | 95% | 85% |
 | past 450,000 | 1 | 115% | 110% | 105% |
 
-At Fable's rate the thread was cheapest never summarised, and every reset cost more than it saved;
-at Opus's, one pause near 350,000 saved 7%; at the common rate one pause between 300,000 and 400,000
-saved about a sixth. A pause near the end is the worst of them, as the last row shows, since nothing
-is left to earn the reset back, which is why a thread with little left works on. The work that pays
-for a reset grows with the reset's cost and shrinks with the reading rate: for this thread about
-190,000 tokens above what it holds once resumed at 0.1, 270,000 at 0.05 and 380,000 at 0.025, which
-puts the pause near 320,000, 400,000 and 510,000 for a thread that resumes at 130,000. The three
-defaults are these, rounded: 300,000, then 400,000 on Opus and Sonnet, whose 5.5 versions read at
-0.05, and 500,000 on Fable. All of it holds while the cache stays warm: a thread that waits past the
-cache's hour holding 500,000 tokens writes them all again at its next round, four resets' worth,
-which is why a wait is prepared for and the harness's idle compaction left on.
+By price alone that thread was cheapest never summarised at Fable's rate, and with one pause near
+350,000 at Opus's; a pause near its end was the worst of them, as the last row shows, since nothing
+is left to earn the reset back, which is why a thread with little left works on. In general a thread
+that pauses at P, resumes at R and grows g tokens a request costs least where P less R is the square
+root of 2g(R + K/r), K being what a reset writes and r the price of a cached read: with a resume of
+90,000 and 7,000 tokens a request, about 440,000 on Fable and 340,000 on Opus. A minimum of 400,000
+costs within two hundredths of either, so the one size is held on both models: they differ in what a
+reset costs, and in nothing the rule turns on. What a resume reads decides more than the size does:
+each token of it is written to the cache anew and carried to the thread's end, so the note names no
+more than the work left needs (the replayed thread read back everything its prompt had first had it
+read, 62,000 tokens, and resumed at 130,000 where the summary alone left 68,000). And all of it
+holds only while the cache stays warm: a thread that waits past the cache's hour holding 500,000
+tokens writes them all again at its next round, which is why a wait is prepared for and the
+harness's idle compaction left on.
 
-Fable and Opus differ here in two things only: what a cached read costs, which sets the default, and
-the window, which `/autocompact` saves for each model apart. The rest is the same on both, as
-measured: the line 33,000 under the window, the one-hour cache a subscription's main thread writes
-to, and the idle summary, which one machine's transcripts show 22 times on Opus and 20 on Fable
-(*The limits*). The hook reads the model from the thread's last request at every measure, so a
+A larger or a smaller minimum is the user's to give, as `/compact-prep 500k`; the window wanted
+stays a million.
+
+A minimum also follows the resume. It counts on a thread that begins its cycle's work lean, at about
+100,000 tokens, and so has the rest of the minimum to work in. A thread that had to read more than
+that back in has its minimum raised by the excess, so that the span of work between two pauses stays
+what the minimum meant, and a thread whose resume has grown is not paused again and again with
+little done between. The thread says where its work begins: after a summary it reads its note and
+the files that names, then measures once before its first step, with `--resumed` on the measure's
+command, and the hook counts from that size. Only a measure so marked counts, since a thread
+measures at other times too. A guess from the tool calls was tried and dropped, since a thread reads
+as much by `cat` and `grep` as by Read, and the guess ran 50,000 to 115,000 tokens high on the
+transcripts it was tried on. A marked measure taken late counts for 150,000 past the cycle's first
+request at most, and a thread that marks none keeps its minimum as it is. The raise stops at
+900,000, 67,000 short of the furthest line, so a thread ends on a full window only where its resume
+leaves nothing else. The first lever stays the resume itself: wherever the hook raises a minimum it
+says so, and the next pause's note names less to read.
+
+The line 33,000 under the window, the one-hour cache and the idle summary are the same on Fable and
+on Opus, as measured: one machine's transcripts show the idle summary 22 times on Opus and 20 on
+Fable (*The limits*). The hook reads the model from the thread's last request at every measure, so a
 thread that changes model is held to the new one's line at once. What it cannot help is a thread
-already past 367,000 tokens moved to a model on the default window, which the harness summarises at
-its next request: `/compact-prep now` comes first there.
+already past the line that a new model, or a window just lowered, gives it, which the harness
+summarises at its next request: `/compact-prep now` comes first there, and a window is lowered while
+no thread on that model is past its new line. A change of model also writes the whole context to the
+cache again, whatever the window, a cache being one model's own (measured 2026-12-04: a thread moved
+from Fable to Opus at 317,877 tokens wrote 298,068 of them for one reply), so a thread is moved at
+its start, or just after a compaction or a clear.
 
-Each token a resume reads is written to the cache anew and carried to the thread's end, so the note
-names no more than the work left needs: the replayed thread read back everything its prompt had
-first had it read, 62,000 tokens, and resumed at 130,000 where the summary alone left 68,000.
-
-The earlier default of 300,000 was measured on the run this skill comes from (2026-12-03), under
-the harness's line of 367,000: a thread that held between 109,000 and 200,000 tokens once it had
+The earlier default of 300,000 was measured on the run this skill comes from (2026-12-03), under the
+harness's line of 367,000: a thread that held between 109,000 and 200,000 tokens once it had
 resumed, whose context grew by a median of 11,000 tokens from one whole point to the next and by
-more than 100,000 in 8 of 280. At 300,000 it would have worked about 170,000 tokens between a
-resume and the next pause, with the harness's line ending 1 stretch of 20 first; the measure reads
-low besides, by under 6,000 tokens as a rule and 19,000 at most against the harness's own count. A
+more than 100,000 in 8 of 280. At 300,000 it would have worked about 170,000 tokens between a resume
+and the next pause, with the harness's line ending 1 stretch of 20 first; the measure reads low
+besides, by under 6,000 tokens as a rule and 19,000 at most against the harness's own count. A
 minimum at or past the harness's line never brings a pause, since the harness summarises first.
 
 ## What a run does
@@ -178,16 +223,22 @@ minimum at or past the harness's line never brings a pause, since the harness su
   --watch`, and says nothing while the thread is under the minimum; past it, it tells the thread so,
   at the pass and again for every 25,000 tokens gained. It counts the thread as past its minimum
   from 67,000 short of the harness's line too, where a size was given that the window does not allow
-  or the thread has moved to a model on a smaller window. The thread measures once itself after any
-  summary and before a turn that ends on a wait, and the hook answers that measure; where no answer
-  comes, the hook is not running, and the thread measures at each whole point as it did before there
-  was one.
+  or the thread has moved to a model on a smaller window. A minimum the note records as the default
+  it works out again at every measure, from the model the thread then runs on and the harness's
+  line, and an event from inside a subagent it leaves alone. The thread measures once itself after
+  any summary and before a turn that ends on a wait, and the hook answers that measure; where no
+  answer comes, the hook is not running, and the thread measures at each whole point as it did
+  before there was one.
 - Past the minimum it puts its state on file at once, since the harness may summarise it before a
   whole point comes, and pauses at the first point where its own step is whole, nothing in flight
   needs it before it ends, and no exchange lives in the context alone. Where only its last steps and
   its report are left it does not pause, and works on with its state kept current. Before a wait for
   the user or another thread, from 200,000 tokens up, it brings the state current, since the harness
   summarises a thread of that size once it has sat idle for about 54 minutes.
+- Where a turn ends with a piece of the thread's work finished and on file, from 200,000 tokens up,
+  its last line asks for a compaction before the next task, under the minimum too: what a context
+  holds of work that is over is read again at every request and crowds what comes next. No prompt
+  goes with the line, since the hook brings the thread back to its note.
 - Before any summary, the harness's or one the user typed without a pause, the hook has the summary
   point to the note, and where the note holds no state yet or was last written a quarter of an hour
   ago or more, has it state in full what the thread has put in no file; after any summary it tells
@@ -229,13 +280,24 @@ minimum at or past the harness's line never brings a pause, since the harness su
   tested on that thread's transcript, where it speaks at the first request past the minimum, seven
   minutes before the harness's summary, and it was seen live the same day: started in a running
   thread, it answered that thread's next measure, and still did after a `/compact`, the process
-  being one throughout. What it prints before and after a summary is tested on its script and not
-  yet seen live; `/hooks` lists all three once the skill has started. A hooks block the harness
-  cannot read costs the skill its `allowed-tools` with its hooks (Claude Code 2.1.335), and the
-  measure is then asked about in a permission mode that asks.
+  being one throughout. Around a summary only its tool-call hook has been seen at work: the first
+  typed `/compact` watched under the rule (2026-12-04, Claude Code 2.1.335, a thread of 459,517
+  tokens summarised to 25,750 in 94 seconds) left no trace in the transcript of the hook's
+  `PreCompact` or `SessionStart` run, and no line of theirs reached the thread, while the hook
+  answered the first tool call after it. So the line that sends a thread back to its note is said
+  there too, after the first tool call that follows a summary, and each event that shows the hook a
+  summary is one line, naming the event, in `~/.claude/plans/compact-prep/summaries.log`, which is
+  where to look for whether the other two run; `/hooks` lists all three once the skill has started.
+  The harness brings a skill's text back after a summary as it stood when the skill was started, and
+  not as the file then is: a thread takes a changed text up only when the skill is started again,
+  and the sizes it is held to are the script's, read at every call. A hooks block the harness cannot
+  read costs the skill its `allowed-tools` with its hooks (Claude Code 2.1.335), and the measure is
+  then asked about in a permission mode that asks.
 - **After a compaction the rule rests on what comes back.** That is this skill's text, which the
   harness attaches again after a summary (the most recent run of each skill, to its first 20,000
-  characters, which is why `SKILL.md` is kept under that), and on the note. The text does not
+  characters, under a line that says it was cut short; `SKILL.md` is kept under that, and puts what
+  a run of the command does once, the argument and the turn, last, so that a text grown past it
+  would lose nothing the standing rule needs), and on the note. The text does not
   always come back: on two projects it was missing after 5 of 21 compactions. The likely cause is a
   restart of the thread's process between the skill's run and the compaction, as when the editor is
   reloaded: tested 2026-12-03, the text came back where the run and `/compact` were in one process,
@@ -246,6 +308,10 @@ minimum at or past the harness's line never brings a pause, since the harness su
   own the hook's line does, where the hook still runs, and where it does not the rule has lapsed
   until `/compact-prep` is typed again, which sets it at any time, keeps a minimum that was given,
   and is worth doing after a restart.
+- **The hook can miss the pass.** It speaks after a tool call, and where the first request past the
+  minimum is a turn's last reply, which makes none, it says nothing then: the thread hears at its
+  own measure before the next turn ends, or once it has gained 25,000 tokens more, whichever comes
+  first. Where several tool calls go out in one round at the pass, the line comes once for each.
 - **Each measure is a command.** It is pre-approved for the turn the skill opens. In a thread
   whose permission mode asks about each command, later measures are asked about too; the thread
   then says once which command the rule needs allowed.
@@ -289,7 +355,9 @@ minimum at or past the harness's line never brings a pause, since the harness su
   without it on the user's word to the executioner, installed or not, as suits a run left
   unattended, where a paused thread would wait. The reason is a measurement: on two projects 13 of
   14 milestone threads passed 300,000 tokens and 8 were compacted, 17 times in all, 6 of them by the
-  harness unasked (2026-12-03).
+  harness unasked (2026-12-03). It also checks the harness's auto-compact window for each model a
+  milestone runs on, and has the `/autocompact` that sets it typed in the fresh thread before the
+  prompt is pasted.
 - `/executioner-guide` puts the same line above a milestone it has run out of order.
 - `/execution-runbook` writes that line into the plan's §0, says in its report whether this skill is
   installed, and starts it for its own thread before its survey, outside plan mode: its three
