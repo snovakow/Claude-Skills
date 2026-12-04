@@ -55,7 +55,9 @@ and Fable, where available and with Opus as its fallback, only where the plan's 
 clearly benefit; high for the setup and from the first handoff, with the few reviews the plan
 names at xhigh, and xhigh for a setup that must write §0 or reconcile the plan with the tree. Max is
 never dictated: Fable at max is the heaviest setting there is, and the effort is decided from the
-plan at run time rather than fixed in the skill. Its `allowed-tools` pre-approve, for the invoking
+plan at run time rather than fixed in the skill. A change of model is made at the setup or in a
+window just cleared: a prompt cache is one model's own, so the first request after a change writes
+the thread's whole context to the cache again. Its `allowed-tools` pre-approve, for the invoking
 turn, read-only git, the scripts below, and the listing of and messages to other threads; the
 later turns run under the thread's permission mode, which is why plan mode is the fit: it holds
 the thread to the same limits. The plan's folder, `~/.claude/plans`, is a protected one that no
@@ -94,7 +96,8 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    and the design, the milestone at hand and the closing sections, a milestone's section being read
    when its turn comes; the thread's name is read and the `/rename executioner` to type is given
    where it differs; §0 is checked for the contract and written in where a plan lacks it; the tree
-   is confirmed against the plan's preamble; the model and effort for the thread are stated; a line
+   is confirmed against the plan's preamble, and the auto-compact window of each milestone's model
+   is checked with `tail.mjs --window`; the model and effort for the thread are stated; a line
    says so where `/compact-prep` is not installed for the milestone threads; a progress table is
    filled under §0, one row per milestone; the message ends `Next turn: high (setup)`. On a plan
    already running, as in a window cleared for a fresh context, the setup resumes the run instead:
@@ -111,7 +114,9 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    prompt the thread gives are typed in that thread's own window and nothing here, where a
    "Continue" meanwhile is answered with that and no review. The prompt ends by having the thread
    send its verdict here by message once its report is written, and any decision that is not its own
-   on the way, instead of asking the user.
+   on the way, instead of asking the user. Where that model's auto-compact window is under a million
+   tokens, the message also holds `/autocompact 1m` in a block of its own above the prompt's, to
+   type in the fresh thread first, so that the harness's own summary never ends the thread's cycle.
 3. **The thread's closing message**, or the user's **"Done"** where none arrives, starts the
    review. A closing message needs no word from the user: the turn opens with one line saying it
    arrived, from which window and with what verdict, and that the review runs now, so that the
@@ -199,7 +204,10 @@ or once the context is within 67,000 of the size at which the harness summarises
 about 367,000 on its default window. Where a clear would shed under 50,000 tokens the line says
 instead that there is nothing to gain yet, with the size and no command, so the message that ends a
 setup or a resume never offers to spend that reading again, and neither does the first message after
-a summary. Whether to clear is the user's choice.
+a summary. Whether to clear is the user's choice. Where the auto-compact window for the thread's
+model is under a million tokens, the size script also gives the sentence that has the user type
+`/autocompact 1m`, which the message puts above the Clear line with its command in a block of its
+own, typed once in this window.
 
 The harness's own summaries reach this thread more than any other, since it sits idle while each
 milestone runs: once a thread of 200,000 tokens or more has sat for 54 minutes the harness writes a

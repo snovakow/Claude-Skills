@@ -78,7 +78,9 @@ The skill runs by hand only, on the model and effort the user sets, and its setu
 its work calls for, a judgment and never the strongest model by default: Opus at high; a reply
 that designs a pipeline milestone or audits a whole tree says it calls for xhigh, one that would
 clearly benefit from Fable says so, where available and with Opus at xhigh as the fallback, and
-either goes on at the thread's setting unless the user changes it. Max is never
+either goes on at the thread's setting unless the user changes it. A change of model is best made
+in a window just cleared, the first reply after one writing the whole context to the cache again,
+so where a clear is allowed, a reply that calls for one says to clear first. Max is never
 dictated. It ends no message with a `Next turn` line and never adds a "Current step" section: the
 executioner restates the user's steps, and a step restated here drifts from the one the executioner
 holds. Every reply ends with one line on the thread's standing: what is still out and whom it waits
@@ -115,7 +117,10 @@ read, as after a summary, the line says instead that there is nothing to gain ye
 command, as in the reply that ends a setup. Work the user wants carried across a clear does not hold
 it back: it is written to a file in the scratchpad, and the command names it after the plan's path,
 so that one paste brings the guide back and hands it the work, whatever the context's size. The
-executioner's own Clear line says when its window may be cleared.
+executioner's own Clear line says when its window may be cleared. Where the auto-compact window for
+the thread's model is under a million tokens, the size script also gives the sentence that has the
+user type `/autocompact 1m`, which the reply puts above the Clear line with its command in a block
+of its own, typed once in this window.
 
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
 to other threads, and the executioner's scripts; the later turns run under the thread's permission
