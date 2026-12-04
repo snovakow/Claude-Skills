@@ -104,10 +104,10 @@ With no size given the minimum is 400,000 tokens, on any model. A thread that re
 100,000, then has 300,000 tokens of work ahead of it before the next pause, which would have carried
 the milestone replayed below, 434,000 tokens of growth, to its end with one pause or, its end being
 near, none. A second milestone's thread, the first to run under this default (2026-12-04, Fable
-5.2), bore that out: 38,600 tokens at its start and some 175,000 once it had read its plan and the
-code in, it passed 400,000 after 39 minutes with little left, worked on, and closed at 472,793 ten
-minutes later, never summarised. The measure prints the minimum, worked out from the harness's
-settings as they stand, so the skill's text holds no arithmetic.
+5.2), bore that out: 38,600 tokens at its start and some 170,000 a minute later, its plan and the
+code read in, it passed 400,000 after 35 minutes, worked on, its last steps being near, and closed
+at 472,793 fourteen minutes later, never summarised. The measure prints the minimum, worked out from
+the harness's settings as they stand, so the skill's text holds no arithmetic.
 
 The harness's own limit is set as far off as it goes, and the skills say what to type. The harness
 summarises a thread without asking at its line, some 33,000 tokens under its auto-compact window,
@@ -186,12 +186,12 @@ little done between. The thread says where its work begins: after a summary it r
 the files that names, then measures once before its first step, with `--resumed` on the measure's
 command, and the hook counts from that size. Only a measure so marked counts, since a thread
 measures at other times too. A guess from the tool calls was tried and dropped, since a thread reads
-as much by `cat` and `grep` as by Read, and the guess ran 50,000 to 115,000 tokens high on the
-transcripts it was tried on. A marked measure taken late counts for 150,000 past the cycle's first
-request at most, and a thread that marks none keeps its minimum as it is. The raise stops at
-900,000, 67,000 short of the furthest line, so a thread ends on a full window only where its resume
-leaves nothing else. The first lever stays the resume itself: wherever the hook raises a minimum it
-says so, and the next pause's note names less to read.
+as much by `cat` and `grep` as by Read, and the guess ran some 75,000 and 90,000 tokens high on the
+two threads whose reading in could be told from their work. A marked measure taken late counts for
+150,000 past the cycle's first request at most, and a thread that marks none keeps its minimum as it
+is. The raise stops at 900,000, 67,000 short of the furthest line, so a thread ends on a full window
+only where its resume leaves nothing else. The first lever stays the resume itself: wherever the
+hook raises a minimum it says so, and the next pause's note names less to read.
 
 The line 33,000 under the window, the one-hour cache and the idle summary are the same on Fable and
 on Opus, as measured: one machine's transcripts show the idle summary 22 times on Opus and 20 on
@@ -284,10 +284,15 @@ minimum at or past the harness's line never brings a pause, since the harness su
   typed `/compact` watched under the rule (2026-12-04, Claude Code 2.1.335, a thread of 459,517
   tokens summarised to 25,750 in 94 seconds) left no trace in the transcript of the hook's
   `PreCompact` or `SessionStart` run, and no line of theirs reached the thread, while the hook
-  answered the first tool call after it. So the line that sends a thread back to its note is said
-  there too, after the first tool call that follows a summary, and each event that shows the hook a
-  summary is one line, naming the event, in `~/.claude/plans/compact-prep/summaries.log`, which is
-  where to look for whether the other two run; `/hooks` lists all three once the skill has started.
+  answered the first tool call after it. A second typed `/compact` the same day (279,807 tokens to
+  65,934) left no line in the hook's log at all: the hook said nothing after the two tool calls of
+  the first reply that followed and answered the next call, six seconds later, though its script,
+  run on the transcript as it stood at those two calls, says the line. So the line that sends a
+  thread back to its note is said by the first run of the tool-call hook to see a summary, once, at
+  up to five requests after it, and with only the size it summarised where the request the call
+  belongs to is not on file yet; and each event that shows the hook a summary is one line, naming
+  the event, in `~/.claude/plans/compact-prep/summaries.log`, which is where to look for whether the
+  other two run and how late the third does; `/hooks` lists all three once the skill has started.
   The harness brings a skill's text back after a summary as it stood when the skill was started, and
   not as the file then is: a thread takes a changed text up only when the skill is started again,
   and the sizes it is held to are the script's, read at every call. A hooks block the harness cannot

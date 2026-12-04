@@ -276,9 +276,10 @@ within 67,000 tokens of the harness's line, and before and after a summary it se
 its note. With `executioner` or `executioner-guide` and the skills' folder after it, it is this
 skill's or the guide's: before and after a summary it sends the thread to its skill's file, the plan
 and its own last message, and after a tool call it speaks only within 67,000 tokens of the harness's
-line. Either way the line that follows a summary comes again at the first tool call after it, the
-one event the harness has been seen to run a skill's hook for across a summary, and each event that
-shows the hook a summary is a line in its log, `~/.claude/plans/compact-prep/summaries.log`.
+line. Either way the line that follows a summary comes again from the first run of the hook to see
+it after a tool call, once and at up to five requests after it, a tool call being the one event the
+harness has been seen to run a skill's hook for across a summary, and each event that shows the hook
+a summary is a line in its log, `~/.claude/plans/compact-prep/summaries.log`.
 Transcripts live under `~/.claude/projects/<folder>`, the folder being the working directory with
 every character that is not a letter or a digit replaced by `-`.
 

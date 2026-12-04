@@ -2,7 +2,8 @@
 // Read-only helper for the /executioner skill: finds another thread's transcript and prints its
 // tail, so the executioner reads a milestone thread's report without loading the whole file into
 // its own context. It reads files and changes none; its hook alone writes, one line for each
-// event that shows it a summary, to ~/.claude/plans/compact-prep/summaries.log. Node 18 or
+// event that shows it a summary, to ~/.claude/plans/compact-prep/summaries.log, and an empty
+// file in the system's temporary folder for each summary it has told a thread of. Node 18 or
 // later, no dependencies.
 //
 //     node tail.mjs --find "<text>" [--exact] [--cwd <dir>] [--not <thread id>]
@@ -55,21 +56,21 @@
 //         of the thread's own, or its write of the note, it answers either way; from 100,000 past
 //         the minimum it says the pause is due whatever is left; before a summary it has the
 //         summary point to the note, and after one it tells the thread to read the note, at the
-//         session's start where the harness runs it then, and in any case after the first tool
-//         call that follows the summary. A minimum the note records as the default is worked out
-//         at every measure from the harness's line as it then is, and any minimum is raised by
-//         what the thread's context held past 100,000 tokens when its present cycle's work began.
-//         An event from inside a subagent is left alone, the rule being the thread's and not its
-//         helpers'. With a role, the hook of the executioner's or the guide's skill, which keep
-//         their state in the plan: before a summary it has the summary point to the skill's
-//         file, the plan and the thread's own last message, after one it tells the thread to read
-//         them, and after a tool call it speaks only where the context has come within 67,000
-//         tokens of the harness's line. Each event that shows the hook a summary is a line in
-//         ~/.claude/plans/compact-prep/summaries.log, which names the event
+//         session's start where the harness runs it then, and in any case by its first run after a
+//         tool call to see the summary, once and at up to five requests after it. A minimum the
+//         note records as the default is worked out at every measure from the harness's line as it
+//         then is, and any minimum is raised by what the thread's context held past 100,000 tokens
+//         when its present cycle's work began. An event from inside a subagent is left alone, the
+//         rule being the thread's and not its helpers'. With a role, the hook of the executioner's
+//         or the guide's skill, which keep their state in the plan: before a summary it has the
+//         summary point to the skill's file, the plan and the thread's own last message, after one
+//         it tells the thread to read them, and after a tool call it speaks only where the context
+//         has come within 67,000 tokens of the harness's line. Each event that shows the hook a
+//         summary is a line in ~/.claude/plans/compact-prep/summaries.log, which names the event
 
 import { readFileSync, readdirSync, statSync, openSync, readSync, closeSync, appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 
 const BLOCK_MAX = 20_000; // characters printed per text block before it is cut
 
@@ -249,10 +250,10 @@ const OVER = 100_000;
 // work. What tool a call used says too little to tell reading in from work, a thread reading as
 // much by cat and grep as by Read (two milestone threads, 2026-12-04, one reading some 60,000
 // tokens in after a summary and the other 130,000 at its start), and a guess from the calls ran
-// 50,000 to 115,000 high on the transcripts it was tried on; so the thread says it. A thread
-// never summarised, or one that has marked no measure since, says nothing, and its minimum stands
-// as it is; a marked measure taken late counts for READ_IN past the cycle's first request at the
-// most. The records are the transcript's from the last summary on, in order.
+// some 75,000 and 90,000 high on the two threads it could be checked on; so the thread says it.
+// A thread never summarised, or one that has marked no measure since, says nothing, and its
+// minimum stands as it is; a marked measure taken late counts for READ_IN past the cycle's first
+// request at the most. The records are the transcript's from the last summary on, in order.
 const READ_IN = 150_000;
 // A measure is the thread's own where the command opens with it, as the skill gives it, and
 // --size is given no thread, or the thread's id, the start of it or its transcript: a thread that
@@ -321,7 +322,11 @@ const harnessText = (h, now) => (h.off
     + (h.idle ? `, and one of ${count(h.idle)} or more once it has sat idle for about ${IDLE_MINUTES} minutes` : ', and none for sitting idle (idleCompaction is off)'));
 
 // The sizes of a thread's last two requests and its model, read from the end of its transcript,
-// which is long.
+// which is long; and its last summary, where no more than LATE requests have followed it: a key
+// to know it by, how many requests have followed, and what the harness's boundary record says
+// of it, the size it summarised and who asked for it. Where none has followed, the request the
+// hook's call belongs to is not on file yet, and the two sizes are those from before the summary.
+const LATE = 5;
 const lastRequests = (path) => {
   const total = statSync(path).size;
   for (let span = 1 << 18; ; span *= 4) {
@@ -331,21 +336,41 @@ const lastRequests = (path) => {
     try { readSync(fd, buffer, 0, buffer.length, start); } finally { closeSync(fd); }
     const lines = buffer.toString('utf8').split('\n');
     if (start > 0) lines.shift(); // a partial first line
-    // summarised: a summary of the context lies between the two requests, so the last one is the
-    // first the thread has made since.
-    const sizes = []; let seen = '', model = '', summarised = false;
-    for (let i = lines.length - 1; i >= 0 && sizes.length < 2; i--) {
-      if (!lines[i]) continue;
-      if (sizes.length === 1 && lines[i].includes(SUMMARY)) summarised = true;
-      let r; try { r = JSON.parse(lines[i]); } catch { continue; }
+    const sizes = []; let seen = '', model = '', summary = null, far = false;
+    for (let i = lines.length - 1; i >= 0 && !far; i--) {
+      const line = lines[i], marked = line.includes(SUMMARY);
+      // A transcript's longest lines are no record of a request: only what can matter is parsed.
+      if (!marked && !line.includes('"type":"assistant"') && !line.includes('"compact_boundary"')) continue;
+      let r; try { r = JSON.parse(line); } catch { continue; }
+      if (marked && r.isCompactSummary === true) {
+        if (!summary && sizes.length <= LATE) summary = { key: String(r.uuid ?? r.timestamp ?? line.length), since: sizes.length, held: 0, trigger: '' };
+        continue;
+      }
+      if (r.type === 'system' && r.subtype === 'compact_boundary') {
+        if (summary && !summary.trigger) { summary.held = Number(r.compactMetadata?.preTokens) || 0; summary.trigger = String(r.compactMetadata?.trigger ?? '?'); }
+        continue;
+      }
       if (r.type !== 'assistant' || r.isSidechain) continue;
       const size = contextOf(r), request = r.message?.id ?? r.uuid;
       if (!size || request === seen) continue;
       seen = request; sizes.push(size);
       if (!model) model = r.message?.model ?? '';
+      // Far enough back: two requests, and the one before the summary, or more than LATE.
+      far = sizes.length >= 2 && sizes.length > (summary ? summary.since : LATE);
     }
-    if (sizes.length === 2 || start === 0) return { now: sizes[0] ?? 0, before: sizes[1] ?? 0, model, summarised };
+    if (far || start === 0) return { now: sizes[0] ?? 0, before: sizes[1] ?? 0, model, summary };
   }
+};
+
+// A summary is told to its thread once, by the first run of the hook to see it, however late
+// that run is: the harness has left the first tool calls after a summary without the hook, or
+// run it before the request they belong to was on file (2026-12-04, twice the first and never
+// the line). The claim is an empty file made exclusively in the system's temporary folder, so
+// that two calls of one reply do not both speak; where it cannot be made, the summary is told
+// to the request that follows it.
+const claim = (summary, who) => {
+  try { closeSync(openSync(join(tmpdir(), `compact-prep-${who}-${summary.key.replace(/[^\w.-]/g, '_')}`), 'wx')); return true; }
+  catch (e) { return e?.code === 'EEXIST' ? false : summary.since === 1; }
 };
 
 if (args.includes('--watch')) {
@@ -363,7 +388,10 @@ if (args.includes('--watch')) {
     const tell = (text) => console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: text } }));
     // One line for each event that shows a summary, naming the event: which of the three events
     // the harness runs a skill's hook for around a summary is not otherwise on record (the
-    // first typed /compact watched, 2026-12-04, left no trace of the two that are its own).
+    // first typed /compact watched, 2026-12-04, left no trace of the two that are its own). A
+    // tool call's line says who asked for the summary, the size it summarised, the size since,
+    // and how many requests had followed it when the hook first saw it.
+    const afterSummary = (s, now) => `PostToolUse after-summary ${s.trigger || '?'} ${s.held || '?'}>${s.since ? now : '?'} +${s.since}`;
     const log = (what) => {
       try {
         const dir = join(homedir(), '.claude', 'plans', 'compact-prep');
@@ -398,7 +426,7 @@ if (args.includes('--watch')) {
       // What each reads of the plan again: the executioner its contract, the guide the table.
       const ofPlan = (plan) => (role === 'executioner' ? `§0 of the plan${plan ? `, ${plan}` : ''}, whole, and the milestone in progress` : `the progress table of the plan's §0${plan ? `, ${plan}` : ''}, and the milestone in progress`);
       // What the thread is told after a summary: at the session's start where the harness runs
-      // the hook then, and after the first tool call that follows the summary in any case.
+      // the hook then, and by the first run of the hook to see the summary in any case.
       const after = (plan) => `${role}: this thread's context has just been summarised, and a summary is lossy. Before anything else read again ${skillFile}, whole, since the harness brings back only its opening, and as it stood when the skill was started; then ${ofPlan(plan)}; then this thread's own last message before the summary, with: ${lastMessage}. The files stand wherever the summary differs, and what that last message left out is still out.`;
       if (event.hook_event_name === 'PreCompact') {
         let plan = ''; try { plan = planOf(event.transcript_path); } catch { /* named by the summary instead */ }
@@ -409,17 +437,19 @@ if (args.includes('--watch')) {
           console.log(after(plan));
         }
       } else if (event.hook_event_name === 'PostToolUse' && event.transcript_path) {
-        const { now, before, model, summarised } = lastRequests(event.transcript_path);
+        const { now, before, model, summary } = lastRequests(event.transcript_path);
+        const summarised = Boolean(summary) && claim(summary, role);
         const h = harness(cwd, model);
         const near = h.off ? Infinity : h.line - ROOM;
         const band = (n) => Math.floor((n - near) / STEP);
         const say = [];
         if (summarised) {
           let plan = ''; try { plan = planOf(event.transcript_path); } catch { /* the summary names it */ }
-          log(`PostToolUse after-summary ${before}>${now}`);
+          log(afterSummary(summary, now));
           say.push(after(plan));
         }
-        if (now >= near && (before < near || summarised || band(now) > band(before))) {
+        // With no request on file since the summary, the sizes are those from before it.
+        if (summary?.since !== 0 && now >= near && (before < near || summarised || band(now) > band(before))) {
           say.push(`${role}: this thread's context holds ${count(now)} tokens, within ${count(ROOM)} of the ${count(h.line)} at which the harness summarises it unasked. `
             + (role === 'executioner' ? 'Write into the plan file now what this turn has settled and the file does not hold, in the milestone\'s row, and go on: after a summary the thread reads its files again.' : 'Finish the reply in hand, or put what this turn has found and not yet said into a file in the scratchpad and name it in the reply: after a summary the thread reads its files again.'));
         }
@@ -448,7 +478,8 @@ if (args.includes('--watch')) {
       // What a SessionStart hook prints is added to the thread's context.
       if (event.source === 'compact') console.log(`compact-prep: this thread is under the rule of /compact-prep, minimum ${count(noted)} tokens${byDefault ? ', the default' : ''}. Read ${notePath} before anything else, then the files it names, in its order${skillText ? `; where the rule's text is no longer in context, read ${skillText} too` : ''}. Then, the reading done and before the first step of work, measure once with --resumed added to the measure's command: this cycle's span of work is counted from that size.`);
     } else if (event.hook_event_name === 'PostToolUse' && event.transcript_path) {
-      const { now, before, model, summarised } = lastRequests(event.transcript_path);
+      const { now, before, model, summary } = lastRequests(event.transcript_path);
+      const summarised = Boolean(summary) && claim(summary, 'rule');
       const h = harness(cwd, model);
       const base = byDefault ? MINIMUM : noted;
       // The thread asks whether the hook runs by measuring, and its write of the note is answered too.
@@ -456,14 +487,18 @@ if (args.includes('--watch')) {
         || (/^(Write|Edit)$/.test(event.tool_name ?? '') && event.tool_input?.file_path === notePath);
       const say = [];
       if (summarised) {
-        // The first tool call since a summary: the line a SessionStart hook would have said,
-        // from the one event the harness is known to run a skill's hook for across a summary.
-        log(`PostToolUse after-summary ${before}>${now}`);
+        // The first run of the hook to see a summary: the line a SessionStart hook would have
+        // said, from the one event the harness is known to run a skill's hook for across one.
+        log(afterSummary(summary, now));
         const noteRead = event.tool_name === 'Read' && event.tool_input?.file_path === notePath;
-        say.push(`compact-prep: this thread's context has just been summarised, from ${count(before)} tokens to ${count(now)}, and a summary is lossy. `
+        const was = summary.held || (summary.since === 1 ? before : 0);
+        say.push(`compact-prep: this thread's context has just been summarised${was ? `, from ${count(was)} tokens` : ''}${summary.since ? `, and holds ${count(now)} now` : ''}; a summary is lossy. `
           + (noteRead ? 'Its note is read: read now the files it names, in its order, and no more of each than the work left needs' : `Read ${notePath} before anything else, then the files it names, in its order`)
           + `; a file stands wherever the summary differs. With the reading done, and before the first step of work, measure once with --resumed added to the measure's command: this cycle's span of work is counted from that size, and the minimum is raised by what it holds past ${count(LEAN)}. The thread is still under the rule of /compact-prep${skillText ? `, whose text the harness brings back as it stood when the skill was started and cut at 20,000 characters, and which is ${skillText}` : ''}.`);
       }
+      // With no request on file since the summary, the sizes are those from before it, and
+      // nothing is said of them.
+      if (summary?.since === 0) { if (say.length) tell(say.join(' ')); process.exit(0); }
       // The minimum wanted: the rule's, raised where this cycle's work began on a large context.
       // The transcript is read for that only where the answer can turn on it.
       const began = now >= held(h, base) || isMeasure || summarised ? beganAt(sinceSummary(event.transcript_path), id) : 0;
