@@ -109,7 +109,12 @@ answer stands on. A summary is no reason for one: the harness summarises a threa
 or more once it has sat idle for 54 minutes, as this one sits between questions, and a hook the
 skill carries, the executioner's `tail.mjs --watch executioner-guide`, then has the thread read its
 skill's file, the plan's table and its own last reply again, which makes it exact for a fraction of
-what a clear would write; from that size up the line says that the harness would do so. The setup
+what a clear would write; from that size up the line says that the harness would do so. A restart
+of Claude Code is a reason for one: the hook lasts as long as the thread's process, and a thread
+reopened after a restart may be compacted before its first message with nothing to send it back to
+its files. The hook answers each measure the thread takes for its Clear line, so a measure that goes
+unanswered shows the restart, and the line then says that a clear is worth making, since `/clear`
+with the command brings the skill and its hook back. The setup
 itself reads the plan by its parts and never whole, leaving a milestone's section until a request
 touches it: on a plan of 33 milestones those sections were 85,000 of its 121,000 tokens (measured
 2026-12-04). Where a clear would shed under 50,000 tokens, or the context holds less than its setup
@@ -120,7 +125,9 @@ so that one paste brings the guide back and hands it the work, whatever the cont
 executioner's own Clear line says when its window may be cleared. Where the auto-compact window for
 the thread's model is under a million tokens, the size script also gives the sentence that has the
 user type `/autocompact 1m`, which the reply puts above the Clear line with its command in a block
-of its own, typed once in this window.
+of its own, typed once in this window, unless the run goes without `/compact-prep`: the setting is
+the model's, for every thread on the machine, and a milestone thread with no rule to pause it would
+then run on to a full window.
 
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
 to other threads, and the executioner's scripts; the later turns run under the thread's permission

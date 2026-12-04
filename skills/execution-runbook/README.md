@@ -115,7 +115,9 @@ first wrote to the plan and about 370,000 to 580,000 when the plan was done, eac
 367,000 or so at which the harness summarises a thread unasked on a window of 400,000. So before its
 survey the thread starts `/compact-prep` for itself, where that skill is installed and the thread is
 not in plan mode, which lets it write its plan file alone: under the rule it pauses between two
-steps or two sections of the plan, with what the sections ahead need written to its note. After any
+steps or two sections of the plan, with what the sections ahead need written to its note. In plan
+mode with the skill installed its first message says that the run goes without the rule, and that
+plan mode off and `/compact-prep` typed in its window put it under it. After any
 summary of its context, prepared or not, it reads the skill's text again whole before writing more,
 since the harness brings back only its first part, and reads in the tree again what no file holds.
 

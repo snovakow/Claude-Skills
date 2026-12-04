@@ -71,6 +71,8 @@ A cycle, from the user's side:
    a milestone's prompt pasted after it is still found by its opening words.
 2. Past the minimum the thread reaches a whole point, prepares and stops. Its message opens
    `Paused for a compaction` and ends on `Type /compact, then send this:` with one fenced block.
+   It asks nothing else of you in that window, and a message sent there before the compaction is
+   answered in one line and kept for after it, so that `/compact` never lands on a thread at work.
 3. Type `/compact`, then paste the block. The thread reads its files back in and carries on,
    still under the rule, until the next pause.
 
@@ -236,13 +238,16 @@ minimum at or past the harness's line never brings a pause, since the harness su
   the user or another thread, from 200,000 tokens up, it brings the state current, since the harness
   summarises a thread of that size once it has sat idle for about 54 minutes.
 - Where a turn ends with a piece of the thread's work finished and on file, from 200,000 tokens up,
-  its last line asks for a compaction before the next task, under the minimum too: what a context
-  holds of work that is over is read again at every request and crowds what comes next. No prompt
-  goes with the line, since the hook brings the thread back to its note.
-- Before any summary, the harness's or one the user typed without a pause, the hook has the summary
-  point to the note, and where the note holds no state yet or was last written a quarter of an hour
-  ago or more, has it state in full what the thread has put in no file; after any summary it tells
-  the thread to read the note, so that the rule comes back where this skill's text does not. Asked
+  it ends on the request for a compaction before the next task, under the minimum too: what a
+  context holds of work that is over is read again at every request and crowds what comes next. The
+  prompt goes with the request, to send alone or with the next task under it, since the hook brings
+  the thread back to its note only with its first tool call after the summary.
+- Before any summary, the harness's or one the user typed without a pause, the hook is set to have
+  the summary point to the note and, where the note holds no state yet or was last written a quarter
+  of an hour ago or more, state in full what the thread has put in no file, though the harness has
+  not been seen to run it then (*The limits*); after any summary it tells the thread to read the
+  note, with the first tool call that follows, so that the rule comes back where this skill's text
+  does not. Asked
   while it is mid-step, it says what it finishes first and about how long, writes its state at once,
   and pauses at the step's end.
 - At a pause it writes down what only its context holds, records what is in flight with how to read
@@ -273,7 +278,12 @@ minimum at or past the harness's line never brings a pause, since the harness su
   skill's start until the thread is left, by an exit, `/clear` or `/resume` (its documentation,
   2026-12-04), so a restart of the process, as when the editor is reloaded, ends the measuring. The
   thread finds out at its next measure, which no hook then answers, measures for itself from there,
-  and says that `/compact-prep`, typed again, brings the hook back. The hook is there because the
+  and says that `/compact-prep`, typed again, brings the hook back. A thread reopened after a
+  restart may meet a summary first: where its cache has gone, the harness compacts it before its
+  first message, under `Resumed from a summary to save usage` (Claude Code 2.1.336, read
+  2026-12-04), in a process where no hook runs and this skill's text does not come back. So in a
+  thread reopened after a restart, type `/compact-prep` before anything else: it starts the hook
+  again and has the thread read its note. The hook is there because the
   rule did not hold while it rested on the thread remembering to measure: on 2026-12-04 a
   milestone's thread under the rule measured once in 37 minutes, passed 300,000 unnoticed, and was
   summarised by the harness at 368,332 with nothing on file but the rule. The hook's script is
@@ -287,12 +297,18 @@ minimum at or past the harness's line never brings a pause, since the harness su
   answered the first tool call after it. A second typed `/compact` the same day (279,807 tokens to
   65,934) left no line in the hook's log at all: the hook said nothing after the two tool calls of
   the first reply that followed and answered the next call, six seconds later, though its script,
-  run on the transcript as it stood at those two calls, says the line. So the line that sends a
-  thread back to its note is said by the first run of the tool-call hook to see a summary, once, at
-  up to five requests after it, and with only the size it summarised where the request the call
-  belongs to is not on file yet; and each event that shows the hook a summary is one line, naming
-  the event, in `~/.claude/plans/compact-prep/summaries.log`, which is where to look for whether the
-  other two run and how late the third does; `/hooks` lists all three once the skill has started.
+  run on the transcript as it stood at those two calls, says the line. The cause showed in a
+  milestone's thread the same day: the harness at times runs the hook before the request its call
+  belongs to is written to the transcript, so that the run sees the thread one request behind (three
+  of that thread's five lines gave the size of the request before). So the line that sends a thread
+  back to its note is said by the first run of the tool-call hook to see a summary, once, at up to
+  five requests after it, and with only the size it summarised where the request the call belongs
+  to is not on file yet; a third typed `/compact` (246,551 tokens to 68,090) had it from the first
+  tool call after, the read of the note. Each event that shows the hook a summary is one line,
+  naming the event, in `~/.claude/plans/compact-prep/summaries.log`: after that third compaction it
+  held the tool call's line alone, so at a typed `/compact` the harness runs neither of the other
+  two for a skill, and nothing in the skill rests on them (whether it runs them at a summary of its
+  own is still to be seen there); `/hooks` lists all three once the skill has started.
   The harness brings a skill's text back after a summary as it stood when the skill was started, and
   not as the file then is: a thread takes a changed text up only when the skill is started again,
   and the sizes it is held to are the script's, read at every call. A hooks block the harness cannot
@@ -300,9 +316,9 @@ minimum at or past the harness's line never brings a pause, since the harness su
   then asked about in a permission mode that asks.
 - **After a compaction the rule rests on what comes back.** That is this skill's text, which the
   harness attaches again after a summary (the most recent run of each skill, to its first 20,000
-  characters, under a line that says it was cut short; `SKILL.md` is kept under that, and puts what
-  a run of the command does once, the argument and the turn, last, so that a text grown past it
-  would lose nothing the standing rule needs), and on the note. The text does not
+  characters, under a line that says it was cut short; `SKILL.md` puts what a run of the command
+  does once, the argument and the turn, last, and the cut, which now falls inside the turn's third
+  step, takes nothing the standing rule needs), and on the note. The text does not
   always come back: on two projects it was missing after 5 of 21 compactions. The likely cause is a
   restart of the thread's process between the skill's run and the compaction, as when the editor is
   reloaded: tested 2026-12-03, the text came back where the run and `/compact` were in one process,
@@ -313,10 +329,13 @@ minimum at or past the harness's line never brings a pause, since the harness su
   own the hook's line does, where the hook still runs, and where it does not the rule has lapsed
   until `/compact-prep` is typed again, which sets it at any time, keeps a minimum that was given,
   and is worth doing after a restart.
-- **The hook can miss the pass.** It speaks after a tool call, and where the first request past the
-  minimum is a turn's last reply, which makes none, it says nothing then: the thread hears at its
-  own measure before the next turn ends, or once it has gained 25,000 tokens more, whichever comes
-  first. Where several tool calls go out in one round at the pass, the line comes once for each.
+- **The hook can be a request late at the pass.** It speaks after a tool call, and where the first
+  request past the minimum is a turn's last reply, which makes none, it says nothing then: the
+  thread hears with the next tool call it makes. So does a thread whose passing request the hook
+  ran ahead of (above). What the hook has said it claims, with an empty file in the system's
+  temporary folder for the thread, its cycle, its minimum and each 25,000 tokens past it: the line
+  comes once however many tool calls a round makes, and a pass is not lost between two runs that
+  see different requests, as it could be while the hook compared a thread's last two requests.
 - **Each measure is a command.** It is pre-approved for the turn the skill opens. In a thread
   whose permission mode asks about each command, later measures are asked about too; the thread
   then says once which command the rule needs allowed.
@@ -338,8 +357,9 @@ minimum at or past the harness's line never brings a pause, since the harness su
   not to be counted on either: on two projects it came in 13 of 44 waits of fifty minutes or more
   between 200,000 and 300,000 tokens and in none of 93 under that size (2026-12-03), and it does not
   come where the machine slept through the 54th minute or the account is near a usage limit. So a
-  thread past that size brings its state current before it waits, and the hook has the summary state
-  what the note does not hold. `"idleCompaction": false` in Claude Code's settings stops the idle
+  thread past that size brings its state current before it waits, which is all it can count on: the
+  hook is set to have such a summary state what the note does not hold, and has not been seen to run
+  for one. `"idleCompaction": false` in Claude Code's settings stops the idle
   summary, at the price of a whole context written to the cache again after a long wait, and
   `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` moves its size, never under 100,000.
 - **A step longer than the room under the harness's line overruns it,** as one stretch in 20 of the

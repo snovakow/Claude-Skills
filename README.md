@@ -90,7 +90,10 @@ context is still near its setup's size; the window keeps its name and the addres
 reach it by, and the thread resumes from the file. Each reads the plan by its parts and never whole,
 so a setup or a resume stays small, and each carries a hook for the summaries the harness makes of a
 thread that sits idle: it has the thread read its skill, the plan and its own last message again, so
-that such a summary loses it nothing and is no reason for a clear. A milestone's thread, which works
+that such a summary loses it nothing and is no reason for a clear. A restart of Claude Code ends
+those hooks, which last as long as a thread's process: after one, clear each of the two windows and
+paste its command again, as its Clear line then says, and type `/compact-prep` again in a thread
+that was under its rule. A milestone's thread, which works
 long between replies and holds what a clear would lose, is kept by `/compact-prep` instead, where
 that skill is linked beside the others: the first line of its handoff has the thread start it, and
 past a minimum size the thread pauses at a whole point of its work with its state on file, for the

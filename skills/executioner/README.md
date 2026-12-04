@@ -97,8 +97,9 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    when its turn comes; the thread's name is read and the `/rename executioner` to type is given
    where it differs; §0 is checked for the contract and written in where a plan lacks it; the tree
    is confirmed against the plan's preamble, and the auto-compact window of each milestone's model
-   is checked with `tail.mjs --window`; the model and effort for the thread are stated; a line
-   says so where `/compact-prep` is not installed for the milestone threads; a progress table is
+   is checked with `tail.mjs --window` where those threads run under `/compact-prep`; the model and
+   effort for the thread are stated; a line says so where `/compact-prep` is not installed for the
+   milestone threads; a progress table is
    filled under §0, one row per milestone; the message ends `Next turn: high (setup)`. On a plan
    already running, as in a window cleared for a fresh context, the setup resumes the run instead:
    the tree is confirmed against the progress table and its `Pending` line, the table is kept as it
@@ -114,9 +115,10 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    prompt the thread gives are typed in that thread's own window and nothing here, where a
    "Continue" meanwhile is answered with that and no review. The prompt ends by having the thread
    send its verdict here by message once its report is written, and any decision that is not its own
-   on the way, instead of asking the user. Where that model's auto-compact window is under a million
-   tokens, the message also holds `/autocompact 1m` in a block of its own above the prompt's, to
-   type in the fresh thread first, so that the harness's own summary never ends the thread's cycle.
+   on the way, instead of asking the user. Where the thread runs under that skill and its model's
+   auto-compact window is under a million tokens, the message also holds `/autocompact 1m` in a
+   block of its own above the prompt's, to type in the fresh thread first, so that the harness's own
+   summary never ends the thread's cycle.
 3. **The thread's closing message**, or the user's **"Done"** where none arrives, starts the
    review. A closing message needs no word from the user: the turn opens with one line saying it
    arrived, from which window and with what verdict, and that the review runs now, so that the
@@ -184,7 +186,7 @@ plan's path written out, so that the path never has to be remembered or looked u
 empties the view, so the command is copied first, then `/clear` is typed and the command pasted,
 and the fresh thread resumes the run from the file. A clear keeps the window, its name and the
 ref the other threads address it by, and gives the thread a new transcript; a restart of the
-session is what changes the ref. The line says `now` while only a release runs, since a release
+thread's process is what changes the ref. The line says `now` while only a release runs, since a release
 thread never messages here, or while nothing is out; `now, before you start` the step just
 handed over, where that step's thread reports here by message, the step then being started from
 the handoff the fresh thread gives again; and `not now`, with the event that makes a clear safe
@@ -207,7 +209,9 @@ setup or a resume never offers to spend that reading again, and neither does the
 a summary. Whether to clear is the user's choice. Where the auto-compact window for the thread's
 model is under a million tokens, the size script also gives the sentence that has the user type
 `/autocompact 1m`, which the message puts above the Clear line with its command in a block of its
-own, typed once in this window.
+own, typed once in this window, unless the run goes without `/compact-prep`: the setting is the
+model's, for every thread on the machine, and a milestone thread with no rule to pause it would then
+run on to a full window.
 
 The harness's own summaries reach this thread more than any other, since it sits idle while each
 milestone runs: once a thread of 200,000 tokens or more has sat for 54 minutes the harness writes a
@@ -215,12 +219,19 @@ summary, and the next turn opens from it where the prompt cache has gone by then
 Fable alike (Claude Code 2.1.336, read 2026-12-04; of 45 summaries the harness made unasked on one
 machine, 42 were of this kind and 3 came at its line, and 7 were of an executioner). The thread is
 built to go on from one. The plan file is its state, written before every turn ends; a hook the
-skill carries, `tail.mjs --watch executioner`, has the summary point to the skill's file, the plan
-and the thread's own last message, and tells the thread after it to read those again before anything
-else; and from 200,000 tokens up the Clear line says that the harness summarises a thread that size
+skill carries, `tail.mjs --watch executioner`, tells the thread after a summary, with its first tool
+call, to read the skill's file, the plan and its own last message again before anything else; and
+from 200,000 tokens up the Clear line says that the harness summarises a thread that size
 once it has sat idle, so that `Compacted using a summary written while you were away` comes as no
 surprise. Read so, a summarised thread is exact again without the user's hand, for about half of
-what a clear would write, which is why a summary is no longer a reason for one. The same hook speaks
+what a clear would write, which is why a summary is no longer a reason for one. A restart of Claude
+Code is one: the hook lasts as long as the thread's process, and a thread reopened after a restart
+may be compacted before its first message, where its cache has gone (`Resumed from a summary to
+save usage`), with nothing to send it back to its files. The thread can tell, since the hook
+answers each measure it takes for its Clear line and a reopened thread's measure goes unanswered:
+its Clear line then says that a clear is worth making, and `/clear` with the command brings the
+skill and its hook back. So after a restart, clear this window and the guide's and paste their
+commands before going on. The same hook speaks
 where the context comes within 67,000 tokens of the harness's line in the middle of a turn, and the
 turn then writes what it has settled into the plan before it reads on.
 
@@ -276,7 +287,8 @@ within 67,000 tokens of the harness's line, and before and after a summary it se
 its note. With `executioner` or `executioner-guide` and the skills' folder after it, it is this
 skill's or the guide's: before and after a summary it sends the thread to its skill's file, the plan
 and its own last message, and after a tool call it speaks only within 67,000 tokens of the harness's
-line. Either way the line that follows a summary comes again from the first run of the hook to see
+line, or to answer the thread's own measure, which is how the thread knows that the hook still
+runs. Either way the line that follows a summary comes again from the first run of the hook to see
 it after a tool call, once and at up to five requests after it, a tool call being the one event the
 harness has been seen to run a skill's hook for across a summary, and each event that shows the hook
 a summary is a line in its log, `~/.claude/plans/compact-prep/summaries.log`.
