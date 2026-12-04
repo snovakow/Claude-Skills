@@ -94,18 +94,28 @@ A clear, `/clear` in the guide's window followed by `/executioner-guide <plan pa
 guide fresh from the plan in the same window, which keeps its name and the ref the executioner
 addresses it by; the thread gets a new transcript and scratchpad, and loses its recall and its
 scratchpad's tools, which is why a clear waits until nothing is out. The Clear line gives that
-command with the plan's path written out, to copy before `/clear` empties the view, so that the
-path never has to be remembered or looked up, and the size of the thread's context, in tokens and
-as a multiple of what its setup read. A clear is worth making at twice that or more, or once
-after the context has been summarised, both of which the line says, or before work that shares
-nothing with what the thread holds, and not after every topic below that: each setup reads the
-whole plan again, and the readings a topic has built up are what its next answer stands on.
-Under one and a half times the setup's size the line says instead that there is nothing to gain
-yet and gives no command, as in the reply that ends a setup, since a clear would spend a setup's
-reading to shed less than half of one. Work the user wants carried across a clear does not hold
-it back: it is written to a file in the scratchpad, and the command names it after the plan's
-path, so that one paste brings the guide back and hands it the work, whatever the context's
-size. The executioner's own Clear line says when its window may be cleared.
+command with the plan's path written out, to copy before `/clear` empties the view, so that the path
+never has to be remembered or looked up, and the size of the thread's context, in tokens, with how
+many of them a clear would shed, which is what the context holds above what its setup read. A clear
+spends one setup, written to the prompt cache at twice the price of fresh input; what it sheds is
+saved at every request after, and in full at every reply that comes after the cache's hour has
+lapsed. So a clear is worth making once it would shed 100,000 tokens or more, about what a setup
+reads, or once the context is within 67,000 of the size at which the harness summarises a thread
+unasked, each of which the line says, or before work that shares nothing with what the thread holds,
+and not after every topic below that, since the readings a topic has built up are what its next
+answer stands on. A summary is no reason for one: the harness summarises a thread of 200,000 tokens
+or more once it has sat idle for 54 minutes, as this one sits between questions, and a hook the
+skill carries, the executioner's `tail.mjs --watch executioner-guide`, then has the thread read its
+skill's file, the plan's table and its own last reply again, which makes it exact for a fraction of
+what a clear would write; from that size up the line says that the harness would do so. The setup
+itself reads the plan by its parts and never whole, leaving a milestone's section until a request
+touches it: on a plan of 33 milestones those sections were 85,000 of its 121,000 tokens (measured
+2026-12-04). Where a clear would shed under 50,000 tokens, or the context holds less than its setup
+read, as after a summary, the line says instead that there is nothing to gain yet and gives no
+command, as in the reply that ends a setup. Work the user wants carried across a clear does not hold
+it back: it is written to a file in the scratchpad, and the command names it after the plan's path,
+so that one paste brings the guide back and hands it the work, whatever the context's size. The
+executioner's own Clear line says when its window may be cleared.
 
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
 to other threads, and the executioner's scripts; the later turns run under the thread's permission
@@ -124,10 +134,11 @@ reasons, until its context is summarised or cleared; a fresh one reads them from
 
 ## What a turn does
 
-1. **Setup**, the first turn. The plan is read whole once, its archive left unread; the thread's
-   name is read and the `/rename` given where it differs; the tree's tip is confirmed against the
-   plan's progress table with read-only git; the message says what the thread does and does not do,
-   then answers what was asked or sits.
+1. **Setup**, the first turn. The plan is read by its parts and never whole, its archive left
+   unread, a milestone's section being read when a request touches it; the thread's name is read and
+   the `/rename` given where it differs; the tree's tip is confirmed against the plan's progress
+   table with read-only git; the message says what the thread does and does not do, then answers
+   what was asked or sits.
 2. **A question** gets an assessment from the tree and the sources, with the files and functions
    named, and no change: a change waits for the user's word.
 3. **"Add to the plan"**, a change or a brief: the state is re-read from the file; the change is
@@ -175,7 +186,8 @@ reasons, until its context is summarised or cleared; a fresh one reads them from
   milestone the guide has run out of order goes out under the same line, in the words the plan's §0
   gives, unless §0 records that the run goes without it, so that it too pauses for a compaction at a
   whole point with its state on file. The guide's own thread is not put under it: its Clear line,
-  and the carry-over of work across a clear, serve a thread whose state is the plan file.
+  and the carry-over of work across a clear, serve a thread whose state is the plan file, and it
+  carries the executioner's script as a hook of its own for the harness's summaries.
 
 ## Keeping a copy current
 
