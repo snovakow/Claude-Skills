@@ -89,17 +89,19 @@ of effort writing nothing to the cache again. A thread keeps one model from its 
 its clear, since the first reply after a change of model writes the whole context to the cache
 again: the model is set before the command, in a fresh window and in a cleared one, the Clear line
 naming it, and where the setup finds the thread on a weaker one it says to change it then, while
-the context is at its smallest. A model is never changed for one request and changed back. Max is
-never dictated. It ends no message with a `Next turn` line and never adds a "Current step"
-section: the executioner restates the user's steps, and a step restated here drifts from the one
-the executioner holds. Every reply ends with one line on the thread's standing: what is still out
-and whom it waits on, or, word for word, that nothing is pending and the thread has wrapped up and
-waits for the user's next word. Above it, a line opening `Clear:` says whether the thread's window
-may be cleared, and where it may, a fenced block under the line holds the command that brings the
-guide back. A prompt it writes for a fresh thread goes out as the executioner hands a milestone's
-over, the model and effort on the line above the block, as a milestone's Model line gives them,
-and a milestone run out of order under the line that has its thread start `/compact-prep`, in the
-words the plan's §0 gives; a prompt for the executioner names none.
+the context is at its smallest. A model is never changed for one request and changed back. A
+family's name means its newest release, never a version, and a thread that finds itself on an older
+one says so in its setup message, since a picker that lists two releases can leave a window on the
+older. Max is never dictated. It ends no message with a `Next turn` line and never adds a "Current
+step" section: the executioner restates the user's steps, and a step restated here drifts from the
+one the executioner holds. Every reply ends with one line on the thread's standing: what is still
+out and whom it waits on, or, word for word, that nothing is pending and the thread has wrapped up
+and waits for the user's next word. Above it, a line opening `Clear:` says whether the thread's
+window may be cleared, and where it may, a fenced block under the line holds the command that brings
+the guide back. A prompt it writes for a fresh thread goes out as the executioner hands a
+milestone's over, the model and effort on the line above the block, as a milestone's Model line
+gives them, and a milestone run out of order under the line that has its thread start
+`/compact-prep`, in the words the plan's §0 gives; a prompt for the executioner names none.
 
 A clear, `/clear` in the guide's window followed by `/executioner-guide <plan path>`, starts the
 guide fresh from the plan in the same window, which keeps its name and the ref the executioner

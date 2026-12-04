@@ -55,29 +55,31 @@ review runs on, the milestones not yet reviewed and the verification's after the
 given as where available with Opus as its fallback, and Opus where none runs on a stronger. The
 executioner reviews that work, answers its threads' questions as the user's word and recommends on
 what it puts to the user, none of which is left to a weaker model than did the work; a review turn
-that finds the thread it reviews ran on a stronger model than its own stops and says so. Its other
-turns write little, so the stronger model adds little while its window is cleared as its Clear
-line says (measured 2026-12-04 on a run of Fable milestones at API prices, the executioner's
-context between 54,000 and 165,000 tokens: its turns came to about $1.70 a milestone on Opus and
-would have come to about $3 on Fable, beside $16 to $29 for each milestone's thread), and much on
-a context left to grow: the eight turns that each wrote a never-cleared executioner's 400,000 to
-660,000 tokens again after a lapsed cache come to $26 to $42 on Opus and to $51 to $84 on Fable.
-The effort is high for the setup and from the first handoff, with the few reviews the plan names
-at xhigh, and xhigh for a setup that must write §0 or reconcile the plan with the tree. Max is
-never dictated: Fable at max is the heaviest setting there is, and the effort is decided from the
-plan at run time rather than fixed in the skill. A thread keeps one model from its first message
-to its clear: a prompt cache is one model's own, so the first request after a change of model
-writes the thread's whole context to the cache again, where a change of effort writes nothing
-again. So the model is set before the command that starts or resumes the run, the Clear line
-naming it, and is never changed for a setup or a turn and changed back, while the effort follows
-the flow turn by turn. Its `allowed-tools` pre-approve, for the invoking
-turn, read-only git, the scripts below, and the listing of and messages to other threads; the
-later turns run under the thread's permission mode, which is why plan mode is the fit: it holds
-the thread to the same limits. The plan's folder, `~/.claude/plans`, is a protected one that no
-rule pre-approves a write in: the thread's own plan file needs none, and any other plan there,
-whichever thread wrote it, is judged by auto mode's classifier, in plan mode too where auto mode
-is available, and asked about otherwise. The skill never asks for anything that changes the
-repository. The scripts need Node 18 or later and nothing else.
+that finds the thread it reviews ran on a stronger model than its own stops and says so. A family's
+name means its newest release, never a version, and a thread that finds itself on an older one says
+so in its setup message, since a picker that lists two releases can leave a window on the older. Its
+other turns write little, so the stronger model adds little while its window is cleared as its Clear
+line says (measured 2026-12-04 on a run of Fable milestones at API prices, the executioner's context
+between 54,000 and 165,000 tokens: its turns came to about $1.70 a milestone on Opus and would have
+come to about $3 on Fable, beside $16 to $29 for each milestone's thread), and much on a context
+left to grow: the eight turns that each wrote a never-cleared executioner's 400,000 to 660,000
+tokens again after a lapsed cache come to $26 to $42 on Opus and to $51 to $84 on Fable. The effort
+is high for the setup and from the first handoff, with the few reviews the plan names at xhigh, and
+xhigh for a setup that must write §0 or reconcile the plan with the tree. Max is never dictated:
+Fable at max is the heaviest setting there is, and the effort is decided from the plan at run time
+rather than fixed in the skill. A thread keeps one model from its first message to its clear: a
+prompt cache is one model's own, so the first request after a change of model writes the thread's
+whole context to the cache again, where a change of effort writes nothing again. So the model is set
+before the command that starts or resumes the run, the Clear line naming it, and is never changed
+for a setup or a turn and changed back, while the effort follows the flow turn by turn. Its
+`allowed-tools` pre-approve, for the invoking turn, read-only git, the scripts below, and the
+listing of and messages to other threads; the later turns run under the thread's permission mode,
+which is why plan mode is the fit: it holds the thread to the same limits. The plan's folder,
+`~/.claude/plans`, is a protected one that no rule pre-approves a write in: the thread's own plan
+file needs none, and any other plan there, whichever thread wrote it, is judged by auto mode's
+classifier, in plan mode too where auto mode is available, and asked about otherwise. The skill
+never asks for anything that changes the repository. The scripts need Node 18 or later and nothing
+else.
 
 Without a path, the skill runs the execution plan the thread wrote, whether or not the thread also
 made the source plan that one was written from, so one thread can lay out a plan, turn it into an
