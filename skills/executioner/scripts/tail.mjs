@@ -265,6 +265,12 @@ const raised = (minimum, began) => Math.min(Math.max(minimum, CEILING), minimum 
 // million tokens off, nothing else would keep a thread that goes on judging its end near from
 // filling the window.
 const OVER = 100_000;
+// NEAR is how far under its minimum a thread takes the end of a piece of work as its pause: the
+// next piece would carry it past the minimum part-way, and a pause between two pieces loses
+// nothing in hand. Further under, a reset about pays for itself in tokens and no more (measured
+// 2026-12-04: one made at 226,214 spent some $1.30 and saved some $1.10 over the 37 requests
+// that followed), so none is asked for there.
+const NEAR = 100_000;
 // The size a thread's context held when its present cycle's work began, as the thread itself
 // says it: by a measure it marks with --resumed, which the hook's line after a summary asks for
 // once the reading is done and before the first step of work. Only a marked measure counts: a
@@ -585,6 +591,9 @@ if (args.includes('--watch')) {
         say.push(`compact-prep: the hook is watching this thread, at ${count(now)} tokens under a minimum of ${count(minimum)}${why}`
           + (from < minimum ? `, taken as ${count(from)} since the harness summarises it unasked at about ${count(h.line)}` : '')
           + ', and speaks once that is passed; while it runs, no measure between steps is needed.'
+          + (now >= from - NEAR
+            ? ` It is within ${count(NEAR)} of that: where this turn ends a piece of the thread's work, with its result reported and on file, end it on the request for a compaction, as the rule has it.`
+            : ' No compaction is asked for at this size, whatever this turn ends.')
           + (wanted > base ? ' A smaller resume serves a thread better than a larger context: at the next pause, have the note name no more to read than the work left needs.' : '')
           + (ask ? ` To say to the user in this turn's reply, its command in a block of its own: "${ask}"` : ''));
       }

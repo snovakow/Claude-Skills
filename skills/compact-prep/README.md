@@ -237,11 +237,15 @@ minimum at or past the harness's line never brings a pause, since the harness su
   its report are left it does not pause, and works on with its state kept current. Before a wait for
   the user or another thread, from 200,000 tokens up, it brings the state current, since the harness
   summarises a thread of that size once it has sat idle for about 54 minutes.
-- Where a turn ends with a piece of the thread's work finished and on file, from 200,000 tokens up,
-  it ends on the request for a compaction before the next task, under the minimum too: what a
-  context holds of work that is over is read again at every request and crowds what comes next. The
-  prompt goes with the request, to send alone or with the next task under it, since the hook brings
-  the thread back to its note only with its first tool call after the summary.
+- Where a turn ends with a piece of the thread's work finished and on file, and the context within
+  100,000 tokens of the minimum, it ends on the request for a compaction before the next task: that
+  task would carry it past the minimum part-way, and a pause between two tasks loses nothing in
+  hand. Further under the minimum it asks for none, since a reset there about pays for itself in
+  tokens and no more (measured 2026-12-04: one made at 226,214 tokens spent some $1.30 and saved
+  some $1.10 over the 37 requests that followed) while it costs the user a step and the thread a
+  lossy summary each time; the hook's answer to the thread's measure says which holds. The prompt
+  goes with the request, to send alone or with the next task under it, since the hook brings the
+  thread back to its note only with its first tool call after the summary.
 - Before any summary, the harness's or one the user typed without a pause, the hook is set to have
   the summary point to the note and, where the note holds no state yet or was last written a quarter
   of an hour ago or more, state in full what the thread has put in no file, though the harness has
