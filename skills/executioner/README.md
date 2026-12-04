@@ -90,15 +90,17 @@ in the same mode nothing is held, and a message is acted on as it arrives.
 
 ## How a run goes
 
-1. **Setup**, the first turn. The plan is read whole once; the thread's name is read and the
-   `/rename executioner` to type is given where it differs; §0 is checked for the contract and
-   written in where a plan lacks it; the tree is confirmed against the plan's preamble; the model
-   and effort for the thread are stated; a line says so where `/compact-prep` is not installed for
-   the milestone threads; a progress table is filled under §0, one row per milestone; the message
-   ends `Next turn: high (setup)`. On a plan already running, as in a window cleared for a fresh
-   context, the setup resumes the run instead: the tree is confirmed against the progress table and
-   its `Pending` line, the table is kept as it stands, the step out is given again with its block
-   where no thread has started on it, and the message ends with the table's own `Next turn`.
+1. **Setup**, the first turn. The plan is read by its parts and never whole: the contract, the rules
+   and the design, the milestone at hand and the closing sections, a milestone's section being read
+   when its turn comes; the thread's name is read and the `/rename executioner` to type is given
+   where it differs; §0 is checked for the contract and written in where a plan lacks it; the tree
+   is confirmed against the plan's preamble; the model and effort for the thread are stated; a line
+   says so where `/compact-prep` is not installed for the milestone threads; a progress table is
+   filled under §0, one row per milestone; the message ends `Next turn: high (setup)`. On a plan
+   already running, as in a window cleared for a fresh context, the setup resumes the run instead:
+   the tree is confirmed against the progress table and its `Pending` line, the table is kept as it
+   stands, the step out is given again with its block where no thread has started on it, and the
+   message ends with the table's own `Next turn`.
 2. **"Start"** hands M1's prompt over: one line saying to paste the block as the first message of a
    fresh thread and naming its model and effort, one fenced block written for that thread alone, and
    the closing `Next turn` line. The block opens with a line that has the thread start
@@ -171,7 +173,7 @@ and nothing else, since a reply that names only what the flow waits on reads as 
 now.
 
 Above the windows line, a line opening `Clear:` says whether this thread's own window may be
-cleared, so that a long run need not go on in a large or summarised context. Where it may, a
+cleared, so that a long run need not go on in a large context. Where it may, a
 fenced block under the line holds the command that resumes the run, `/executioner` with the
 plan's path written out, so that the path never has to be remembered or looked up: `/clear`
 empties the view, so the command is copied first, then `/clear` is typed and the command pasted,
@@ -185,51 +187,84 @@ and no command, while such a thread is at work or the message asks the user some
 message landing before the relaunch would meet a context without the skill's rules, and an
 exchange in flight lives only in the old context.
 
-A line that allows a clear also gives the size of the thread's context, in tokens and as a
-multiple of what its setup read, and says that a clear is worth making at twice that or more, or
-once after the context has been summarised. A context is paid for again in full at every turn
-that comes after the prompt cache has lapsed, as this thread's turns do while a milestone runs,
-so at twice a setup's size a clear, which costs one setup's reading, has paid for itself by the
-next such turn. For a plan of some 240 KB on a window of a million tokens, a setup reads about
-160,000 tokens, and twice that is about a third of the window, the share the editor shows.
-Under one and a half times the setup's size the line says instead that there is nothing to gain
-yet, with the size and no command, since a clear would spend a setup's reading to shed less than
-half of one, so the message that ends a setup or a resume never offers to spend it again.
-Whether to clear is the user's choice.
+A line that allows a clear also gives the size of the thread's context, in tokens, and how many of
+them a clear would shed, which is what the context holds above what its setup read, a resume reading
+what a setup reads. It counts in tokens and never in multiples of the setup, since a multiple says
+neither what the context costs at every turn nor what a clear saves. A clear spends one resume,
+written to the prompt cache at twice the price of fresh input, and once more where the thread then
+waits out the cache's hour; what it sheds is saved at every request after, and in full at every turn
+that follows a lapsed cache, as this thread's turns do while a milestone runs. So a clear is worth
+making, and the line says so, once it would shed 100,000 tokens or more, about what a resume reads,
+or once the context is within 67,000 of the size at which the harness summarises a thread unasked,
+about 367,000 on its default window. Where a clear would shed under 50,000 tokens the line says
+instead that there is nothing to gain yet, with the size and no command, so the message that ends a
+setup or a resume never offers to spend that reading again, and neither does the first message after
+a summary. Whether to clear is the user's choice.
+
+The harness's own summaries reach this thread more than any other, since it sits idle while each
+milestone runs: once a thread of 200,000 tokens or more has sat for 54 minutes the harness writes a
+summary, and the next turn opens from it where the prompt cache has gone by then, on Opus and on
+Fable alike (Claude Code 2.1.336, read 2026-12-04; of 45 summaries the harness made unasked on one
+machine, 42 were of this kind and 3 came at its line, and 7 were of an executioner). The thread is
+built to go on from one. The plan file is its state, written before every turn ends; a hook the
+skill carries, `tail.mjs --watch executioner`, has the summary point to the skill's file, the plan
+and the thread's own last message, and tells the thread after it to read those again before anything
+else; and from 200,000 tokens up the Clear line says that the harness summarises a thread that size
+once it has sat idle, so that `Compacted using a summary written while you were away` comes as no
+surprise. Read so, a summarised thread is exact again without the user's hand, for about half of
+what a clear would write, which is why a summary is no longer a reason for one. The same hook speaks
+where the context comes within 67,000 tokens of the harness's line in the middle of a turn, and the
+turn then writes what it has settled into the plan before it reads on.
+
+What keeps the thread small is what it never reads. The setup and every resume read the plan by its
+parts, and a milestone's section when its turn comes: on a plan of 33 milestones their sections were
+85,000 of its 121,000 tokens, in a setup of 176,000 that every later request read again and every
+turn after a lapsed cache wrote again (measured 2026-12-04). What that costs where nothing sheds it:
+an executioner that was never cleared wrote 400,000 to 660,000 tokens to the cache again at each of
+eight such turns, half of all the thread cost.
 
 ## The scripts
 
 `scripts/archive.mjs` moves a finished part of the plan into its archive, the file beside the plan
-that takes its name with `-archive` before `.md`, and writes those two files and no other.
-`<plan> M<n> --notes "<short notes>"` moves a milestone's progress row as it stands and its
-section of the plan, leaving the row's release, state and date with the short notes and one line
-under the section's heading; `--row` moves the row alone, for a milestone that goes on after a
-review; `--line "<opening words>" --under "<heading>" --leave "<text>"` moves one line, as a
-decision on how the run is conducted is one. Before it writes, it checks that the target is found
-exactly once, that the plan's headings read the same, and that putting the moved text back gives
-the plan as it was, character for character; `--dry` writes nothing and prints the sizes. It
-exists because a thread's every request re-reads its whole context, the plan in it: on a run of
-ten milestones with seven released, measured 2026-11-30, their rows and sections were about a third
-of the plan.
+that takes its name with `-archive` before `.md`, and writes those two files and no other. `<plan>
+M<n> --notes "<short notes>"` moves a milestone's progress row as it stands and its section of the
+plan, leaving the row's release, state and date with the short notes and one line under the
+section's heading; `--row` moves the row alone, for a milestone that goes on after a review; `--line
+"<opening words>" --under "<heading>" --leave "<text>"` moves one line, as a decision on how the run
+is conducted is one. Before it writes, it checks that the target is found exactly once, that the
+plan's headings read the same, and that putting the moved text back gives the plan as it was,
+character for character; `--dry` writes nothing and prints the sizes. It exists because a thread's
+every request re-reads its whole context, what it holds of the plan in it: on a run of ten
+milestones with seven released, measured 2026-11-30, their rows and sections were about a third of
+the plan.
 
-`scripts/tail.mjs` finds and reads another thread's transcript, and changes nothing.
-`--find "<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed
-holds the words, newest first, leaving this thread's own out, each with the name its tab shows, and
-marks the ones where that is the thread's first message, as a milestone thread's prompt is, a
-command run directly in the thread before it, such as `/rename`, not counting, nor a `/compact-prep`
-typed ahead of the prompt, which opens no work; a transcript that only quotes the words in its
-replies, such as this thread's handoffs, is not listed, and with `--exact` a typed message counts
-only where it is the text alone, as a forked command the user typed is. `<transcript> --last <n>`
-prints the last replies, which are the assistant's messages with any question they posed and the
-output of any command run directly in the thread, such as a forked skill the user typed, then the
-model and effort the assistant ran at and the name the tab shows. `--size` prints the size of a
-thread's context: the tokens it held at the thread's last reply, how many times that is what the
-thread's first turn ended with, which for this thread and the guide is the setup, and how often the
-context has been summarised; with no thread id after it, it reads the thread it runs in, which is
-how the executioner and the guide read their own for the Clear line, and with one, the thread named,
-which is how `/compact-prep` has a thread measure itself. Transcripts live under
-`~/.claude/projects/<folder>`, the folder being the working directory with every character that is
-not a letter or a digit replaced by `-`.
+`scripts/tail.mjs` finds and reads another thread's transcript, and changes nothing. `--find
+"<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed holds the
+words, newest first, leaving this thread's own out, each with the name its tab shows, and marks the
+ones where that is the thread's first message, as a milestone thread's prompt is, a command run
+directly in the thread before it, such as `/rename`, not counting, nor a `/compact-prep` typed ahead
+of the prompt, which opens no work; a transcript that only quotes the words in its replies, such as
+this thread's handoffs, is not listed, and with `--exact` a typed message counts only where it is
+the text alone, as a forked command the user typed is. `<transcript> --last <n>` prints the last
+replies, which are the assistant's messages with any question they posed and the output of any
+command run directly in the thread, such as a forked skill the user typed, then the model and effort
+the assistant ran at and the name the tab shows. `--size` prints the size of a thread's context: the
+tokens it held at the thread's last reply, how many more or fewer that is than the thread's first
+turn ended with, which for this thread and the guide is the setup or the resume, the two sizes at
+which the harness summarises a thread unasked, its line, worked out from the auto-compact window the
+settings give for the thread's model, and the size from which it summarises a thread that sits idle,
+the minimum `/compact-prep` takes for the thread where none is given, and how often the context has
+been summarised; with no thread id after it, it reads the thread it runs in, which is how the
+executioner and the guide read their own for the Clear line, and with one, the thread named, which
+is how `/compact-prep` has a thread measure itself. `--watch` is a hook, which the harness runs with
+the event on its input. With nothing after it, it is that skill's: after a tool call it tells the
+thread the event names once its context has passed the minimum its note records, or come within
+67,000 tokens of the harness's line, and before and after a summary it sends the thread to its note.
+With `executioner` or `executioner-guide` and the skills' folder after it, it is this skill's or the
+guide's: before and after a summary it sends the thread to its skill's file, the plan and its own
+last message, and after a tool call it speaks only within 67,000 tokens of the harness's line.
+Transcripts live under `~/.claude/projects/<folder>`, the folder being the working directory with
+every character that is not a letter or a digit replaced by `-`.
 
 ## With the other skills
 
@@ -265,10 +300,11 @@ not a letter or a digit replaced by `-`.
   harness's own summary lets it work on. Where the skill is not installed the run goes on as before,
   and the setup's one line about it stops once that word is given. This thread and the guide are not
   put under it, since the plan file is their whole state and the Clear line's clear serves them
-  better. That skill measures a thread's context with this skill's `tail.mjs --size`, and goes
-  beside it for that, as a link or a copy of the same kind; it reads the size from the line the
-  script prints, and the script leaves a typed `/compact-prep` out of what it takes for a thread's
-  first message, so a change to either is a change to both skills.
+  better, and each carries the script as a hook of its own for the harness's summaries. That skill
+  measures a thread's context with this skill's `tail.mjs`, by `--size` and by the hook that runs
+  `--watch`, and goes beside it for that, as a link or a copy of the same kind; it reads the size
+  from the line the script prints, and the script leaves a typed `/compact-prep` out of what it
+  takes for a thread's first message, so a change to either is a change to both skills.
 
 ## Keeping a copy current
 

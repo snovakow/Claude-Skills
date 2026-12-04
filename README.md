@@ -42,10 +42,11 @@ a project, or out of it, with one command.
   more than its build adds the rest in a settings file of its own. See its
   [README](skills/deploy/README.md).
 - [compact-prep](skills/compact-prep/) — `/compact-prep`, typed once in a thread, or started by the
-  thread where a milestone's handoff or the user asks for it, has it measure its own context at each
-  whole point of its work and, past a minimum size, 300,000 tokens unless one is given, pause for a
-  compaction at an opportune moment: what only its context holds is written to the thread's state
-  file, or to its note where it keeps none, the real state is checked, and the message ends by
+  thread where a milestone's handoff or the user asks for it, has a hook of the skill's measure its
+  context after every tool call and, past a minimum size, 500,000 tokens on Fable and 400,000 on
+  Opus unless one is given or the harness would summarise the thread sooner, has the thread pause
+  for a compaction at an opportune moment: what only its context holds is written to the thread's
+  state file, or to its note where it keeps none, the real state is checked, and the message ends by
   asking for `/compact` and giving the one prompt to send after it. The rule stands across every
   compaction the thread pauses for. It never compacts, commits or stops anything, and measures with
   the executioner's script, which goes beside it. See its [README](skills/compact-prep/README.md).
@@ -70,29 +71,31 @@ that thread or in a fresh one given the plan's path, which explores the code, as
 leaves open, writes the execution plan and stress-tests it. `/executioner` then runs the execution
 plan, in the same thread or in a fresh one given its path, and hands over the first milestone's
 prompt; each milestone runs in its own fresh thread on the model and effort the plan names, makes
-ordinary content commits, and ends with a verdict, which it sends the executioner by message, as
-it sends any decision that is not its own instead of asking the user. The executioner, on that
-message or on the user's "Done" where none arrives, reviews the result, folds the thread's
-corrections into the plan, and hands over the next step alone: `/commit` for the review, the
-version and the changelog section, then, on the "Done" that confirms it, the next milestone's
-prompt. The next review reads what that release corrected. Beside the loop, `/executioner-guide`
-holds the thread the user thinks in while it runs: questions about the plan and the code are
-answered there, and what the user decides to add or change goes into the plan from there, in its
-own shape, with the executioner told and reading it from the file at its next turn, or, where
-the change cannot wait for the plan's order, as a redirect sent to the executioner, or a prompt
-the user pastes into it at its next turn or into a fresh thread. The plan file is the state
-throughout: what each thread needs is in it, and nothing travels by memory. So the executioner
-and the guide can each move to a fresh context in its own window, `/clear` and its command again
-with the plan's path, at the moments its last message says a clear is safe: that message gives
-the command itself, to copy before the view empties, and the size of the context a clear would
-shed, or says that there is nothing to gain yet while the context is still near its setup's
-size; the window keeps its name and the address the other threads reach it by, and the thread
-resumes from the file. A milestone's thread, which works long between replies and holds what a clear
-would lose, is kept by `/compact-prep` instead, where that skill is linked beside the others: the
-first line of its handoff has the thread start it, and past a minimum size the thread pauses at a
-whole point of its work with its state on file, for the user to type `/compact` and the one prompt
-it gives, where the harness would otherwise summarise it mid-step. `/execution-runbook` starts it
-for its own thread the same way.
+ordinary content commits, and ends with a verdict, which it sends the executioner by message, as it
+sends any decision that is not its own instead of asking the user. The executioner, on that message
+or on the user's "Done" where none arrives, reviews the result, folds the thread's corrections into
+the plan, and hands over the next step alone: `/commit` for the review, the version and the
+changelog section, then, on the "Done" that confirms it, the next milestone's prompt. The next
+review reads what that release corrected. Beside the loop, `/executioner-guide` holds the thread the
+user thinks in while it runs: questions about the plan and the code are answered there, and what the
+user decides to add or change goes into the plan from there, in its own shape, with the executioner
+told and reading it from the file at its next turn, or, where the change cannot wait for the plan's
+order, as a redirect sent to the executioner, or a prompt the user pastes into it at its next turn
+or into a fresh thread. The plan file is the state throughout: what each thread needs is in it, and
+nothing travels by memory. So the executioner and the guide can each move to a fresh context in its
+own window, `/clear` and its command again with the plan's path, at the moments its last message
+says a clear is safe: that message gives the command itself, to copy before the view empties, and
+the size of the context a clear would shed, or says that there is nothing to gain yet while the
+context is still near its setup's size; the window keeps its name and the address the other threads
+reach it by, and the thread resumes from the file. Each reads the plan by its parts and never whole,
+so a setup or a resume stays small, and each carries a hook for the summaries the harness makes of a
+thread that sits idle: it has the thread read its skill, the plan and its own last message again, so
+that such a summary loses it nothing and is no reason for a clear. A milestone's thread, which works
+long between replies and holds what a clear would lose, is kept by `/compact-prep` instead, where
+that skill is linked beside the others: the first line of its handoff has the thread start it, and
+past a minimum size the thread pauses at a whole point of its work with its state on file, for the
+user to type `/compact` and the one prompt it gives, where the harness would otherwise summarise it
+mid-step. `/execution-runbook` starts it for its own thread the same way.
 
 ## Baseline
 
