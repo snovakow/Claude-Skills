@@ -26,17 +26,6 @@ hooks:
         - type: command
           command: 'for d in "$HOME/.claude/skills" "$CLAUDE_PROJECT_DIR/.claude/skills"; do if [ -f "$d/executioner/scripts/tail.mjs" ]; then exec node "$d/executioner/scripts/tail.mjs" --watch; fi; done'
           timeout: 10
-  PreCompact:
-    - hooks:
-        - type: command
-          command: 'for d in "$HOME/.claude/skills" "$CLAUDE_PROJECT_DIR/.claude/skills"; do if [ -f "$d/executioner/scripts/tail.mjs" ]; then exec node "$d/executioner/scripts/tail.mjs" --watch; fi; done'
-          timeout: 10
-  SessionStart:
-    - matcher: compact
-      hooks:
-        - type: command
-          command: 'for d in "$HOME/.claude/skills" "$CLAUDE_PROJECT_DIR/.claude/skills"; do if [ -f "$d/executioner/scripts/tail.mjs" ]; then exec node "$d/executioner/scripts/tail.mjs" --watch; fi; done'
-          timeout: 10
 metadata:
   baseline: 2026-12-05
 ---

@@ -62,19 +62,20 @@
 //         minimum, or come within 67,000 tokens of the harness's line short of it, tells the
 //         thread so, once at the pass and once more for every 25,000 tokens gained, and after a
 //         measure of the thread's own, or its write of the note, it answers either way; from
-//         100,000 past the minimum it says the pause is due whatever is left; before a summary it
-//         has the summary point to the note, and after one it tells the thread to read the note,
-//         as the thread starts again where the harness runs it then, and in any case by its first
-//         run after a tool call to see the summary, once and at up to five requests after it (the
-//         harness has not been seen to run it for the other two events). A minimum the
+//         100,000 past the minimum it says the pause is due whatever is left; after a summary it
+//         tells the thread to read the note, by its first run after a tool call to see the
+//         summary, once and at up to five requests after it. The harness runs a skill's hook for
+//         neither PreCompact nor SessionStart (Claude Code 2.1.336), so the skills declare
+//         neither; sent either by a hook the settings declare, it has the summary point to the
+//         note, and tells the thread to read it as the thread starts again. A minimum the
 //         note records as the default is worked out at every measure from the harness's line as it
 //         then is, and any minimum is raised by what the thread's context held past 100,000 tokens
 //         when its present cycle's work began, and to 150,000 past the size at which the thread
 //         wrote the cycle's first file. An event from inside a subagent is left alone, the
 //         rule being the thread's and not its helpers'. With a role, the hook of the executioner's
-//         or the guide's skill, which keep their state in the plan: before a summary it has the
-//         summary point to the skill's file, the plan and the thread's own last message, after one
-//         it tells the thread to read them, and after a tool call it speaks only where the context
+//         or the guide's skill, which keep their state in the plan: after a summary it tells the
+//         thread to read the skill's file, the plan and its own last message again (a PreCompact
+//         event has the summary name them), and after a tool call it speaks only where the context
 //         has come within 67,000 tokens of the harness's line, or to answer a measure of the
 //         thread's own, by which the thread knows that the hook still runs. Each event that shows
 //         the hook a summary is a line in ~/.claude/plans/compact-prep/summaries.log, which names
@@ -499,14 +500,16 @@ const crossed = (name, now, before, from, step) => {
 // characters and not with about 1,000, and of 67 wrapped pastes on one machine none was within
 // both bounds). So a fenced block whose first line is a slash command is at fault where it holds
 // a second line, or runs past the bound. A path is no command: its first word holds a second
-// slash. Returns what is wrong with the first such block of a reply, or nothing.
+// slash, or names a folder at the root of a file system that no command is likely to be named
+// as. Returns what is wrong with the first such block of a reply, or nothing.
 const PASTE_CHARS = 800, PASTE_BREAKS = 2;
 const COMMAND_LINE = /^\/[A-Za-z0-9_][A-Za-z0-9:_-]*(?=\s|$)/;
+const ROOT_FOLDERS = new Set(['Applications', 'Library', 'System', 'Users', 'Volumes', 'bin', 'etc', 'mnt', 'opt', 'private', 'proc', 'sbin', 'srv', 'tmp', 'usr', 'var']);
 const commandBlockFault = (reply) => {
   for (const m of String(reply ?? '').matchAll(/^[ \t]*(`{3,}|~{3,})[^\n]*\n([\s\S]*?)\n[ \t]*\1[ \t]*$/gm)) {
     const lines = m[2].split('\n').map((l) => l.trim()).filter(Boolean);
     const name = COMMAND_LINE.exec(lines[0] ?? '')?.[0];
-    if (!name) continue;
+    if (!name || ROOT_FOLDERS.has(name.slice(1))) continue;
     if (lines.length > 1) return `the block that opens with ${name} holds ${lines.length} lines`;
     if (lines[0].length > PASTE_CHARS) return `the block that opens with ${name} is ${count(lines[0].length)} characters long`;
   }
@@ -526,9 +529,10 @@ if (args.includes('--watch')) {
     const cwd = process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd();
     const STEP = 25_000;
     const tell = (text) => console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: text } }));
-    // One line for each event that shows a summary, naming the event: which of the three events
-    // the harness runs a skill's hook for around a summary is not otherwise on record (the
-    // first typed /compact watched, 2026-12-04, left no trace of the two that are its own). A
+    // One line for each event that shows a summary, naming the event. Around a summary the
+    // harness runs a skill's hook for a tool call alone (Claude Code 2.1.336: for neither
+    // PreCompact nor SessionStart, at a typed /compact, at its summary of an idle thread or at
+    // one made at its line), so the other two lines come only by a hook the settings declare. A
     // tool call's line says who asked for the summary, the size it summarised, the size since,
     // and how many requests had followed it when the hook first saw it.
     const afterSummary = (s, now) => `PostToolUse after-summary ${s.trigger || '?'} ${s.held || '?'}>${s.since ? now : '?'} +${s.since}`;
@@ -545,13 +549,14 @@ if (args.includes('--watch')) {
     // sent back to the thread, which gives it again in a form that runs. A turn the hook has
     // already sent back is let end, so that no fault can hold a thread; a harness that gives no
     // text of the reply is checked for nothing. The first such event of a thread leaves a line in
-    // the log, which shows whether the harness runs a skill's hook for it.
+    // the log: the harness runs a skill's hook for it (Claude Code 2.1.336), and a thread that
+    // started the skill before the hook was declared leaves none.
     if (event.hook_event_name === 'Stop') {
       if (once(`stop-${id}`)) log('Stop first');
       const fault = event.stop_hook_active ? undefined : commandBlockFault(event.last_assistant_message);
       if (fault) {
         log(`Stop fault: ${fault}`);
-        console.log(JSON.stringify({ decision: 'block', reason: `${role ?? 'compact-prep'}: in the reply just given, ${fault}. A paste of more than ${count(PASTE_CHARS)} characters, or of more than ${PASTE_BREAKS} line breaks, reaches a thread as pasted text, and a command at its head is not run; so a block that is a command holds that command's one line and nothing else. Say in one line that the block above is not to be pasted as it stands, then give it again: the command alone in a block of its own, and what followed it in a second block, to be sent as the message after it, a prompt opening with words for its thread and never with a command.` }));
+        console.log(JSON.stringify({ decision: 'block', reason: `${role ?? 'compact-prep'}: in the reply just given, ${fault}. A paste of more than ${count(PASTE_CHARS)} characters, or of more than ${PASTE_BREAKS} line breaks, reaches a thread as pasted text, and a command at its head is not run; so a block that is a command holds that command's one line and nothing else. Say in one line that the block above is not to be pasted as it stands, then give it again: the command alone in a block of its own, and what followed it in a second block, to be sent as the message after it, a prompt opening with words for its thread and never with a command. Where that block is no command for the user to paste, say so in one line and leave it as it is.` }));
       }
       process.exit(0);
     }

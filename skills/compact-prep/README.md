@@ -261,12 +261,10 @@ Where this table and the script differ, the script stands.
   and the thread a lossy summary each time; the hook's answer to the thread's measure says which
   holds. The prompt goes with the request, to send alone or with the next task under it, since the
   hook brings the thread back to its note only with its first tool call after the summary.
-- Before any summary, the harness's or one the user typed without a pause, the hook is set to have
-  the summary point to the note and, where the note holds no state yet or was last written a quarter
-  of an hour ago or more, state in full what the thread has put in no file; the harness does not run
-  it at a typed `/compact` (*The limits*). After any summary the hook tells the thread to read the
-  note, with the first tool call that follows, so that the rule comes back where this skill's text
-  does not.
+- After any summary, the harness's or one the user typed without a pause, the hook tells the thread
+  to read the note, with the first tool call that follows, so that the rule comes back where this
+  skill's text does not. No hook of the skill's runs before a summary, or as the thread starts again
+  after one (*The limits*), so a summary is counted on to keep nothing.
 - Asked for a pause while it is mid-step, the thread says what it finishes first and about how long,
   writes its state at once, and pauses at the step's end.
 - At a pause it writes down what only its context holds, records what is in flight with how to read
@@ -314,10 +312,13 @@ The skills follow from that:
 - The hook checks each reply as its turn ends. A reply whose fenced block opens with a slash command
   and holds a second line, or runs past 800 characters, is sent back to its thread to be given
   again, the command alone in one block and the rest in a second. A first line whose first word
-  holds a second slash is a path and no command. A turn the hook has sent back once is let end.
-- That check rests on the harness running a skill's `Stop` hook, which is not yet confirmed: the
+  holds a second slash, or names a folder at the root of a file system such as `/tmp`, is a path and
+  no command. A turn the hook has sent back once is let end, and a thread sent back for a block that
+  is no command to paste says so in one line and leaves it.
+- The check is the skill's `Stop` hook, which the harness runs as each turn ends (2.1.336). The
   first such run in a thread leaves the line `Stop first` in
-  `~/.claude/plans/compact-prep/summaries.log`.
+  `~/.claude/plans/compact-prep/summaries.log`, and each reply sent back the line `Stop fault` with
+  what was wrong.
 
 ## The limits
 
@@ -333,22 +334,23 @@ is known, that version is given in brackets; a later version may differ.
   `Resumed from a summary to save usage` (2.1.336), in a process where no hook runs and this skill's
   text does not come back. So in a thread reopened after a restart, type `/compact-prep` before
   anything else: it starts the hook again and has the thread read its note.
-- **Around a summary only the tool-call hook is relied on.** At a typed `/compact` the harness runs
-  neither the `PreCompact` nor the `SessionStart` hook of a skill (2.1.335), though `/hooks` lists
-  all three once the skill has started; whether it runs them at a summary of its own is not
-  confirmed, and nothing in the skill rests on them. The harness may also run the tool-call hook
-  before the request its call belongs to is written to the transcript, so that the run sees the
-  thread one request behind. So the line that sends a thread back to its note is said by the first
-  run of the tool-call hook to see a summary, once, at up to five requests after it, and with only
-  the size it summarised where the request the call belongs to is not on file yet. Each event that
-  shows the hook a summary is one line, naming the event, in
+- **Around a summary only the tool-call hook runs.** The harness runs neither a `PreCompact` nor a
+  `SessionStart` hook that a skill declares: not at a typed `/compact`, not at its summary of a
+  thread left idle (2.1.335), and not at a summary it makes at its line (2.1.336). So the skill
+  declares neither, and says nothing to a summary before it is written. The harness may also run the
+  tool-call hook before the request its call belongs to is written to the transcript, so that the
+  run sees the thread one request behind. So the line that sends a thread back to its note is said
+  by the first run of the tool-call hook to see a summary, once, at up to five requests after it,
+  and with only the size it summarised where the request the call belongs to is not on file yet.
+  Each event that shows the hook a summary is one line, naming the event, in
   `~/.claude/plans/compact-prep/summaries.log`.
 - **The skill's text is the one the thread started with.** The harness brings a skill's text back
   after a summary as it stood when the skill was started, and not as the file then is: a thread
   takes a changed text up only when the skill is started again, while the sizes it is held to are
-  the script's, read at every call. A hooks block the harness cannot read costs the skill its
-  `allowed-tools` with its hooks (2.1.335), and the measure is then asked about in a permission mode
-  that asks.
+  the script's, read at every call. Its hooks are the ones the skill declared then too: a thread
+  that started the skill before a hook was added runs without that hook until the skill is started
+  again. A hooks block the harness cannot read costs the skill its `allowed-tools` with its hooks
+  (2.1.335), and the measure is then asked about in a permission mode that asks.
 - **After a compaction the rule rests on what comes back.** That is the note, and this skill's text,
   which the harness attaches again after a summary: the most recent run of each skill, to its first
   20,000 characters, under a line that says it was cut short. `SKILL.md` puts what a run of the
@@ -416,12 +418,11 @@ is known, that version is given in brackets; a later version may differ.
   with the same script: a clear suits those two, since the plan file is their whole state, and a
   pause asked for there names the clear as the better route. What they share with this skill is the
   harness's idle summary, and for it each carries the same script as a hook of its own (`tail.mjs
-  --watch executioner` and `--watch executioner-guide`): it has a summary point to the skill's file,
-  the plan and the thread's own last message, tells the thread to read them again after it, and
-  checks each reply's command blocks as this skill's hook does. This skill is for a thread that
-  works long between replies, or holds what a clear would lose. It shares the executioner's
-  `tail.mjs`, which leaves a typed `/compact-prep` out of what it takes for a thread's first
-  message.
+  --watch executioner` and `--watch executioner-guide`): after a summary it tells the thread to read
+  the skill's file, the plan and its own last message again, and it checks each reply's command
+  blocks as this skill's hook does. This skill is for a thread that works long between replies, or
+  holds what a clear would lose. It shares the executioner's `tail.mjs`, which leaves a typed
+  `/compact-prep` out of what it takes for a thread's first message.
 - `/commit` is never run under it: it is the first thing in a fresh thread and ends with its
   release. A pause in any other thread commits nothing, and an uncommitted change is recorded by its
   paths for the resume.
