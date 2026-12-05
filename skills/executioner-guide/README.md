@@ -133,13 +133,14 @@ touches it: on a plan of 33 milestones those sections were 85,000 of its 121,000
 setup read, as after a summary, the line says instead that there is nothing to gain yet and gives
 no command, as in the reply that ends a setup. Work the user wants carried across a clear does not
 hold it back: it is written to a file in the scratchpad, and the command names it after the plan's
-path, so that one paste brings the guide back and hands it the work, whatever the context's size.
-The executioner's own Clear line says when its window may be cleared. Where the auto-compact window
-for the thread's model is under a million tokens, the size script also gives the sentence that has
-the user type `/autocompact 1m`, which the reply puts above the Clear line with its command in a
-block of its own, typed once in this window, unless the run goes without `/compact-prep`: the
-setting is the model's, for every thread on the machine, and a milestone thread with no rule to
-pause it would then run on to a full window.
+path, so that one paste brings the guide back and hands it the work, whatever the context's size;
+the line stays one line, far under the 800 characters past which a paste reaches a thread as pasted
+text and its command is not run. The executioner's own Clear line says when its window may be
+cleared. Where the auto-compact window for the thread's model is under a million tokens, the size
+script also gives the sentence that has the user type `/autocompact 1m`, which the reply puts above
+the Clear line with its command in a block of its own, typed once in this window, unless the run
+goes without `/compact-prep`: the setting is the model's, for every thread on the machine, and a
+milestone thread with no rule to pause it would then run on to a full window.
 
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
 to other threads, and the executioner's scripts; the later turns run under the thread's permission

@@ -73,8 +73,8 @@ A cycle, from the user's side:
    `Paused for a compaction` and ends on `Type /compact, then send this:` with one fenced block.
    It asks nothing else of you in that window, and a message sent there before the compaction is
    answered in one line and kept for after it, so that `/compact` never lands on a thread at work.
-3. Type `/compact`, then paste the block. The thread reads its files back in and carries on,
-   still under the rule, until the next pause.
+3. Type `/compact` alone and send it, then paste the block as the next message. The thread reads its
+   files back in and carries on, still under the rule, until the next pause.
 
 The size is a minimum: the thread never pauses under it, and past it pauses at its first
 opportune moment, which may be well past. A form it cannot read, such as a bare `300`, sets
@@ -284,7 +284,27 @@ minimum at or past the harness's line never brings a pause, since the harness su
   note first, once, where a reboot does not reach it.
 - It writes no line for `/compact` to carry: everything such a line would hold is in the files,
   the report is the last thing the summary reads, and the prompt sends the thread to the files
-  whatever the summary says. A line of the user's own after `/compact` still steers the summary.
+  whatever the summary says. A line of the user's own after `/compact` still steers the summary,
+  within the editor's limit on a paste. The VS Code extension marks a paste of more than 800
+  characters, or of more than two line breaks, as pasted text (`u_e` in its `webview/index.js`, the
+  same in 2.1.335, 2.1.336 and 2.1.337, read 2026-12-05); Claude Code wraps what is so marked in
+  `<pasted_content>` tags, and a command at the head of it is not run. An earlier form of this skill
+  gave the user a line to paste with the command: `/compact` ran with 504 and with 579 characters
+  after it, both on file, and at about 1,000 it reached the thread as a message (the user,
+  2026-12-05: "It worked to just over 500 characters, but not 1000"). That machine's transcripts
+  agree: of 67 wrapped pastes none is within both bounds, the shortest of those with at most two
+  line breaks being 1,498 characters, and of 332 commands that ran none carried a line break or more
+  than 579 characters. What a command typed by hand does with a long paste after it is not
+  established, and nothing rests on it. So the skill gives nothing to paste with `/compact`, a
+  thread under the rule answers a `/compact` that arrives as text in one line and acts on nothing in
+  it, and the executioner's skills give every command as one line in its own block: a block to be
+  pasted as a command is one short line, 77 characters at the longest in this project's transcripts,
+  and a long prompt opens with a sentence that has the thread start the skill by its name. The hook
+  checks it as each turn ends: a reply whose fenced block opens with a slash command and holds a
+  second line, or runs past 800 characters, is sent back to its thread to be given again, the
+  command alone in one block and the rest in a second. That rests on the harness running a skill's
+  hook for `Stop`, which has not yet been seen: the first such run of a thread leaves `Stop first`
+  in `summaries.log`.
 - The report goes to the user and to no other thread: a message about a pause would start a turn in
   the thread that got it, with nothing for it to do. A thread that reports to another when its work
   is done, as a plan's milestone thread does, sends that report as its prompt says.
@@ -384,9 +404,12 @@ minimum at or past the harness's line never brings a pause, since the harness su
   come where the machine slept through the 54th minute or the account is near a usage limit. So a
   thread past that size brings its state current before it waits, which is all it can count on: the
   hook is set to have such a summary state what the note does not hold, and has not been seen to run
-  for one. `"idleCompaction": false` in Claude Code's settings stops the idle
-  summary, at the price of a whole context written to the cache again after a long wait, and
-  `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` moves its size, never under 100,000.
+  for one. The thread then says in its next reply that the harness summarised it, as the hook's line
+  after such a summary tells it to: one of 222,484 tokens, summarised after three idle hours with
+  its note current, went on from the note at 60,756, and the user, who saw only the harness's
+  banner, came to report the summary (2026-12-05). `"idleCompaction": false` in Claude Code's
+  settings stops the idle summary, at the price of a whole context written to the cache again after
+  a long wait, and `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` moves its size, never under 100,000.
 - **A step longer than the room under the harness's line overruns it,** as one stretch in 20 of the
   first measured run would have at 300,000, and one request of the replayed thread grew its context
   by 68,000 tokens. The harness then compacts first, its summary told by the hook to state in full

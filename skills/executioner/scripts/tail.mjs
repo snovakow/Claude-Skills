@@ -53,7 +53,10 @@
 //         the default one where none is given)
 //     node tail.mjs --watch [executioner|executioner-guide <skills directory>]
 //         a hook, which Claude Code runs with the event as JSON on its input, and which prints
-//         nothing where it has nothing to say and never fails a call. With nothing after it, the
+//         nothing where it has nothing to say and never fails a call. As a turn ends it sends
+//         back a reply whose fenced block opens with a slash command and holds more than that
+//         command's one line, or more than 800 characters, since so long a paste is no command
+//         when it reaches a thread. With nothing after it, the
 //         hook of the /compact-prep skill: after a tool call it measures the thread the event
 //         names and, where that thread's note holds a rule and its context has passed the rule's
 //         minimum, or come within 67,000 tokens of the harness's line short of it, tells the
@@ -292,15 +295,16 @@ const shellWrites = (command) => {
   if (to && !(to[1] ?? to[2]).startsWith('/dev/')) return true;
   return IN_PLACE.test(c);
 };
-// The thread's note brought current by a shell command, a script that patches it where it stands
-// or a redirect into it, is the note's write as much as one by Write or Edit: a long note is
-// patched so, and a thread that brought its note current at a seam in its work, 25,000 tokens
-// under its minimum, was told nothing for it and paused part-way through the next piece
-// (2026-12-04; the same thread, told at such a seam after a Write, had paused there).
+// The thread's note brought current by a shell command, a script that patches it where it stands,
+// a redirect into it or a file copied or moved onto it, is the note's write as much as one by
+// Write or Edit: a long note is patched so, and a thread that brought its note current at a seam
+// in its work, 25,000 tokens under its minimum, was told nothing for it and paused part-way
+// through the next piece (2026-12-04; the same thread, told at such a seam after a Write, had
+// paused there).
 const writesNote = (command, id) => {
   const c = String(command ?? '');
   if (!id || !c.includes(`compact-prep/${id}.md`)) return false;
-  return IN_PLACE.test(c) || new RegExp(`>>?\\s*["']?[^\\s"'&|;<>]*compact-prep/${id}\\.md`).test(c);
+  return IN_PLACE.test(c) || new RegExp(`>>?\\s*["']?[^\\s"'&|;<>]*compact-prep/${id}\\.md|\\b(?:cp|mv)\\s[^\\n;&|]*compact-prep/${id}\\.md["']?\\s*(?:$|[;&|\\n])`).test(c);
 };
 const wroteAt = (recs) => {
   for (const r of recs) {
@@ -487,6 +491,27 @@ const crossed = (name, now, before, from, step) => {
   return once(`${name}-${from}-${band(now)}`) ?? (before < from || band(now) > band(before));
 };
 
+// A block a reply gives to be pasted as a command must be that command's one line. The VS Code
+// extension marks a paste of more than PASTE_CHARS characters, or of more than PASTE_BREAKS line
+// breaks, as pasted text; Claude Code wraps it in <pasted_content> tags, and a command at its
+// head is then not run (the extension's webview/index.js, the same in 2.1.335 to 2.1.337, read
+// 2026-12-05; a /compact given to paste with a line after it ran with 504 and with 579
+// characters and not with about 1,000, and of 67 wrapped pastes on one machine none was within
+// both bounds). So a fenced block whose first line is a slash command is at fault where it holds
+// a second line, or runs past the bound. A path is no command: its first word holds a second
+// slash. Returns what is wrong with the first such block of a reply, or nothing.
+const PASTE_CHARS = 800, PASTE_BREAKS = 2;
+const COMMAND_LINE = /^\/[A-Za-z0-9_][A-Za-z0-9:_-]*(?=\s|$)/;
+const commandBlockFault = (reply) => {
+  for (const m of String(reply ?? '').matchAll(/^[ \t]*(`{3,}|~{3,})[^\n]*\n([\s\S]*?)\n[ \t]*\1[ \t]*$/gm)) {
+    const lines = m[2].split('\n').map((l) => l.trim()).filter(Boolean);
+    const name = COMMAND_LINE.exec(lines[0] ?? '')?.[0];
+    if (!name) continue;
+    if (lines.length > 1) return `the block that opens with ${name} holds ${lines.length} lines`;
+    if (lines[0].length > PASTE_CHARS) return `the block that opens with ${name} is ${count(lines[0].length)} characters long`;
+  }
+};
+
 if (args.includes('--watch')) {
   // A hook must never stand in a thread's way: whatever fails here, the call it follows goes on.
   try {
@@ -516,6 +541,20 @@ if (args.includes('--watch')) {
     };
     if (event.hook_event_name === 'PreCompact') log(`PreCompact ${event.trigger ?? ''}`);
     if (event.hook_event_name === 'SessionStart') log(`SessionStart ${event.source ?? ''}`);
+    // As a turn ends, the reply's own blocks are checked (commandBlockFault): one at fault is
+    // sent back to the thread, which gives it again in a form that runs. A turn the hook has
+    // already sent back is let end, so that no fault can hold a thread; a harness that gives no
+    // text of the reply is checked for nothing. The first such event of a thread leaves a line in
+    // the log, which shows whether the harness runs a skill's hook for it.
+    if (event.hook_event_name === 'Stop') {
+      if (once(`stop-${id}`)) log('Stop first');
+      const fault = event.stop_hook_active ? undefined : commandBlockFault(event.last_assistant_message);
+      if (fault) {
+        log(`Stop fault: ${fault}`);
+        console.log(JSON.stringify({ decision: 'block', reason: `${role ?? 'compact-prep'}: in the reply just given, ${fault}. A paste of more than ${count(PASTE_CHARS)} characters, or of more than ${PASTE_BREAKS} line breaks, reaches a thread as pasted text, and a command at its head is not run; so a block that is a command holds that command's one line and nothing else. Say in one line that the block above is not to be pasted as it stands, then give it again: the command alone in a block of its own, and what followed it in a second block, to be sent as the message after it, a prompt opening with words for its thread and never with a command.` }));
+      }
+      process.exit(0);
+    }
     if (role === 'executioner' || role === 'executioner-guide') {
       // These threads keep their state in the plan, and no note: the hook names what a summary
       // must send the thread back to, and warns only short of the harness's line.
@@ -615,7 +654,12 @@ if (args.includes('--watch')) {
         const was = summary.held || (summary.since === 1 ? before : 0);
         say.push(`compact-prep: this thread's context has just been summarised${was ? `, from ${count(was)} tokens` : ''}${summary.since ? `, and holds ${count(now)} now` : ''}; a summary is lossy. `
           + (noteRead ? 'Its note is read: read now the files it names, in its order, and no more of each than the work left needs' : `Read ${notePath} before anything else, then the files it names, in its order`)
-          + `; a file stands wherever the summary differs. With the reading done, and before the first step of work, measure once with --resumed added to the measure's command: this cycle's span of work is counted from that size, and the minimum is raised by what it holds past ${count(LEAN)}. The thread is still under the rule of /compact-prep${skillText ? `, whose text the harness brings back as it stood when the skill was started and cut at 20,000 characters, and which is ${skillText}` : ''}.`);
+          + `; a file stands wherever the summary differs. With the reading done, and before the first step of work, measure once with --resumed added to the measure's command: this cycle's span of work is counted from that size, and the minimum is raised by what it holds past ${count(LEAN)}. The thread is still under the rule of /compact-prep${skillText ? `, whose text the harness brings back as it stood when the skill was started and cut at 20,000 characters, and which is ${skillText}` : ''}.`
+          // A summary the harness made unasked is said to the user, who sees only its banner and
+          // cannot tell from it that the thread went back to its files (2026-12-05: a thread of
+          // 222,484 tokens, summarised after three idle hours with its note current, went on from
+          // the note, and the user came to report the summary).
+          + (summary.trigger === 'auto' ? ' The harness made this summary, not the user: open the next reply with one line that says so, with the size it summarised, and that the thread has gone on from its note.' : ''));
       }
       // With no request on file since the summary, the sizes are those from before it, and
       // nothing is said of them.

@@ -124,16 +124,19 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    fresh thread and naming its model and effort, one fenced block written for that thread alone, and
    the closing `Next turn` line. The block opens with a line that has the thread start
    `/compact-prep` before anything else, where the project has that skill, then gives the branch
-   tips and versions as git shows them and the prompt copied verbatim from the plan. The user pastes
-   the block into a fresh thread and lets it run. Under that skill's rule a long milestone pauses
-   for a compaction at a whole point of its work, with its state on file: `/compact` and then the
-   prompt the thread gives are typed in that thread's own window and nothing here, where a
-   "Continue" meanwhile is answered with that and no review. The prompt ends by having the thread
-   send its verdict here by message once its report is written, and any decision that is not its own
-   on the way, instead of asking the user. Where the thread runs under that skill and its model's
-   auto-compact window is under a million tokens, the message also holds `/autocompact 1m` in a
-   block of its own above the prompt's, to type in the fresh thread first, so that the harness's own
-   summary never ends the thread's cycle.
+   tips and versions as git shows them and the prompt copied verbatim from the plan. That opening
+   line is a sentence and no command: a paste of more than 800 characters, or of more than two line
+   breaks, reaches a thread as pasted text, where no command runs, so a block that is a command
+   holds that one line alone, which the skill's hook checks in every reply as its turn ends. The
+   user pastes the block into a fresh thread and lets it run. Under that skill's rule a long
+   milestone pauses for a compaction at a whole point of its work, with its state on file:
+   `/compact` and then the prompt the thread gives are typed in that thread's own window and nothing
+   here, where a "Continue" meanwhile is answered with that and no review. The prompt ends by having
+   the thread send its verdict here by message once its report is written, and any decision that is
+   not its own on the way, instead of asking the user. Where the thread runs under that skill and
+   its model's auto-compact window is under a million tokens, the message also holds `/autocompact
+   1m` in a block of its own above the prompt's, to type in the fresh thread first, so that the
+   harness's own summary never ends the thread's cycle.
 3. **The thread's closing message**, or the user's **"Done"** where none arrives, starts the
    review. A closing message needs no word from the user: the turn opens with one line saying it
    arrived, from which window and with what verdict, and that the review runs now, so that the

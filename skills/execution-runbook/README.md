@@ -64,11 +64,13 @@ commits, needed only where that number is not the release skill's own bump. For 
 version leaves open, the skill asks whether the line takes that bump or a jump, the bump
 recommended, or, for a line with no version commit yet, its first number. Without a path, the source
 plan is the thread's own: the one it made, in plan mode's plan file or in its messages, or one
-pasted after the command. A thread that holds none is asked for the path. The source plan's
-decisions stand and are not asked again, and its claims about the code are checked against the
-tree. The source plan is never overwritten. Plan mode writes only the thread's own plan file, so
-where that file holds the source plan the skill stops and says to turn plan mode off, after which
-the execution plan goes beside the source plan at
+pasted into the thread as a message of its own, never on the command's line: a paste of more than
+800 characters, or of more than two line breaks, reaches a thread as pasted text, and a command at
+its head is not run. A thread that holds none is asked for the path, or for the plan pasted as the
+next message. The source plan's decisions stand and are not asked again, and its claims about the
+code are checked against the tree. The source plan is never overwritten. Plan mode writes only the
+thread's own plan file, so where that file holds the source plan the skill stops and says to turn
+plan mode off, after which the execution plan goes beside the source plan at
 `~/.claude/plans/<repository>-<topic>/execution-plan.md`, or to run it fresh with the path.
 
 ## What a run does
