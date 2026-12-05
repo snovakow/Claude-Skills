@@ -35,8 +35,9 @@
 //         would shed, the two sizes at which the harness summarises a thread unasked, its line and
 //         the size from which it summarises one that sits idle, the minimum /compact-prep takes
 //         for the thread where no size is given, raised where the thread began its present
-//         cycle's work on a large context or, where its note holds a rule, wrote the cycle's
-//         first file late, with the sentence that has the user type /autocompact
+//         cycle's work on a large context or wrote the cycle's first file late (the second
+//         not for an executioner's or a guide's thread under no rule), with the sentence that
+//         has the user type /autocompact
 //         where the harness's window is under a million tokens, how often the context has been
 //         summarised, and the size its present cycle's work is counted from, where the thread
 //         has said one: with --resumed after the command, the measure is the one a thread takes
@@ -278,16 +279,28 @@ const raised = (minimum, began) => Math.min(Math.max(minimum, CEILING), minimum 
 // read by its words, so the mark may fall early, on a scratch file the command gives no folder
 // for, and the raise is then the smaller; a thread with no such record keeps its minimum, and so
 // does one already past its minimum when it writes its first file, which has been told to pause,
-// a design on file being a whole point too. The raise is thus never more than SPAN.
+// a design on file being a whole point too. The raise is thus never more than SPAN, and where
+// the ceiling holds it to less, the line says what is left.
 const SPAN = 150_000;
 const spanned = (minimum, wrote) => (wrote && wrote < minimum ? Math.min(Math.max(minimum, CEILING), Math.max(minimum, Math.ceil((wrote + SPAN) / 5_000) * 5_000)) : minimum);
 const TEMP = /^(?:\/private)?\/(?:tmp|var\/folders)\//;
+const IN_PLACE = /\bopen\([^)\n]*["'][wa]["']\s*\)|\bwriteFileSync\(|\bsed\s+-i\b|\bperl\s+-pi\b|\bgit\s+apply\b/;
 const shellWrites = (command) => {
   const c = String(command ?? '');
   if (/\/tmp\/|\/var\/folders\/|\/\.claude\//.test(c) || c.includes(`${tmpdir()}/`)) return false;
   const to = />\s*([^\s&|;<>]+)\s*<<|<<-?\s*\\?["']?\w+["']?\s*>\s*([^\s&|;<>]+)/.exec(c);
   if (to && !(to[1] ?? to[2]).startsWith('/dev/')) return true;
-  return /\bopen\([^)\n]*["'][wa]["']\s*\)|\bwriteFileSync\(|\bsed\s+-i\b|\bperl\s+-pi\b|\bgit\s+apply\b/.test(c);
+  return IN_PLACE.test(c);
+};
+// The thread's note brought current by a shell command, a script that patches it where it stands
+// or a redirect into it, is the note's write as much as one by Write or Edit: a long note is
+// patched so, and a thread that brought its note current at a seam in its work, 25,000 tokens
+// under its minimum, was told nothing for it and paused part-way through the next piece
+// (2026-12-04; the same thread, told at such a seam after a Write, had paused there).
+const writesNote = (command, id) => {
+  const c = String(command ?? '');
+  if (!id || !c.includes(`compact-prep/${id}.md`)) return false;
+  return IN_PLACE.test(c) || new RegExp(`>>?\\s*["']?[^\\s"'&|;<>]*compact-prep/${id}\\.md`).test(c);
 };
 const wroteAt = (recs) => {
   for (const r of recs) {
@@ -378,7 +391,7 @@ const lastCycle = (path) => {
   };
 };
 const raisedBy = (base, wanted) => ` (${count(base)}, and the ${count(wanted - base)} by which its context was past ${count(LEAN)} when this cycle's work began)`;
-const spannedBy = (base, wrote) => ` (${count(base)}, raised to leave ${count(SPAN)} of work past the ${count(wrote)} at which the thread wrote this cycle's first file)`;
+const spannedBy = (base, wrote, wanted) => ` (${count(base)}, raised to leave ${count(Math.min(SPAN, wanted - wrote))} of work past the ${count(wrote)} at which the thread wrote this cycle's first file)`;
 // The window wanted is the largest the harness takes, a million tokens, whatever the minimum. The
 // harness's own summary deteriorates a thread's state, and the whole rule is there so that a
 // thread never meets it: the minimum, and the pause it brings with the state on file, is what
@@ -400,7 +413,7 @@ const windowAsk = (h, minimum, where = 'in this window') => {
 const defaultText = (h, began = 0, ruled = true, wrote = 0) => {
   const resumed = raised(MINIMUM, began), wanted = spanned(resumed, wrote), minimum = held(h, wanted), ask = windowAsk(h, ruled ? wanted : 0);
   return `/compact-prep's default minimum for this thread: ${count(minimum)}`
-    + (minimum < wanted ? `, held ${count(h.line - minimum)} under that line` : wanted > resumed ? spannedBy(MINIMUM, wrote) : wanted > MINIMUM ? raisedBy(MINIMUM, wanted) : '')
+    + (minimum < wanted ? `, held ${count(h.line - minimum)} under that line` : wanted > resumed ? spannedBy(MINIMUM, wrote, wanted) : wanted > MINIMUM ? raisedBy(MINIMUM, wanted) : '')
     + (ask ? `; to say with it, its command in a block of its own: "${ask}"` : '');
 };
 const harnessText = (h, now) => (h.off
@@ -591,7 +604,7 @@ if (args.includes('--watch')) {
       const h = harness(cwd, model);
       const base = byDefault ? MINIMUM : noted;
       // The thread asks whether the hook runs by measuring, and its write of the note is answered too.
-      const isMeasure = (event.tool_name === 'Bash' && measuresOwn(event.tool_input?.command, id))
+      const isMeasure = (event.tool_name === 'Bash' && (measuresOwn(event.tool_input?.command, id) || writesNote(event.tool_input?.command, id)))
         || (/^(Write|Edit)$/.test(event.tool_name ?? '') && event.tool_input?.file_path === notePath);
       const say = [];
       if (summarised) {
@@ -621,7 +634,7 @@ if (args.includes('--watch')) {
       // A default is the size the measure prints for the thread as it now runs, so a thread that
       // changes model, or whose window is moved, is held to the new one; a given size is kept.
       const minimum = byDefault ? from : wanted;
-      const why = minimum !== wanted || wanted === base ? '' : wanted > resumed ? spannedBy(base, wrote) : raisedBy(base, wanted);
+      const why = minimum !== wanted || wanted === base ? '' : wanted > resumed ? spannedBy(base, wrote, wanted) : raisedBy(base, wanted);
       // Past that size the thread is told once at the pass and once for each STEP gained, and at
       // every measure of its own; the sentence for the user goes with the pass, which a request
       // may make by more than a STEP at once, and with the measures.
@@ -640,7 +653,7 @@ if (args.includes('--watch')) {
           + (from < minimum ? `, taken as ${count(from)} since the harness summarises it unasked at about ${count(h.line)}` : '')
           + ', and speaks once that is passed; while it runs, no measure between steps is needed.'
           + (now >= from - NEAR
-            ? ` It is within ${count(NEAR)} of that: where this turn ends a piece of the thread's work, with its result reported and on file, end it on the request for a compaction, as the rule has it.`
+            ? ` It is within ${count(NEAR)} of that: where a piece of the thread's work ends here, with its result reported and on file, end the turn on the request for a compaction, as the rule has it.`
             : ' No compaction is asked for at this size, whatever this turn ends.')
           + (resumed > base && wanted === resumed ? ' A smaller resume serves a thread better than a larger context: at the next pause, have the note name no more to read than the work left needs.' : '')
           + (ask ? ` To say to the user in this turn's reply, its command in a block of its own: "${ask}"` : ''));
@@ -776,7 +789,7 @@ if (args.includes('--size')) {
     : first ? `${(now / first).toFixed(1)} times the ${count(first)} its first turn ended with, ${count(Math.abs(now - first))} ${now < first ? 'less' : 'more'}` : 'no reply of its first turn carries a usage record';
   const h = harness(option('--cwd') ?? process.cwd(), model);
   const ruled = /^Rule: \/compact-prep, minimum /m.test((() => { try { return readFileSync(join(homedir(), '.claude', 'plans', 'compact-prep', `${path.split('/').pop().replace(/\.jsonl$/, '')}.md`), 'utf8'); } catch { return ''; } })());
-  console.log(`context: ${count(now)} tokens at its last reply, ${at}; ${times}; ${harnessText(h, now)}; ${defaultText(h, began, ruled || !role, ruled ? wrote : 0)}; summaries of its context: ${summaries}${began ? `; its present cycle's work is counted from ${count(began)}, the measure it marked --resumed` : ''}; ${path}`);
+  console.log(`context: ${count(now)} tokens at its last reply, ${at}; ${times}; ${harnessText(h, now)}; ${defaultText(h, began, ruled || !role, ruled || !role ? wrote : 0)}; summaries of its context: ${summaries}${began ? `; its present cycle's work is counted from ${count(began)}, the measure it marked --resumed` : ''}; ${path}`);
   process.exit(0);
 }
 

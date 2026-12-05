@@ -256,12 +256,17 @@ minimum at or past the harness's line never brings a pause, since the harness su
 - Where a turn ends with a piece of the thread's work finished and on file, and the context within
   100,000 tokens of the minimum, it ends on the request for a compaction before the next task: that
   task would carry it past the minimum part-way, and a pause between two tasks loses nothing in
-  hand. Further under the minimum it asks for none, since a reset there about pays for itself in
-  tokens and no more (measured 2026-12-04: one made at 226,214 tokens spent some $1.30 and saved
-  some $1.10 over the 37 requests that followed) while it costs the user a step and the thread a
-  lossy summary each time; the hook's answer to the thread's measure says which holds. The prompt
-  goes with the request, to send alone or with the next task under it, since the hook brings the
-  thread back to its note only with its first tool call after the summary.
+  hand. A thread with more of its own work to do ends its turn there too, once a piece of it is
+  finished and its state current, unless little is left (2026-12-04: a milestone's thread told so at
+  334,000 tokens, its rules built and tested, paused between its two halves and resumed at 82,000;
+  at its next such point, 25,000 under the minimum, it had patched its note by a script, which the
+  hook did not then take for the note's write, was told nothing, and was paused 44,000 tokens on
+  with its measurements part done). Further under the minimum it asks for none, since a reset there
+  about pays for itself in tokens and no more (measured 2026-12-04: one made at 226,214 tokens spent
+  some $1.30 and saved some $1.10 over the 37 requests that followed) while it costs the user a step
+  and the thread a lossy summary each time; the hook's answer to the thread's measure says which
+  holds. The prompt goes with the request, to send alone or with the next task under it, since the
+  hook brings the thread back to its note only with its first tool call after the summary.
 - Before any summary, the harness's or one the user typed without a pause, the hook is set to have
   the summary point to the note and, where the note holds no state yet or was last written a quarter
   of an hour ago or more, state in full what the thread has put in no file, though the harness has

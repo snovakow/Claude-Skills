@@ -41,7 +41,7 @@ hooks:
           command: 'for d in "$HOME/.claude/skills" "$CLAUDE_PROJECT_DIR/.claude/skills"; do if [ -f "$d/executioner/scripts/tail.mjs" ]; then exec node "$d/executioner/scripts/tail.mjs" --watch executioner "$d"; fi; done'
           timeout: 10
 metadata:
-  baseline: 2026-12-04
+  baseline: 2026-12-05
 ---
 
 # Run an execution plan
