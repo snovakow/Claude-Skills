@@ -337,8 +337,8 @@ minimum at or past the harness's line never brings a pause, since the harness su
 - **After a compaction the rule rests on what comes back.** That is this skill's text, which the
   harness attaches again after a summary (the most recent run of each skill, to its first 20,000
   characters, under a line that says it was cut short; `SKILL.md` puts what a run of the command
-  does once, the argument and the turn, last, and the cut, which now falls inside the turn's third
-  step, takes nothing the standing rule needs), and on the note. The text does not
+  does once, the argument and the turn, last, and the cut, which falls inside those two, takes
+  nothing the standing rule needs), and on the note. The text does not
   always come back: on two projects it was missing after 5 of 21 compactions. The likely cause is a
   restart of the thread's process between the skill's run and the compaction, as when the editor is
   reloaded: tested 2026-12-03, the text came back where the run and `/compact` were in one process,
