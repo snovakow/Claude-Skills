@@ -112,16 +112,15 @@ plan mode off, after which the execution plan goes beside the source plan at
    out.
 
 A run outgrows a context: the survey, what the subagents return and the plan itself all stay in the
-thread's. On the three runs measured 2026-12-03 the thread held 173,000 to 384,000 tokens when it
-first wrote to the plan and about 370,000 to 580,000 when the plan was done, each at or past the
-367,000 or so at which the harness summarises a thread unasked on a window of 400,000. So before its
-survey the thread starts `/compact-prep` for itself, where that skill is installed and the thread is
-not in plan mode, which lets it write its plan file alone: under the rule it pauses between two
-steps or two sections of the plan, with what the sections ahead need written to its note. In plan
-mode with the skill installed its first message says that the run goes without the rule, and that
-plan mode off and `/compact-prep` typed in its window put it under it. After any
-summary of its context, prepared or not, it reads the skill's text again whole before writing more,
-since the harness brings back only its first part, and reads in the tree again what no file holds.
+thread's, and a run can pass the 367,000 tokens at which the harness summarises a thread unasked on
+its default window of 400,000 before the plan is done. So before its survey the thread starts
+`/compact-prep` for itself, where that skill is installed and the thread is not in plan mode, which
+lets it write its plan file alone: under the rule it pauses between two steps or two sections of the
+plan, with what the sections ahead need written to its note. In plan mode with the skill installed
+its first message says that the run goes without the rule, and that plan mode off and
+`/compact-prep` typed in its window put it under it. After any summary of its context, prepared or
+not, it reads the skill's text again whole before writing more, since the harness brings back only
+its first part, and reads in the tree again what no file holds.
 
 ## The plan's shape
 
@@ -151,8 +150,7 @@ wherever the skill's own bump gives the right number, and `/commit <version>` on
 not, a jump or a line's first version.
 
 The plan also says once, for every prompt, how a thread spends its context: in few tool calls that
-each do much, since every call re-reads all of it, which on a run measured 2026-11-30 was 70 to
-80 % of each milestone thread's cost.
+each do much, since every call re-reads all of it.
 
 ## With the other skills
 

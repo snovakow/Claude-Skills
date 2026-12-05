@@ -75,33 +75,32 @@ same mode nothing is held, and a redirect is acted on as it arrives.
 ## How it runs
 
 The skill runs by hand only, on the model and effort the user sets, and its setup message says what
-its work calls for: the strongest model the account has, Fable at high where available and
-otherwise Opus at xhigh. What reaches the guide is what the run's other threads did not settle:
-the issues a run exposes, a decision the executioner has put to the user, a question from the
-executioner or from a thread the guide prompted. The stronger model costs little here because the
-guide's replies are few (measured 2026-12-04 at API prices: a day's guide came to about $5 on Opus
-and would have come to about $9 on Fable, more than half of it the context written again by
-replies that came after an idle hour, which is what the Clear line keeps small). The effort is
-judged by the request: on Fable, xhigh for one that designs a pipeline milestone or audits a whole
-tree, and high otherwise. A request that calls for xhigh at a lower effort is not begun: the reply
-names the setting and waits for the user's `continue`, or for their word to go on as set, a change
-of effort writing nothing to the cache again. A thread keeps one model from its first message to
-its clear, since the first reply after a change of model writes the whole context to the cache
-again: the model is set before the command, in a fresh window and in a cleared one, the Clear line
-naming it, and where the setup finds the thread on a weaker one it says to change it then, while
-the context is at its smallest. A model is never changed for one request and changed back. A
-family's name means its newest release, never a version, and a thread that finds itself on an older
-one says so in its setup message, since a picker that lists two releases can leave a window on the
-older. Max is never dictated. It ends no message with a `Next turn` line and never adds a "Current
-step" section: the executioner restates the user's steps, and a step restated here drifts from the
-one the executioner holds. Every reply ends with one line on the thread's standing: what is still
-out and whom it waits on, or, word for word, that nothing is pending and the thread has wrapped up
-and waits for the user's next word. Above it, a line opening `Clear:` says whether the thread's
-window may be cleared, and where it may, a fenced block under the line holds the command that brings
-the guide back. A prompt it writes for a fresh thread goes out as the executioner hands a
-milestone's over, the model and effort on the line above the block, as a milestone's Model line
-gives them, and a milestone run out of order under the line that has its thread start
-`/compact-prep`, in the words the plan's §0 gives; a prompt for the executioner names none.
+its work calls for: the strongest model the account has, Fable at high where available and otherwise
+Opus at xhigh. What reaches the guide is what the run's other threads did not settle: the issues a
+run exposes, a decision the executioner has put to the user, a question from the executioner or from
+a thread the guide prompted. The stronger model costs little here because the guide's replies are
+few: much of what its thread costs is the context written again by a reply that comes after an idle
+hour, which is what the Clear line keeps small. The effort is judged by the request: on Fable, xhigh
+for one that designs a pipeline milestone or audits a whole tree, and high otherwise. A request that
+calls for xhigh at a lower effort is not begun: the reply names the setting and waits for the user's
+`continue`, or for their word to go on as set, a change of effort writing nothing to the cache
+again. A thread keeps one model from its first message to its clear, since the first reply after a
+change of model writes the whole context to the cache again: the model is set before the command, in
+a fresh window and in a cleared one, the Clear line naming it, and where the setup finds the thread
+on a weaker one it says to change it then, while the context is at its smallest. A model is never
+changed for one request and changed back. A family's name means its newest release, never a version,
+and a thread that finds itself on an older one says so in its setup message, since a picker that
+lists two releases can leave a window on the older. Max is never dictated. It ends no message with a
+`Next turn` line and never adds a "Current step" section: the executioner restates the user's steps,
+and a step restated here drifts from the one the executioner holds. Every reply ends with one line
+on the thread's standing: what is still out and whom it waits on, or, word for word, that nothing is
+pending and the thread has wrapped up and waits for the user's next word. Above it, a line opening
+`Clear:` says whether the thread's window may be cleared, and where it may, a fenced block under the
+line holds the command that brings the guide back. A prompt it writes for a fresh thread goes out as
+the executioner hands a milestone's over, the model and effort on the line above the block, as a
+milestone's Model line gives them, and a milestone run out of order under the line that has its
+thread start `/compact-prep`, in the words the plan's §0 gives; a prompt for the executioner names
+none.
 
 A clear, `/clear` in the guide's window followed by `/executioner-guide <plan path>`, starts the
 guide fresh from the plan in the same window, which keeps its name and the ref the executioner
@@ -114,33 +113,32 @@ spends one setup, written to the prompt cache at twice the price of fresh input;
 saved at every request after, and in full at every reply that comes after the cache's hour has
 lapsed. So a clear is worth making once it would shed 100,000 tokens or more, about what a setup
 reads, which the line then says, with the command. Under that it gives neither, since a line that
-allows a clear and gives its command reads at a glance as an instruction; a clear there still
-serves before work that shares nothing with what the thread holds, and the command is the user's
-to ask for, but it is not offered after every topic, since the readings a topic has built up are
-what its next answer stands on. A summary is no reason for one: the harness summarises a thread of
-200,000 tokens or more once it has sat idle for 54 minutes, as this one sits between questions,
-and a hook the skill carries, the executioner's `tail.mjs --watch executioner-guide`, then has the
-thread read its skill's file, the plan's table and its own last reply again, which makes it exact
-for a fraction of what a clear would write; from that size up the line says that the harness would
-do so. A restart of Claude Code is a reason for one: the hook lasts as long as the thread's process,
-and a thread reopened after a restart may be compacted before its first message with nothing to send
-it back to its files. The hook answers each measure the thread takes for its Clear line, so a
-measure that goes unanswered shows the restart, and the line then says that a clear is worth making,
-since `/clear` with the command brings the skill and its hook back. The setup
-itself reads the plan by its parts and never whole, leaving a milestone's section until a request
-touches it: on a plan of 33 milestones those sections were 85,000 of its 121,000 tokens (measured
-2026-12-04). Where a clear would shed under 100,000 tokens, or the context holds less than its
-setup read, as after a summary, the line says instead that there is nothing to gain yet and gives
-no command, as in the reply that ends a setup. Work the user wants carried across a clear does not
-hold it back: it is written to a file in the scratchpad, and the command names it after the plan's
-path, so that one paste brings the guide back and hands it the work, whatever the context's size;
-the line stays one line, far under the 800 characters past which a paste reaches a thread as pasted
-text and its command is not run. The executioner's own Clear line says when its window may be
-cleared. Where the auto-compact window for the thread's model is under a million tokens, the size
-script also gives the sentence that has the user type `/autocompact 1m`, which the reply puts above
-the Clear line with its command in a block of its own, typed once in this window, unless the run
-goes without `/compact-prep`: the setting is the model's, for every thread on the machine, and a
-milestone thread with no rule to pause it would then run on to a full window.
+allows a clear and gives its command reads at a glance as an instruction; a clear there still serves
+before work that shares nothing with what the thread holds, and the command is the user's to ask
+for, but it is not offered after every topic, since the readings a topic has built up are what its
+next answer stands on. A summary is no reason for one: the harness summarises a thread of 200,000
+tokens or more once it has sat idle for 54 minutes, as this one sits between questions, and a hook
+the skill carries, the executioner's `tail.mjs --watch executioner-guide`, then has the thread read
+its skill's file, the plan's table and its own last reply again, which makes it exact for a fraction
+of what a clear would write; from that size up the line says that the harness would do so. A restart
+of Claude Code is a reason for one: the hook lasts as long as the thread's process, and a thread
+reopened after a restart may be compacted before its first message with nothing to send it back to
+its files. The hook answers each measure the thread takes for its Clear line, so a measure that goes
+unanswered shows the restart, and the line then says that a clear is worth making, since `/clear`
+with the command brings the skill and its hook back. The setup itself reads the plan by its parts
+and never whole, leaving a milestone's section until a request touches it, those sections being most
+of a long plan. Where a clear would shed under 100,000 tokens, or the context holds less than its
+setup read, as after a summary, the line says instead that there is nothing to gain yet and gives no
+command, as in the reply that ends a setup. Work the user wants carried across a clear does not hold
+it back: it is written to a file in the scratchpad, and the command names it after the plan's path,
+so that one paste brings the guide back and hands it the work, whatever the context's size; the line
+stays one line, far under the 800 characters past which a paste reaches a thread as pasted text and
+its command is not run. The executioner's own Clear line says when its window may be cleared. Where
+the auto-compact window for the thread's model is under a million tokens, the size script also gives
+the sentence that has the user type `/autocompact 1m`, which the reply puts above the Clear line
+with its command in a block of its own, typed once in this window, unless the run goes without
+`/compact-prep`: the setting is the model's, for every thread on the machine, and a milestone thread
+with no rule to pause it would then run on to a full window.
 
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
 to other threads, and the executioner's scripts; the later turns run under the thread's permission

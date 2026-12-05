@@ -51,30 +51,26 @@ repository's [Install](../../README.md#install) says when it suits.
 
 The skill runs by hand only, on the model and effort the user sets, and its setup message says what
 its work calls for, a judgment made from the plan: the strongest model any thread it has yet to
-review runs on, the milestones not yet reviewed and the verification's after them, Fable being
-given as where available with Opus as its fallback, and Opus where none runs on a stronger. The
+review runs on, the milestones not yet reviewed and the verification's after them, Fable being given
+as where available with Opus as its fallback, and Opus where none runs on a stronger. The
 executioner reviews that work, answers its threads' questions as the user's word and recommends on
 what it puts to the user, none of which is left to a weaker model than did the work; a review turn
 that finds the thread it reviews ran on a stronger model than its own stops and says so. A family's
 name means its newest release, never a version, and a thread that finds itself on an older one says
 so in its setup message, since a picker that lists two releases can leave a window on the older. Its
 other turns write little, so the stronger model adds little while its window is cleared as its Clear
-line says (measured 2026-12-04 on a run of Fable milestones at API prices, the executioner's context
-between 54,000 and 165,000 tokens: its turns came to about $1.70 a milestone on Opus and would have
-come to about $3 on Fable, beside $16 to $29 for each milestone's thread), and much on a context
-left to grow: the eight turns that each wrote a never-cleared executioner's 400,000 to 660,000
-tokens again after a lapsed cache come to $26 to $42 on Opus and to $51 to $84 on Fable. The effort
-is high for the setup and from the first handoff, with the few reviews the plan names at xhigh, and
-xhigh for a setup that must write §0 or reconcile the plan with the tree. Max is never dictated:
-Fable at max is the heaviest setting there is, and the effort is decided from the plan at run time
-rather than fixed in the skill. A thread keeps one model from its first message to its clear: a
-prompt cache is one model's own, so the first request after a change of model writes the thread's
-whole context to the cache again, where a change of effort writes nothing again. So the model is set
-before the command that starts or resumes the run, the Clear line naming it, and is never changed
-for a setup or a turn and changed back, while the effort follows the flow turn by turn. Its
-`allowed-tools` pre-approve, for the invoking turn, read-only git, the scripts below, and the
-listing of and messages to other threads; the later turns run under the thread's permission mode,
-which is why plan mode is the fit: it holds the thread to the same limits. The plan's folder,
+line says, and much on a context left to grow, which every turn after a lapsed cache writes again
+whole. The effort is high for the setup and from the first handoff, with the few reviews the plan
+names at xhigh, and xhigh for a setup that must write §0 or reconcile the plan with the tree. Max is
+never dictated: Fable at max is the heaviest setting there is, and the effort is decided from the
+plan at run time rather than fixed in the skill. A thread keeps one model from its first message to
+its clear: a prompt cache is one model's own, so the first request after a change of model writes
+the thread's whole context to the cache again, where a change of effort writes nothing again. So the
+model is set before the command that starts or resumes the run, the Clear line naming it, and is
+never changed for a setup or a turn and changed back, while the effort follows the flow turn by
+turn. Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the scripts below, and
+the listing of and messages to other threads; the later turns run under the thread's permission
+mode, which is why plan mode is the fit: it holds the thread to the same limits. The plan's folder,
 `~/.claude/plans`, is a protected one that no rule pre-approves a write in: the thread's own plan
 file needs none, and any other plan there, whichever thread wrote it, is judged by auto mode's
 classifier, in plan mode too where auto mode is available, and asked about otherwise. The skill
@@ -235,32 +231,28 @@ with no rule to pause it would then run on to a full window.
 
 The harness's own summaries reach this thread more than any other, since it sits idle while each
 milestone runs: once a thread of 200,000 tokens or more has sat for 54 minutes the harness writes a
-summary, and the next turn opens from it where the prompt cache has gone by then, on Opus and on
-Fable alike (Claude Code 2.1.336, read 2026-12-04; of 45 summaries the harness made unasked on one
-machine, 42 were of this kind and 3 came at its line, and 7 were of an executioner). The thread is
-built to go on from one. The plan file is its state, written before every turn ends; a hook the
-skill carries, `tail.mjs --watch executioner`, tells the thread after a summary, with its first tool
-call, to read the skill's file, the plan and its own last message again before anything else; and
-from 200,000 tokens up the Clear line says that the harness summarises a thread that size
-once it has sat idle, so that `Compacted using a summary written while you were away` comes as no
-surprise. Read so, a summarised thread is exact again without the user's hand, for about half of
-what a clear would write, which is why a summary is no longer a reason for one. A restart of Claude
-Code is one: the hook lasts as long as the thread's process, and a thread reopened after a restart
-may be compacted before its first message, where its cache has gone (`Resumed from a summary to
-save usage`), with nothing to send it back to its files. The thread can tell, since the hook
-answers each measure it takes for its Clear line and a reopened thread's measure goes unanswered:
-its Clear line then says that a clear is worth making, and `/clear` with the command brings the
-skill and its hook back. So after a restart, clear this window and the guide's and paste their
-commands before going on. The same hook speaks
-where the context comes within 67,000 tokens of the harness's line in the middle of a turn, and the
-turn then writes what it has settled into the plan before it reads on.
+summary, and the next turn opens from it where the prompt cache has gone by then, whatever the model
+(2.1.336). The thread is built to go on from one. The plan file is its state, written before every
+turn ends; a hook the skill carries, `tail.mjs --watch executioner`, tells the thread after a
+summary, with its first tool call, to read the skill's file, the plan and its own last message again
+before anything else; and from 200,000 tokens up the Clear line says that the harness summarises a
+thread that size once it has sat idle, so that `Compacted using a summary written while you were
+away` comes as no surprise. Read so, a summarised thread is exact again without the user's hand, for
+about half of what a clear would write, which is why a summary is no longer a reason for one. A
+restart of Claude Code is one: the hook lasts as long as the thread's process, and a thread reopened
+after a restart may be compacted before its first message, where its cache has gone (`Resumed from a
+summary to save usage`), with nothing to send it back to its files. The thread can tell, since the
+hook answers each measure it takes for its Clear line and a reopened thread's measure goes
+unanswered: its Clear line then says that a clear is worth making, and `/clear` with the command
+brings the skill and its hook back. So after a restart, clear this window and the guide's and paste
+their commands before going on. The same hook speaks where the context comes within 67,000 tokens of
+the harness's line in the middle of a turn, and the turn then writes what it has settled into the
+plan before it reads on.
 
 What keeps the thread small is what it never reads. The setup and every resume read the plan by its
-parts, and a milestone's section when its turn comes: on a plan of 33 milestones their sections were
-85,000 of its 121,000 tokens, in a setup of 176,000 that every later request read again and every
-turn after a lapsed cache wrote again (measured 2026-12-04). What that costs where nothing sheds it:
-an executioner that was never cleared wrote 400,000 to 660,000 tokens to the cache again at each of
-eight such turns, half of all the thread cost.
+parts, and a milestone's section when its turn comes: the milestones' sections are most of a long
+plan, and what a setup reads every later request reads again, and every turn after a lapsed cache
+writes again.
 
 ## The scripts
 
@@ -273,9 +265,8 @@ section's heading; `--row` moves the row alone, for a milestone that goes on aft
 is conducted is one. Before it writes, it checks that the target is found exactly once, that the
 plan's headings read the same, and that putting the moved text back gives the plan as it was,
 character for character; `--dry` writes nothing and prints the sizes. It exists because a thread's
-every request re-reads its whole context, what it holds of the plan in it: on a run of ten
-milestones with seven released, measured 2026-11-30, their rows and sections were about a third of
-the plan.
+every request re-reads its whole context, what it holds of the plan in it, and the rows and sections
+of the milestones released are a growing share of the plan as a run goes on.
 
 `scripts/tail.mjs` finds and reads another thread's transcript, and writes only its log. `--find
 "<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed holds the
@@ -304,15 +295,17 @@ its family as a Model line names it, with the same sentence for each that is und
 since the setting is each model's own and each machine's. `--watch` is a hook, which the harness
 runs with the event on its input. With nothing after it, it is that skill's: after a tool call it
 tells the thread the event names once its context has passed its minimum, the one its note records
-raised as `--size` raises it, or come within 67,000 tokens of the harness's line, and before and
-after a summary it sends the thread to its note. With `executioner` or `executioner-guide` and the
-skills' folder after it, it is this skill's or the guide's: before and after a summary it sends the
-thread to its skill's file, the plan and its own last message, and after a tool call it speaks only
-within 67,000 tokens of the harness's line, or to answer the thread's own measure, which is how the
-thread knows that the hook still runs. Either way the line that follows a summary comes again from
-the first run of the hook to see it after a tool call, once and at up to five requests after it, a
-tool call being the one event the harness has been seen to run a skill's hook for across a summary,
-and each event that shows the hook a summary is a line in its log,
+raised as `--size` raises it, or come within 67,000 tokens of the harness's line, and after a
+summary it sends the thread to its note. With `executioner` or `executioner-guide` and the skills'
+folder after it, it is this skill's or the guide's: after a summary it sends the thread to its
+skill's file, the plan and its own last message, and after a tool call it speaks only within 67,000
+tokens of the harness's line, or to answer the thread's own measure, which is how the thread knows
+that the hook still runs. Either way the line that follows a summary comes from the first run of the
+hook to see it after a tool call, once and at up to five requests after it: the harness runs a
+skill's hook after a tool call and as a turn ends, and for neither of the two events that are a
+summary's own (2.1.336), so the skills declare no hook for those. As a turn ends the hook checks the
+reply's command blocks, as compact-prep's README has it under *Commands and pasted text*. Each event
+that shows the hook a summary, and each thread's first turn it sees end, is a line in its log,
 `~/.claude/plans/compact-prep/summaries.log`. Transcripts live under `~/.claude/projects/<folder>`,
 the folder being the working directory with every character that is not a letter or a digit replaced
 by `-`.
@@ -343,19 +336,18 @@ by `-`.
   one line, the same at every handoff, that has the thread start that skill before its first read
   where the project has it, and work on without it where it has not, so this thread makes no call
   and reads no skill for it. A long milestone then pauses for a compaction at a whole point of its
-  work, with its state on file, where the harness would otherwise summarise it mid-step: on two
-  projects 13 of 14 milestone threads passed 300,000 tokens and 8 were compacted, 17 times in all, 6
-  of them by the harness unasked (2026-12-03). A run goes without it on the user's word, installed
-  or not: this thread records the word in the plan's §0 and leaves the line out of every block from
-  then on, which suits a run left unattended, where a paused thread waits for the user while the
-  harness's own summary lets it work on. Where the skill is not installed the run goes on as before,
-  and the setup's one line about it stops once that word is given. This thread and the guide are not
-  put under it, since the plan file is their whole state and the Clear line's clear serves them
-  better, and each carries the script as a hook of its own for the harness's summaries. That skill
-  measures a thread's context with this skill's `tail.mjs`, by `--size` and by the hook that runs
-  `--watch`, and goes beside it for that, as a link or a copy of the same kind; it reads the size
-  from the line the script prints, and the script leaves a typed `/compact-prep` out of what it
-  takes for a thread's first message, so a change to either is a change to both skills.
+  work, with its state on file, where the harness would otherwise summarise it mid-step. A run goes
+  without it on the user's word, installed or not: this thread records the word in the plan's §0 and
+  leaves the line out of every block from then on, which suits a run left unattended, where a paused
+  thread waits for the user while the harness's own summary lets it work on. Where the skill is not
+  installed the run goes on as before, and the setup's one line about it stops once that word is
+  given. This thread and the guide are not put under it, since the plan file is their whole state
+  and the Clear line's clear serves them better, and each carries the script as a hook of its own
+  for the harness's summaries. That skill measures a thread's context with this skill's `tail.mjs`,
+  by `--size` and by the hook that runs `--watch`, and goes beside it for that, as a link or a copy
+  of the same kind; it reads the size from the line the script prints, and the script leaves a typed
+  `/compact-prep` out of what it takes for a thread's first message, so a change to either is a
+  change to both skills.
 
 ## Keeping a copy current
 
