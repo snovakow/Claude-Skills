@@ -195,6 +195,21 @@ is. The raise stops at 900,000, 67,000 short of the furthest line, so a thread e
 only where its resume leaves nothing else. The first lever stays the resume itself: wherever the
 hook raises a minimum it says so, and the next pause's note names less to read.
 
+A minimum follows the first file too. It counts on a thread that begins to write early enough to
+reach a whole point by it, and a thread that reads and designs long does not. Of five milestone
+threads (2026-12-04) four wrote their first source file at 213,000 to 318,000 tokens and reached a
+whole point 118,000 to 260,000 on, one of them paused at 428,000 with its build done and its tests
+passing; the fifth wrote its first at 347,000 and was paused at 404,000, part-built and with no test
+written. So a minimum is raised to 150,000 past the size at which the thread wrote its cycle's first
+file, to the next 5,000, where that is more: the four keep what they had, and the fifth would have
+had until 500,000. The hook reads that file from the transcript, which asks nothing of the thread:
+the first written by Write, Edit or NotebookEdit, or by a shell command that sends a here-document
+to a file or rewrites one in place, that is neither under `~/.claude` nor in a temporary folder, a
+note and a scratch script being no part of the work. A shell command is read by its words, so the
+mark may fall early and the raise be the smaller. A thread already past its minimum when it writes
+its first file keeps the minimum it was told, a design on file being a whole point too, so the raise
+is never more than 150,000.
+
 The line 33,000 under the window, the one-hour cache and the idle summary are the same on Fable and
 on Opus, as measured: one machine's transcripts show the idle summary 22 times on Opus and 20 on
 Fable (*The limits*). The hook reads the model from the thread's last request at every measure, so a

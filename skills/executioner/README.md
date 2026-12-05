@@ -290,7 +290,8 @@ turn ended with, which for this thread and the guide is the setup or the resume,
 which the harness summarises a thread unasked, its line, worked out from the auto-compact window the
 settings give for the thread's model, and the size from which it summarises a thread that sits idle,
 the minimum `/compact-prep` takes for the thread where none is given, raised by what the thread held
-past 100,000 tokens at the measure it marked `--resumed` after its last summary, with the sentence
+past 100,000 tokens at the measure it marked `--resumed` after its last summary, or, where its note
+holds a rule, to 150,000 past the size at which it wrote its cycle's first file, with the sentence
 that has the user type `/autocompact 1m` where that window is under a million tokens, and how often
 the context has been summarised; with no thread id after it, it reads the thread it runs in, which
 is how the executioner and the guide read their own for the Clear line, and with one, the thread
@@ -304,13 +305,13 @@ within 67,000 tokens of the harness's line, and before and after a summary it se
 its note. With `executioner` or `executioner-guide` and the skills' folder after it, it is this
 skill's or the guide's: before and after a summary it sends the thread to its skill's file, the plan
 and its own last message, and after a tool call it speaks only within 67,000 tokens of the harness's
-line, or to answer the thread's own measure, which is how the thread knows that the hook still
-runs. Either way the line that follows a summary comes again from the first run of the hook to see
-it after a tool call, once and at up to five requests after it, a tool call being the one event the
+line, or to answer the thread's own measure, which is how the thread knows that the hook still runs.
+Either way the line that follows a summary comes again from the first run of the hook to see it
+after a tool call, once and at up to five requests after it, a tool call being the one event the
 harness has been seen to run a skill's hook for across a summary, and each event that shows the hook
-a summary is a line in its log, `~/.claude/plans/compact-prep/summaries.log`.
-Transcripts live under `~/.claude/projects/<folder>`, the folder being the working directory with
-every character that is not a letter or a digit replaced by `-`.
+a summary is a line in its log, `~/.claude/plans/compact-prep/summaries.log`. Transcripts live under
+`~/.claude/projects/<folder>`, the folder being the working directory with every character that is
+not a letter or a digit replaced by `-`.
 
 ## With the other skills
 
