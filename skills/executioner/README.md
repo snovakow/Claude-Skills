@@ -284,28 +284,27 @@ turn ended with, which for this thread and the guide is the setup or the resume,
 which the harness summarises a thread unasked, its line, worked out from the auto-compact window the
 settings give for the thread's model, and the size from which it summarises a thread that sits idle,
 the minimum `/compact-prep` takes for the thread where none is given, raised by what the thread held
-past 100,000 tokens at the measure it marked `--resumed` after its last summary, or to 150,000 past
-the size at which it wrote its cycle's first file (not for an executioner's or a guide's thread
-under no rule), with the sentence that has the user type `/autocompact 1m` where that window is
-under a million tokens, and how often the context has been summarised; with no thread id after it,
-it reads the thread it runs in, which is how the executioner and the guide read their own for the
-Clear line, and with one, the thread named, which is how `/compact-prep` has a thread measure
-itself. `--window <model>...` prints the auto-compact window the settings give each model, named by
-its family as a Model line names it, with the same sentence for each that is under a million tokens,
-since the setting is each model's own and each machine's. `--watch` is a hook, which the harness
-runs with the event on its input. With nothing after it, it is that skill's: after a tool call it
-tells the thread the event names once its context has passed its minimum, the one its note records
-raised as `--size` raises it, or come within 67,000 tokens of the harness's line, and after a
-summary it sends the thread to its note. With `executioner` or `executioner-guide` and the skills'
-folder after it, it is this skill's or the guide's: after a summary it sends the thread to its
-skill's file, the plan and its own last message, and after a tool call it speaks only within 67,000
-tokens of the harness's line, or to answer the thread's own measure, which is how the thread knows
-that the hook still runs. Either way the line that follows a summary comes from the first run of the
-hook to see it after a tool call, once and at up to five requests after it: the harness runs a
-skill's hook after a tool call and as a turn ends, and for neither of the two events that are a
-summary's own (2.1.336), so the skills declare no hook for those. As a turn ends the hook checks the
-reply's command blocks, as compact-prep's README has it under *Commands and pasted text*. Each event
-that shows the hook a summary, and each thread's first turn it sees end, is a line in its log,
+past 100,000 tokens at the measure it marked `--resumed` after its last summary, with the sentence
+that has the user type `/autocompact 1m` where that window is under a million tokens, and how often
+the context has been summarised; with no thread id after it, it reads the thread it runs in, which
+is how the executioner and the guide read their own for the Clear line, and with one, the thread
+named, which is how `/compact-prep` has a thread measure itself. `--window <model>...` prints the
+auto-compact window the settings give each model, named by its family as a Model line names it, with
+the same sentence for each that is under a million tokens, since the setting is each model's own and
+each machine's. `--watch` is a hook, which the harness runs with the event on its input. With
+nothing after it, it is that skill's: after a tool call it tells the thread the event names once its
+context has passed its minimum, the one its note records raised as `--size` raises it, or come
+within 67,000 tokens of the harness's line, and after a summary it sends the thread to its note.
+With `executioner` or `executioner-guide` and the skills' folder after it, it is this skill's or the
+guide's: after a summary it sends the thread to its skill's file, the plan and its own last message,
+and after a tool call it speaks only within 67,000 tokens of the harness's line, or to answer the
+thread's own measure, which is how the thread knows that the hook still runs. Either way the line
+that follows a summary comes from the first run of the hook to see it after a tool call, once and at
+up to five requests after it: the harness runs a skill's hook after a tool call and as a turn ends,
+and for neither of the two events that are a summary's own (2.1.335 and 2.1.336), so the skills
+declare no hook for those. As a turn ends the hook checks the reply's command blocks, as
+compact-prep's README has it under *Commands and pasted text*. Each event that shows the hook a
+summary, and each thread's first turn it sees end, is a line in its log,
 `~/.claude/plans/compact-prep/summaries.log`. Transcripts live under `~/.claude/projects/<folder>`,
 the folder being the working directory with every character that is not a letter or a digit replaced
 by `-`.

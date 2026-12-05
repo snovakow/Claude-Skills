@@ -35,9 +35,7 @@
 //         would shed, the two sizes at which the harness summarises a thread unasked, its line and
 //         the size from which it summarises one that sits idle, the minimum /compact-prep takes
 //         for the thread where no size is given, raised where the thread began its present
-//         cycle's work on a large context or wrote the cycle's first file late (the second
-//         not for an executioner's or a guide's thread under no rule), with the sentence that
-//         has the user type /autocompact
+//         cycle's work on a large context, with the sentence that has the user type /autocompact
 //         where the harness's window is under a million tokens, how often the context has been
 //         summarised, and the size its present cycle's work is counted from, where the thread
 //         has said one: with --resumed after the command, the measure is the one a thread takes
@@ -62,24 +60,23 @@
 //         minimum, or come within 67,000 tokens of the harness's line short of it, tells the
 //         thread so, once at the pass and once more for every 25,000 tokens gained, and after a
 //         measure of the thread's own, or its write of the note, it answers either way; from
-//         100,000 past the minimum it says the pause is due whatever is left; after a summary it
-//         tells the thread to read the note, by its first run after a tool call to see the
-//         summary, once and at up to five requests after it. The harness runs a skill's hook for
-//         neither PreCompact nor SessionStart (Claude Code 2.1.336), so the skills declare
-//         neither; sent either by a hook the settings declare, it has the summary point to the
-//         note, and tells the thread to read it as the thread starts again. A minimum the
-//         note records as the default is worked out at every measure from the harness's line as it
-//         then is, and any minimum is raised by what the thread's context held past 100,000 tokens
-//         when its present cycle's work began, and to 150,000 past the size at which the thread
-//         wrote the cycle's first file. An event from inside a subagent is left alone, the
-//         rule being the thread's and not its helpers'. With a role, the hook of the executioner's
-//         or the guide's skill, which keep their state in the plan: after a summary it tells the
-//         thread to read the skill's file, the plan and its own last message again (a PreCompact
-//         event has the summary name them), and after a tool call it speaks only where the context
-//         has come within 67,000 tokens of the harness's line, or to answer a measure of the
-//         thread's own, by which the thread knows that the hook still runs. Each event that shows
-//         the hook a summary is a line in ~/.claude/plans/compact-prep/summaries.log, which names
-//         the event
+//         250,000 past the minimum, or 67,000 short of the harness's line where that comes first,
+//         it says the pause is due whatever is left; after a summary it tells the thread to read
+//         the note, by its first run after a tool call to see the summary, once and at up to five
+//         requests after it. The harness runs a skill's hook for neither PreCompact nor
+//         SessionStart (Claude Code 2.1.335 and 2.1.336), so the skills declare neither; sent
+//         either by a hook the settings declare, it has the summary point to the note, and tells
+//         the thread to read it as the thread starts again. A minimum the note records as the
+//         default is worked out at every measure from the harness's line as it then is, and any
+//         minimum is raised by what the thread's context held past 100,000 tokens when its present
+//         cycle's work began. An event from inside a subagent is left alone, the rule being the
+//         thread's and not its helpers'. With a role, the hook of the executioner's or the guide's
+//         skill, which keep their state in the plan: after a summary it tells the thread to read
+//         the skill's file, the plan and its own last message again (a PreCompact event has the
+//         summary name them), and after a tool call it speaks only where the context has come
+//         within 67,000 tokens of the harness's line, or to answer a measure of the thread's own,
+//         by which the thread knows that the hook still runs. Each event that shows the hook a
+//         summary is a line in ~/.claude/plans/compact-prep/summaries.log, which names the event
 
 import { readFileSync, readdirSync, statSync, openSync, readSync, closeSync, appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -247,7 +244,7 @@ const harness = (cwd, model) => {
 // model. It is chosen for the work and not for the price: what a context holds past the work in
 // hand is read again at every request and crowds that work, so a thread goes on from its state on
 // file and a small context sooner than it fills a large one; and a thread that resumes at some
-// 100,000 has 300,000 of work ahead of it before the next pause, where the 300,000 the harness's
+// 100,000 has 300,000 of work ahead of it before its minimum, where the 300,000 the harness's
 // default window allowed left 200,000 and cost a long thread reset after reset (compact-prep's
 // README, Choosing the size, which also says what the size costs; until 2026-12-04 the default
 // went by the model's price, 500,000 on Fable and 400,000 on Opus). The harness's line holds a
@@ -267,70 +264,27 @@ const held = (h, minimum) => (h.off ? minimum : Math.min(minimum, Math.max(h.lin
 // read, and the hook says so wherever it raises a minimum.
 const LEAN = 100_000, CEILING = WINDOW_MAX - LINE_UNDER_WINDOW - ROOM;
 const raised = (minimum, began) => Math.min(Math.max(minimum, CEILING), minimum + Math.ceil(Math.max(0, began - LEAN) / 5_000) * 5_000);
-// SPAN is the work a thread is left once it has written the first file of its cycle, whatever it
-// read and thought through before: its minimum is raised to that file's size and SPAN more, to
-// the next 5,000 and no further than CEILING. A fixed size counts on a thread that begins to
-// write early enough to reach a whole point by it. Five milestone threads, 2026-12-04, wrote
-// their first source file at 213,000, 226,000, 285,000, 318,000 and 347,000 tokens: four reached
-// a whole point 118,000 to 260,000 on, one of them paused at 428,000 with its build done and its
-// tests passing, 143,000 on; the fifth, whose design ran longest, was paused at 404,000, 57,000
-// on, part-built and with no test written. At 150,000 the four keep what they had and the fifth
-// is given the room. The file is the first the thread wrote that is neither under ~/.claude,
-// where its note and its plans are, nor in a temporary folder, where its scratch is: by Write,
-// Edit or NotebookEdit, or by a shell command that sends a here-document to a file or rewrites
-// one in place (a script's open for writing, sed -i, perl -pi, git apply) and names no such
-// folder. It is the transcript's own record and asks nothing of the thread. A shell command is
-// read by its words, so the mark may fall early, on a scratch file the command gives no folder
-// for, and the raise is then the smaller; a thread with no such record keeps its minimum, and so
-// does one already past its minimum when it writes its first file, which has been told to pause,
-// a design on file being a whole point too. The raise is thus never more than SPAN, and where
-// the ceiling holds it to less, the line says what is left.
-const SPAN = 150_000;
-const spanned = (minimum, wrote) => (wrote && wrote < minimum ? Math.min(Math.max(minimum, CEILING), Math.max(minimum, Math.ceil((wrote + SPAN) / 5_000) * 5_000)) : minimum);
-const TEMP = /^(?:\/private)?\/(?:tmp|var\/folders)\//;
 const IN_PLACE = /\bopen\([^)\n]*["'][wa]["']\s*\)|\bwriteFileSync\(|\bsed\s+-i\b|\bperl\s+-pi\b|\bgit\s+apply\b/;
-const shellWrites = (command) => {
-  const c = String(command ?? '');
-  if (/\/tmp\/|\/var\/folders\/|\/\.claude\//.test(c) || c.includes(`${tmpdir()}/`)) return false;
-  const to = />\s*([^\s&|;<>]+)\s*<<|<<-?\s*\\?["']?\w+["']?\s*>\s*([^\s&|;<>]+)/.exec(c);
-  if (to && !(to[1] ?? to[2]).startsWith('/dev/')) return true;
-  return IN_PLACE.test(c);
-};
 // The thread's note brought current by a shell command, a script that patches it where it stands,
 // a redirect into it or a file copied or moved onto it, is the note's write as much as one by
-// Write or Edit: a long note is patched so, and a thread that brought its note current at a seam
-// in its work, 25,000 tokens under its minimum, was told nothing for it and paused part-way
-// through the next piece (2026-12-04; the same thread, told at such a seam after a Write, had
-// paused there).
+// Write or Edit, and is answered as one: a long note is patched so.
 const writesNote = (command, id) => {
   const c = String(command ?? '');
   if (!id || !c.includes(`compact-prep/${id}.md`)) return false;
   return IN_PLACE.test(c) || new RegExp(`>>?\\s*["']?[^\\s"'&|;<>]*compact-prep/${id}\\.md|\\b(?:cp|mv)\\s[^\\n;&|]*compact-prep/${id}\\.md["']?\\s*(?:$|[;&|\\n])`).test(c);
 };
-const wroteAt = (recs) => {
-  for (const r of recs) {
-    if (r.type !== 'assistant' || r.isSidechain || !Array.isArray(r.message?.content)) continue;
-    if (r.message.content.some((b) => {
-      if (b?.type !== 'tool_use') return false;
-      if (b.name === 'Bash') return shellWrites(b.input?.command);
-      if (!/^(?:Write|Edit|NotebookEdit)$/.test(b.name ?? '')) return false;
-      const p = String(b.input?.file_path ?? b.input?.notebook_path ?? '');
-      return p.startsWith('/') && !TEMP.test(p) && ![configDir, join(homedir(), '.claude'), tmpdir()].some((d) => p.startsWith(`${d}/`));
-    })) return contextOf(r);
-  }
-  return 0;
-};
-// OVER is how far past its minimum a thread may work on because little of its work is left. Past
-// that the pause is due whatever is left but the closing report: with the harness's line a
-// million tokens off, nothing else would keep a thread that goes on judging its end near from
-// filling the window.
-const OVER = 100_000;
-// NEAR is how far under its minimum a thread takes the end of a piece of work as its pause: the
-// next piece would carry it past the minimum part-way, and a pause between two pieces loses
-// nothing in hand. Further under, a reset about pays for itself in tokens and no more (measured
-// 2026-12-04: one made at 226,214 spent some $1.30 and saved some $1.10 over the 37 requests
-// that followed), so none is asked for there.
-const NEAR = 100_000;
+// OVER is how far past its minimum a thread may work on, to the end of the piece of work in hand
+// or because little of its work is left. Past that the pause is due at the nearest whole point,
+// whatever is left but the closing report: with the harness's line a million tokens off, nothing
+// else would keep a thread that goes on judging its end near from filling the window. It is
+// about the most a piece of work has taken from its start to a whole point, and from a minimum
+// of 400,000 it leaves some 300,000 before the harness's line on a window of a million. The
+// pause is due so from ROOM short of that line too, where that comes first, as on a smaller
+// window: a piece of work may add more than ROOM, which is sized for a step, and the harness's
+// summary would fall inside it. Under its minimum a thread asks for no compaction, whatever its
+// turn ends on: the next piece of work carries it past the minimum and on to that piece's own
+// end, where the pause falls.
+const OVER = 250_000;
 // The size a thread's context held when its present cycle's work began, as the thread itself
 // says it: by a measure it marks with --resumed, which the hook's line after a summary asks for
 // once the reading is done and before the first step of work. Only a marked measure counts: a
@@ -375,16 +329,15 @@ const beganAt = (recs, id) => {
 // A transcript's present cycle: where its last summary lies in the text, -1 where it has none,
 // which names the cycle for as long as it lasts, a transcript being added to and never rewritten;
 // and the assistant records from that summary on, read one at a time so that the reader may stop
-// early: none where it has no summary, or, asked for the whole cycle, the transcript's from its
-// start, a thread never summarised being in its first cycle.
+// early, none where it has no summary.
 const SUMMARY = '"isCompactSummary":true';
 const lastCycle = (path) => {
   const text = readFileSync(path, 'utf8');
   const at = text.lastIndexOf(SUMMARY);
   return {
     at,
-    * records(whole = false) {
-      for (let i = whole ? Math.max(at, 0) : at; i >= 0 && i < text.length;) {
+    * records() {
+      for (let i = at; i >= 0 && i < text.length;) {
         let j = text.indexOf('\n', i);
         if (j < 0) j = text.length;
         const line = text.slice(i, j);
@@ -396,13 +349,12 @@ const lastCycle = (path) => {
   };
 };
 const raisedBy = (base, wanted) => ` (${count(base)}, and the ${count(wanted - base)} by which its context was past ${count(LEAN)} when this cycle's work began)`;
-const spannedBy = (base, wrote, wanted) => ` (${count(base)}, raised to leave ${count(Math.min(SPAN, wanted - wrote))} of work past the ${count(wrote)} at which the thread wrote this cycle's first file)`;
 // The window wanted is the largest the harness takes, a million tokens, whatever the minimum. The
 // harness's own summary deteriorates a thread's state, and the whole rule is there so that a
 // thread never meets it: the minimum, and the pause it brings with the state on file, is what
 // keeps a context to a moderate size, and the harness's line is kept as far off as it will go, so
-// that a thread that works on past its minimum, its last steps being near, or a step that runs
-// long, ends or pauses well short of it. The harness's default window, 400,000, puts that line at
+// that a thread that works on past its minimum, to finish the piece of work in hand or its last
+// steps, ends or pauses well short of it. The harness's default window, 400,000, puts that line at
 // 367,000, under a minimum of 400,000. Where the window is under a million, windowAsk is the
 // sentence that has the user type the /autocompact that sets it: the setting is each model's own
 // and each machine's, so it is checked wherever a thread is measured and never taken for granted.
@@ -415,10 +367,10 @@ const windowAsk = (h, minimum, where = 'in this window') => {
       : `${h.line - ROOM < minimum ? `which leaves a minimum of ${count(minimum)} no room` : `${count(h.line - minimum)} above a minimum of ${count(minimum)}`}, and its summary is what the rule keeps a thread from`)
     + `; once that is typed it comes only at about ${count(WINDOW_MAX - LINE_UNDER_WINDOW)}.`;
 };
-const defaultText = (h, began = 0, ruled = true, wrote = 0) => {
-  const resumed = raised(MINIMUM, began), wanted = spanned(resumed, wrote), minimum = held(h, wanted), ask = windowAsk(h, ruled ? wanted : 0);
+const defaultText = (h, began = 0, ruled = true) => {
+  const wanted = raised(MINIMUM, began), minimum = held(h, wanted), ask = windowAsk(h, ruled ? wanted : 0);
   return `/compact-prep's default minimum for this thread: ${count(minimum)}`
-    + (minimum < wanted ? `, held ${count(h.line - minimum)} under that line` : wanted > resumed ? spannedBy(MINIMUM, wrote, wanted) : wanted > MINIMUM ? raisedBy(MINIMUM, wanted) : '')
+    + (minimum < wanted ? `, held ${count(h.line - minimum)} under that line` : wanted > MINIMUM ? raisedBy(MINIMUM, wanted) : '')
     + (ask ? `; to say with it, its command in a block of its own: "${ask}"` : '');
 };
 const harnessText = (h, now) => (h.off
@@ -530,9 +482,9 @@ if (args.includes('--watch')) {
     const STEP = 25_000;
     const tell = (text) => console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: text } }));
     // One line for each event that shows a summary, naming the event. Around a summary the
-    // harness runs a skill's hook for a tool call alone (Claude Code 2.1.336: for neither
-    // PreCompact nor SessionStart, at a typed /compact, at its summary of an idle thread or at
-    // one made at its line), so the other two lines come only by a hook the settings declare. A
+    // harness runs a skill's hook for a tool call alone: for neither PreCompact nor SessionStart
+    // at a typed /compact or at its summary of an idle thread (Claude Code 2.1.335), or at one
+    // made at its line (2.1.336), so the other two lines come only from a hook in the settings. A
     // tool call's line says who asked for the summary, the size it summarised, the size since,
     // and how many requests had followed it when the hook first saw it.
     const afterSummary = (s, now) => `PostToolUse after-summary ${s.trigger || '?'} ${s.held || '?'}>${s.since ? now : '?'} +${s.since}`;
@@ -673,8 +625,7 @@ if (args.includes('--watch')) {
       // The transcript is read for that only where the answer can turn on it.
       const cycle = now >= held(h, base) || isMeasure || summarised ? lastCycle(event.transcript_path) : null;
       const began = cycle ? beganAt(cycle.records(), id) : 0;
-      const wrote = cycle ? wroteAt(cycle.records(true)) : 0;
-      const resumed = raised(base, began), wanted = spanned(resumed, wrote);
+      const wanted = raised(base, began);
       // The size the thread is taken as past its minimum from: the minimum, or sooner where the
       // harness's line leaves it no room, as when the size given is more than the window allows
       // or the thread has moved to a model on a smaller window.
@@ -683,28 +634,32 @@ if (args.includes('--watch')) {
       // A default is the size the measure prints for the thread as it now runs, so a thread that
       // changes model, or whose window is moved, is held to the new one; a given size is kept.
       const minimum = byDefault ? from : wanted;
-      const why = minimum !== wanted || wanted === base ? '' : wanted > resumed ? spannedBy(base, wrote, wanted) : raisedBy(base, wanted);
+      const why = minimum !== wanted || wanted === base ? '' : raisedBy(base, wanted);
+      // The pause is due at the nearest whole point from OVER past the minimum, or from ROOM short
+      // of the harness's line where that comes first.
+      const due = h.off ? minimum + OVER : Math.min(minimum + OVER, h.line - ROOM);
       // Past that size the thread is told once at the pass and once for each STEP gained, and at
       // every measure of its own; the sentence for the user goes with the pass, which a request
       // may make by more than a STEP at once, and with the measures.
       const told = now >= from && crossed(`past-${id}-${cycle?.at ?? -1}`, now, before, from, STEP);
       const atPass = isMeasure || summarised || (told && (before < from || now < from + STEP));
       if (now >= from && (atPass || told)) {
+        const near = !h.off && now >= h.line - ROOM;
         say.push(`compact-prep: this thread's context holds ${count(now)} tokens, `
           + (now >= minimum ? `past its minimum of ${count(minimum)}${why}` : `under its minimum of ${count(minimum)} but within ${count(h.line - from)} of the ${count(h.line)} at which the harness summarises it unasked, which counts as past it`)
-          + (now >= minimum + OVER
-            ? `, and by ${count(now - minimum)}, which is further than a thread works on. Bring its state on file current and pause now, at the nearest whole point, whatever of the work is left but its closing report.`
-            : '. Bring its state on file current now; then pause at the first opportune moment, or work on to the end where little of the work is left, as the rule has it.')
-          + (now >= minimum && !h.off && now >= h.line - ROOM ? ` The harness summarises it unasked at about ${count(h.line)}.` : '')
+          + (now < due
+            ? `. Bring its state on file current now; then work on to the end of the piece of work in hand and pause there, its result reported and on file, or work on to the end where little of the work is left, as the rule has it. From ${count(due)} the pause is due at the nearest whole point, whatever is left.`
+            : (!near ? `, and by ${count(now - minimum)}, which is further than a thread works on`
+              : now >= minimum ? `, and within ${count(h.line - now)} of the ${count(h.line)} at which the harness summarises it unasked, too near that line to finish the piece of work in hand`
+                : ', and too near that line to finish the piece of work in hand')
+              + '. Bring its state on file current and pause now, at the nearest whole point, whatever of the work is left but its closing report.')
           + (ask && atPass ? ` To say to the user in this turn's reply, its command in a block of its own: "${ask}"` : ''));
       } else if (now && now < from && isMeasure) {
         say.push(`compact-prep: the hook is watching this thread, at ${count(now)} tokens under a minimum of ${count(minimum)}${why}`
           + (from < minimum ? `, taken as ${count(from)} since the harness summarises it unasked at about ${count(h.line)}` : '')
           + ', and speaks once that is passed; while it runs, no measure between steps is needed.'
-          + (now >= from - NEAR
-            ? ` It is within ${count(NEAR)} of that: where a piece of the thread's work ends here, with its result reported and on file, end the turn on the request for a compaction, as the rule has it.`
-            : ' No compaction is asked for at this size, whatever this turn ends.')
-          + (resumed > base && wanted === resumed ? ' A smaller resume serves a thread better than a larger context: at the next pause, have the note name no more to read than the work left needs.' : '')
+          + ' No compaction is asked for under the minimum, whatever this turn ends.'
+          + (wanted > base ? ' A smaller resume serves a thread better than a larger context: at the next pause, have the note name no more to read than the work left needs.' : '')
           + (ask ? ` To say to the user in this turn's reply, its command in a block of its own: "${ask}"` : ''));
       }
       if (say.length) tell(say.join(' '));
@@ -831,14 +786,13 @@ if (args.includes('--size')) {
   if (!now) { console.log(`no reply with a usage record in ${path}`); process.exit(0); }
   const cycle = recs.slice(recs.reduce((at, r, i) => (r.isCompactSummary ? i : at), -1) + 1);
   const began = summaries ? beganAt(cycle, path.split('/').pop().replace(/\.jsonl$/, '')) : 0;
-  const wrote = wroteAt(cycle);
   // Where no reply of the first turn carries a usage record, as when it failed, there is nothing
   // to compare with, and the tokens stand alone.
   const times = carried ? 'its first turn took up a request with its setup, so no setup is compared'
     : first ? `${(now / first).toFixed(1)} times the ${count(first)} its first turn ended with, ${count(Math.abs(now - first))} ${now < first ? 'less' : 'more'}` : 'no reply of its first turn carries a usage record';
   const h = harness(option('--cwd') ?? process.cwd(), model);
   const ruled = /^Rule: \/compact-prep, minimum /m.test((() => { try { return readFileSync(join(homedir(), '.claude', 'plans', 'compact-prep', `${path.split('/').pop().replace(/\.jsonl$/, '')}.md`), 'utf8'); } catch { return ''; } })());
-  console.log(`context: ${count(now)} tokens at its last reply, ${at}; ${times}; ${harnessText(h, now)}; ${defaultText(h, began, ruled || !role, ruled || !role ? wrote : 0)}; summaries of its context: ${summaries}${began ? `; its present cycle's work is counted from ${count(began)}, the measure it marked --resumed` : ''}; ${path}`);
+  console.log(`context: ${count(now)} tokens at its last reply, ${at}; ${times}; ${harnessText(h, now)}; ${defaultText(h, began, ruled || !role)}; summaries of its context: ${summaries}${began ? `; its present cycle's work is counted from ${count(began)}, the measure it marked --resumed` : ''}; ${path}`);
   process.exit(0);
 }
 

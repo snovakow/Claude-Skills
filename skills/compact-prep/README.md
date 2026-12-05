@@ -62,15 +62,16 @@ A cycle, from the user's side:
    rule standing from the first read: a thread handed a long prompt can pass the minimum within its
    first turn. The executioner's script does not take the command for the thread's first message, so
    a milestone's prompt pasted after it is still found by its opening words.
-2. Past the minimum the thread reaches a whole point, prepares and stops. Its message opens
-   `Paused for a compaction` and ends on `Type /compact, then send this:` with one fenced block.
-   It asks nothing else of you in that window, and a message sent there before the compaction is
-   answered in one line and kept for after it, so that `/compact` never lands on a thread at work.
+2. Past the minimum the thread finishes the piece of work in hand, prepares and stops. Its message
+   opens `Paused for a compaction` and ends on `Type /compact, then send this:` with one fenced
+   block. It asks nothing else of you in that window, and a message sent there before the compaction
+   is answered in one line and kept for after it, so that `/compact` never lands on a thread at
+   work.
 3. Type `/compact` alone and send it, then paste the block as the next message. The thread reads its
    files back in and carries on, still under the rule, until the next pause.
 
-The size is a minimum: the thread never pauses under it, and past it pauses at its first opportune
-moment, which may be well past.
+The size is a minimum: the thread never pauses under it, and past it pauses where the piece of work
+in hand ends, which may be well past.
 
 A size is written as tokens in full, a whole number of 1,000 or more; in thousands, a number with
 `k`; or in millions, a number with a decimal point or with `m`. Anything else sets nothing and is
@@ -101,10 +102,10 @@ context. A model that can hold a million tokens is not thereby best worked at a 
 ### The default minimum
 
 With no size given the minimum is 400,000 tokens, on any model: a thread that resumes at about
-100,000 then has some 300,000 tokens of work ahead of it before the next pause. The measure prints
-the minimum, worked out from the harness's settings as they stand, so the skill's text holds no
-arithmetic. A larger or a smaller minimum is the user's to give, as the command's argument; the
-window wanted stays a million.
+100,000 then has some 300,000 tokens of work ahead of it before the minimum, and the piece of work
+then in hand to finish past it. The measure prints the minimum, worked out from the harness's
+settings as they stand, so the skill's text holds no arithmetic. A larger or a smaller minimum is
+the user's to give, as the command's argument; the window wanted stays a million.
 
 ### The harness's window
 
@@ -128,14 +129,17 @@ is compacted, and it goes on from the file.
   project's, then the user's. Where none sets it, the window is Claude Code's default, 400,000
   tokens for a model whose own window is a million, which puts the line at about 367,000.
 - **The hook keeps 67,000 tokens of room under the line,** which is what one step may add to a
-  context before the next measure. Under a window that leaves a minimum less room than that, the
-  thread is taken as past its minimum from 67,000 short of the line, or from three fifths of the
-  line where the window is too small for that. On the default window that is 300,000.
+  context before the next measure. Within that room the pause is due at the nearest whole point,
+  whatever is left of the piece of work in hand, since a piece may add more than a step does. Under
+  a window that leaves a minimum less room than that, the thread is taken as past its minimum from
+  67,000 short of the line, or from three fifths of the line where the window is too small for
+  that. On the default window that is 300,000.
 - **A window between the default and a million** only moves the harness's summary to where a thread
   that works on past its minimum meets it.
 - **With the line a million tokens off, the rule itself keeps a thread from filling the window:**
-  past its minimum a thread works on only where little of its work is left, and from 100,000 past it
-  the hook says that the pause is due whatever is left but the closing report.
+  past its minimum a thread works on to the end of the piece of work in hand, or to its end where
+  little is left, and from 250,000 past it the hook says that the pause is due whatever is left but
+  the closing report.
 - **The harness's own compaction is not turned off.** With auto-compact off, a thread that reaches
   its model's window stops there on `Context limit reached`, mid-step, until `/compact` or `/clear`
   is typed.
@@ -177,23 +181,6 @@ between.
 - The first lever stays the resume itself: wherever the hook raises a minimum it says so, and the
   next pause's note names less to read.
 
-### The raise after a late first file
-
-A minimum also counts on a thread that begins to write early enough to reach a whole point by it,
-and a thread that reads and designs long does not. So a minimum is raised to 150,000 past the size
-at which the thread wrote its cycle's first file, to the next 5,000, where that is more, and no
-further than 900,000.
-
-- The hook reads that file from the transcript, which asks nothing of the thread. It is the first
-  file written by Write, Edit or NotebookEdit, or by a shell command that sends a here-document to a
-  file or rewrites one in place (a script's open for writing, `sed -i`, `perl -pi`, `git apply`),
-  that is neither under `~/.claude` nor in a temporary folder: a note and a scratch script are no
-  part of the work.
-- A shell command is read by its words, so the mark may fall early, and the raise is then the
-  smaller.
-- A thread already past its minimum when it writes its first file keeps the minimum it was told, a
-  design on file being a whole point too. The raise is therefore never more than 150,000.
-
 ### A change of model
 
 The 33,000 tokens between a window and its line, the cache's hour and the idle summary are the same
@@ -215,14 +202,12 @@ Where this table and the script differ, the script stands.
 |---|---|---|
 | Default minimum | 400,000 | The minimum where no size is given |
 | Harness's line | window less 33,000 | Where the harness summarises a thread unasked: 367,000 on its default window, 967,000 on a million |
-| Room under the line | 67,000 | A thread is taken as past its minimum from this far short of the line |
+| Room under the line | 67,000 | From this far short of the line a thread is taken as past its minimum, and pauses at the nearest whole point |
 | Repeat | 25,000 | Past the minimum, the hook speaks again for each this much gained |
-| Working on | 100,000 | How far past its minimum a thread with little left may work |
-| Near the minimum | 100,000 | How far under its minimum the end of a piece of work is a place to compact |
+| Working on | 250,000 | How far past its minimum a thread may work, to finish the piece in hand or its work where little is left |
 | Lean resume | 100,000 | What a resume may hold before the minimum is raised by the excess |
 | Late marked measure | 150,000 | The most a marked measure counts for past the cycle's first request |
-| First file | 150,000 | The work a thread is left past the cycle's first file written |
-| Ceiling | 900,000 | Where either raise stops |
+| Ceiling | 900,000 | Where the raise stops |
 | Idle summary | 200,000 | The size from which the harness summarises a thread idle for 54 minutes |
 
 ## What a run does
@@ -246,21 +231,19 @@ Where this table and the script differ, the script stands.
   Where no answer comes, the hook is not running, and the thread measures at each whole point
   itself.
 - Past the minimum it puts its state on file at once, since the harness may summarise it before a
-  whole point comes, and pauses at the first point where its own step is whole, nothing in flight
-  needs it before it ends, and no exchange lives in the context alone. Where only its last steps and
-  its report are left it does not pause, and works on with its state kept current, no further than
-  100,000 tokens past the minimum. Before a wait for the user or another thread, from 200,000 tokens
-  up, it brings the state current, since the harness summarises a thread of that size once it has
-  sat idle for about 54 minutes.
-- Where a turn ends with a piece of the thread's work finished and on file, and the context within
-  100,000 tokens of the minimum, it ends on the request for a compaction before the next task: that
-  task would carry it past the minimum part-way, and a pause between two tasks loses nothing in
-  hand. A thread with more of its own work to do ends its turn there too, once a piece of it is
-  finished and its state current, unless little is left. Further under the minimum it asks for none,
-  since a reset there about pays for itself in tokens and no more, while it costs the user a step
-  and the thread a lossy summary each time; the hook's answer to the thread's measure says which
-  holds. The prompt goes with the request, to send alone or with the next task under it, since the
-  hook brings the thread back to its note only with its first tool call after the summary.
+  whole point comes, and pauses at the first point where the piece of work in hand has ended, its
+  own step is whole, nothing in flight needs it before it ends, and no exchange lives in the context
+  alone. Where only its last steps and its report are left it does not pause, and works on with its
+  state kept current. Either way it works on no further than 250,000 tokens past the minimum, or
+  closer than 67,000 to the harness's line, from where it pauses at the nearest whole point. Before
+  a wait for the user or another thread, from 200,000 tokens up, it brings the state current, since
+  the harness summarises a thread of that size once it has sat idle for about 54 minutes.
+- Under the minimum it asks for no compaction, whatever a turn ends on: the next piece of work
+  carries it past the minimum and on to that piece's own end, where the pause falls, so a compaction
+  made sooner gains nothing, while it costs the user a step and the thread a lossy summary; the
+  hook's answer to the thread's measure says so. The prompt goes with every request, to send alone
+  or with the next task under it, since the hook brings the thread back to its note only with its
+  first tool call after the summary.
 - After any summary, the harness's or one the user typed without a pause, the hook tells the thread
   to read the note, with the first tool call that follows, so that the rule comes back where this
   skill's text does not. No hook of the skill's runs before a summary, or as the thread starts again
