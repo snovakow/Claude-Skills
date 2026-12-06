@@ -264,14 +264,17 @@ const held = (h, minimum) => (h.off ? minimum : Math.min(minimum, Math.max(h.lin
 // read, and the hook says so wherever it raises a minimum.
 const LEAN = 100_000, CEILING = WINDOW_MAX - LINE_UNDER_WINDOW - ROOM;
 const raised = (minimum, began) => Math.min(Math.max(minimum, CEILING), minimum + Math.ceil(Math.max(0, began - LEAN) / 5_000) * 5_000);
-const IN_PLACE = /\bopen\([^)\n]*["'][wa]["']\s*\)|\bwriteFileSync\(|\bsed\s+-i\b|\bperl\s+-pi\b|\bgit\s+apply\b/;
+const IN_PLACE = /\bopen\([^)\n]*["'][wa]["']\s*\)|\.write_text\(|\bwriteFile(?:Sync)?\(|\bsed\s+-i\b|\bperl\s+-pi\b|\bgit\s+apply\b/;
 // The thread's note brought current by a shell command, a script that patches it where it stands,
 // a redirect into it or a file copied or moved onto it, is the note's write as much as one by
-// Write or Edit, and is answered as one: a long note is patched so.
+// Write or Edit, and is answered as one: a long note is patched so. The command names the note by
+// its path, or by its file name alone from inside its folder; a longer name that ends with it, as
+// a backup's may, names another file.
 const writesNote = (command, id) => {
   const c = String(command ?? '');
-  if (!id || !c.includes(`compact-prep/${id}.md`)) return false;
-  return IN_PLACE.test(c) || new RegExp(`>>?\\s*["']?[^\\s"'&|;<>]*compact-prep/${id}\\.md|\\b(?:cp|mv)\\s[^\\n;&|]*compact-prep/${id}\\.md["']?\\s*(?:$|[;&|\\n])`).test(c);
+  const note = `(?<![\\w.-])${id}\\.md`;
+  if (!id || !c.includes('compact-prep') || !new RegExp(note).test(c)) return false;
+  return IN_PLACE.test(c) || new RegExp(`>>?\\s*["']?[^\\s"'&|;<>]*${note}|\\b(?:cp|mv)\\s[^\\n;&|]*${note}["']?\\s*(?:$|[;&|\\n])`).test(c);
 };
 // OVER is how far past its minimum a thread may work on, to the end of the piece of work in hand
 // or because little of its work is left. Past that the pause is due at the nearest whole point,
@@ -537,8 +540,10 @@ if (args.includes('--watch')) {
       // What each reads of the plan again: the executioner its contract, the guide the table.
       const ofPlan = (plan) => (role === 'executioner' ? `§0 of the plan${plan ? `, ${plan}` : ''}, whole, and the milestone in progress` : `the progress table of the plan's §0${plan ? `, ${plan}` : ''}, and the milestone in progress`);
       // What the thread is told after a summary: as it starts again where the harness runs the
-      // hook then, and by the first run of the hook to see the summary in any case.
-      const after = (plan) => `${role}: this thread's context has just been summarised, and a summary is lossy. Before anything else read again ${skillFile}, whole, since the harness brings back only its opening, and as it stood when the skill was started; then ${ofPlan(plan)}; then this thread's own last message before the summary, with: ${lastMessage}. The files stand wherever the summary differs, and what that last message left out is still out.`;
+      // hook then, and by the first run of the hook to see the summary in any case. Where the
+      // harness made the summary the thread says so, since the user sees only the harness's notice.
+      const after = (plan, s) => `${role}: this thread's context has just been summarised, and a summary is lossy. Before anything else read again ${skillFile}, whole, since the harness brings back only its opening, and as it stood when the skill was started; then ${ofPlan(plan)}; then this thread's own last message before the summary, with: ${lastMessage}. The files stand wherever the summary differs, and what that last message left out is still out.`
+        + (s?.trigger === 'auto' ? ` The harness made this summary, not the user${s.held ? `, from ${count(s.held)} tokens` : ''}: open the next message with one line that says so, with that size, and that the thread has read its files again.` : '');
       if (event.hook_event_name === 'PreCompact') {
         let plan = ''; try { plan = planOf(event.transcript_path); } catch { /* named by the summary instead */ }
         console.log(`This thread is the ${who} of a running execution plan, and the plan file is its state. Open the summary by telling the thread to read again, before anything else: ${skillFile}, whole; then ${ofPlan(plan)}; then its own last message before this summary, with \`${lastMessage}\`; and to take a file over the summary wherever the two differ. Keep word for word the plan's path and the closing lines of the thread's last message, and say what is still out: a step handed over and not reported done, a question asked and not answered, a message held or not yet acted on, a prompt written and not yet pasted.`);
@@ -556,7 +561,7 @@ if (args.includes('--watch')) {
         if (summarised) {
           let plan = ''; try { plan = planOf(event.transcript_path); } catch { /* the summary names it */ }
           log(afterSummary(summary, now));
-          say.push(after(plan));
+          say.push(after(plan, summary));
         }
         // With no request on file since the summary, the sizes are those from before it.
         if (summary?.since !== 0 && now >= near && (crossed(`near-${role}-${id}-${lastCycle(event.transcript_path).at}`, now, before, near, STEP) || summarised)) {

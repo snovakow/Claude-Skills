@@ -120,7 +120,9 @@ next answer stands on. A summary is no reason for one: the harness summarises a 
 tokens or more once it has sat idle for 54 minutes, as this one sits between questions, and a hook
 the skill carries, the executioner's `tail.mjs --watch executioner-guide`, then has the thread read
 its skill's file, the plan's table and its own last reply again, which makes it exact for a fraction
-of what a clear would write; from that size up the line says that the harness would do so. A restart
+of what a clear would write; from that size up the line says that the harness would do so. A summary
+the harness made unasked the thread says to the user in the first line of its next reply, with the
+size it summarised, since the user sees only the harness's notice. A restart
 of Claude Code is a reason for one: the hook lasts as long as the thread's process, and a thread
 reopened after a restart may be compacted before its first message with nothing to send it back to
 its files. The hook answers each measure the thread takes for its Clear line, so a measure that goes

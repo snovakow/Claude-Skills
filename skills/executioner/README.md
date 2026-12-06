@@ -115,7 +115,9 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    already running, as in a window cleared for a fresh context, the setup resumes the run instead:
    the tree is confirmed against the progress table and its `Pending` line, the table is kept as it
    stands, the step out is given again with its block where no thread has started on it, and the
-   message ends with the table's own `Next turn`.
+   message ends with the table's own `Next turn`. A release or a change whose commit the branch
+   already holds, its thread having reported, is confirmed in that same turn and the next step
+   handed over, with no "Done" asked for.
 2. **"Start"** hands M1's prompt over: one line saying to paste the block as the first message of a
    fresh thread and naming its model and effort, one fenced block written for that thread alone, and
    the closing `Next turn` line. The block opens with a line that has the thread start
@@ -235,9 +237,11 @@ summary, and the next turn opens from it where the prompt cache has gone by then
 (2.1.336). The thread is built to go on from one. The plan file is its state, written before every
 turn ends; a hook the skill carries, `tail.mjs --watch executioner`, tells the thread after a
 summary, with its first tool call, to read the skill's file, the plan and its own last message again
-before anything else; and from 200,000 tokens up the Clear line says that the harness summarises a
-thread that size once it has sat idle, so that `Compacted using a summary written while you were
-away` comes as no surprise. Read so, a summarised thread is exact again without the user's hand, for
+before anything else, and, where the harness made the summary unasked, to say so in the first line
+of its next message, with the size it summarised, since the user sees only the harness's notice;
+and from 200,000 tokens up the Clear line says that the harness summarises a thread that size once
+it has sat idle, so that `Compacted using a summary written while you were away` comes as no
+surprise. Read so, a summarised thread is exact again without the user's hand, for
 about half of what a clear would write, which is why a summary is no longer a reason for one. A
 restart of Claude Code is one: the hook lasts as long as the thread's process, and a thread reopened
 after a restart may be compacted before its first message, where its cache has gone (`Resumed from a
