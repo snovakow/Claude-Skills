@@ -108,7 +108,8 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    when its turn comes; the thread's name is read and the `/rename executioner` to type is given
    where it differs; §0 is checked for the contract and written in where a plan lacks it, and a
    `CLEAR` line that has the user run the release or start the next milestone, as an earlier
-   plan's rule for a milestone's ending has it, is rewritten to the one that names neither; the tree
+   plan's rule for a milestone's ending has it, is rewritten to the one that names neither, the
+   `ACTION NEEDED` line closing as it does; the tree
    is confirmed against the plan's preamble, and the auto-compact window of each milestone's model
    is checked with `tail.mjs --window` where those threads run under `/compact-prep`; the model and
    effort for the thread are stated; a line says so where `/compact-prep` is not installed for the
@@ -188,7 +189,10 @@ harness shows against that line; an xhigh turn at any other setting stops and as
 
 The line before `Next turn` names the windows. The user keeps one open for every thread of the
 run, and each message says which may close and which stay, by the names their tabs show, each
-with what it waits on, so that the open tabs show where the run is. A milestone thread's window
+with what it waits on, so that the open tabs show where the run is. This window is where the
+user's steps come from, and no other thread of the run names one: a milestone thread's own
+window asks only for the compaction it pauses for, and says it is safe to close only once
+this thread has told it so, which the line here then states too. A milestone thread's window
 closes when a CLEAR review tells the thread it is finished, a release's or a change's when its
 "Done" is confirmed; this thread's and the guide's stay until the message that closes the plan,
 and quotation marks are kept for a title a tab shows: a window the step has yet to open, or one
