@@ -47,9 +47,10 @@ a project, or out of it, with one command.
   harness would summarise the thread sooner, has the thread pause for a compaction at an opportune
   moment: what only its context holds is written to the thread's state file, or to its note where it
   keeps none, the real state is checked, and the message ends by asking for `/compact` and giving
-  the one prompt to send after it. The rule stands across every compaction the thread pauses for. It
-  never compacts, commits or stops anything, and measures with the executioner's script, which goes
-  beside it. See its [README](skills/compact-prep/README.md).
+  the one prompt to send after it. Left alone, a pause ends itself in about an hour, by the
+  harness's summary of an idle thread. The rule stands across every compaction the thread pauses
+  for. It never compacts or commits, stops nothing but a timer of its own, and measures with the
+  executioner's script, which goes beside it. See its [README](skills/compact-prep/README.md).
 - [link-skill](skills/link-skill/) — `/link-skill` links a skill of this clone into a project's
   `.claude/skills` and keeps the link out of the project's history, from the clone or from the
   project, with the arguments worked out from where it runs. With nothing after it, it links

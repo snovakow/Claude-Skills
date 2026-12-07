@@ -6,8 +6,8 @@ minimum size, the thread pauses for a compaction at an opportune moment, with ev
 written to a file, the real state checked, and the one prompt to send once `/compact` has run. It is
 typed once in a thread, or started by the thread itself where the user or its prompt asks for it, as
 an executioner's handoff has every milestone's thread do; the rule then stands across every
-compaction the thread pauses for. It never compacts, commits or stops anything: `/compact` is the
-user's to type.
+compaction the thread pauses for. It never compacts or commits, and stops nothing but a timer of its
+own: `/compact` is the user's to type.
 
 ## Install
 
@@ -69,6 +69,11 @@ A cycle, from the user's side:
    work.
 3. Type `/compact` alone and send it, then paste the block as the next message. The thread reads its
    files back in and carries on, still under the rule, until the next pause.
+4. Or leave it. Where the harness summarises an idle thread and work is left that needs no word of
+   yours, the message also says `Left alone, this thread goes on from its note in about an hour.`:
+   the pause has started a timer of 65 minutes, whose notice starts a turn, the harness applies
+   with it the summary it made of the idle thread, and the thread carries on as after a `/compact`.
+   A message sent to the paused thread begins the wait again, and a word to hold keeps it paused.
 
 The size is a minimum: the thread never pauses under it, and past it pauses where the piece of work
 in hand ends, which may be well past.
@@ -268,11 +273,19 @@ Where this table and the script differ, the script stands.
   recorded, what frees something another thread waits on is done, and the last lines are given
   again. Its own prompt arriving before any compaction is no word to carry on: it is answered in
   one line, and the thread stays paused.
+- A pause left alone ends itself. Where the measure prints that the harness summarises an idle
+  thread of the size the thread holds, and work is left that needs no word of the user's, the
+  thread starts one background command before its report, `sleep 3900`, the pause's timer, and
+  lists its id in the note as in flight. The timer's notice starts a turn 65 minutes on, some ten
+  after the harness has made its summary of the idle thread, which it applies with the notice, and
+  the thread carries on as after any summary. A turn that ends on the last lines again stops the
+  timer and, unless the user has said to hold, starts it anew. After a summary that came sooner, as
+  by a `/compact`, the thread stops the timer.
 - After any summary, the user's or the harness's, the thread reads its note first, and takes a file
   over the summary where the two disagree. A summary the harness made unasked it says to the user in
   the first line of its next reply, since the user sees only the harness's banner; where that
-  summary came before a pause the thread had announced, the line says that no `/compact` is due. A
-  `now` that finds the thread just compacted prepares nothing and says so.
+  summary ended a pause, or came before one the thread had announced, the line says that no
+  `/compact` is due. A `now` that finds the thread just compacted prepares nothing and says so.
 
 ## Commands and pasted text
 
@@ -373,6 +386,13 @@ is known, that version is given in brackets; a later version may differ.
   `"idleCompaction": false` in Claude Code's settings stops the idle summary, at the price of a
   whole context written to the cache again after a long wait, and
   `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` moves its size, never under 100,000.
+- **A pause ends itself only through the harness's summary of an idle thread.** Where that is off
+  (`"idleCompaction": false`), where the thread holds less than the size it starts from, 200,000
+  tokens unless the measure prints another, or where no work is left that the thread can do
+  without the user, no timer is started and the pause stands until `/compact` is typed. A timer's
+  notice that finds no summary made is answered in one line, `No summary came in an hour of quiet:
+  the pause stands.`, and no timer is started again. The timer is a command of the thread's own: a
+  permission mode that asks, asks about it, and a restart of the thread's process ends it.
 - **A step longer than the room under the harness's line overruns it.** The harness then compacts
   first, and the thread resumes from the files as they stood when it passed the minimum, or at its
   last whole point since.

@@ -350,15 +350,15 @@ by `-`.
   work, with its state on file, where the harness would otherwise summarise it mid-step. A run goes
   without it on the user's word, installed or not: this thread records the word in the plan's §0 and
   leaves the line out of every block from then on, which suits a run left unattended, where a paused
-  thread waits for the user while the harness's own summary lets it work on. Where the skill is not
-  installed the run goes on as before, and the setup's one line about it stops once that word is
-  given. This thread and the guide are not put under it, since the plan file is their whole state
-  and the Clear line's clear serves them better, and each carries the script as a hook of its own
-  for the harness's summaries. That skill measures a thread's context with this skill's `tail.mjs`,
-  by `--size` and by the hook that runs `--watch`, and goes beside it for that, as a link or a copy
-  of the same kind; it reads the size from the line the script prints, and the script leaves a typed
-  `/compact-prep` out of what it takes for a thread's first message, so a change to either is a
-  change to both skills.
+  thread waits about an hour, or for the user, while the harness's own summary lets it work on.
+  Where the skill is not installed the run goes on as before, and the setup's one line about it
+  stops once that word is given. This thread and the guide are not put under it, since the plan file
+  is their whole state and the Clear line's clear serves them better, and each carries the script as
+  a hook of its own for the harness's summaries. That skill measures a thread's context with this
+  skill's `tail.mjs`, by `--size` and by the hook that runs `--watch`, and goes beside it for that,
+  as a link or a copy of the same kind; it reads the size from the line the script prints, and the
+  script leaves a typed `/compact-prep` out of what it takes for a thread's first message, so a
+  change to either is a change to both skills.
 
 ## Keeping a copy current
 
