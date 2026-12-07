@@ -106,10 +106,11 @@ in the same mode nothing is held, and a message is acted on as it arrives.
 1. **Setup**, the first turn. The plan is read by its parts and never whole: the contract, the rules
    and the design, the milestone at hand and the closing sections, a milestone's section being read
    when its turn comes; the thread's name is read and the `/rename executioner` to type is given
-   where it differs; §0 is checked for the contract and written in where a plan lacks it, and a
-   `CLEAR` line that has the user run the release or start the next milestone, as an earlier
-   plan's rule for a milestone's ending has it, is rewritten to the one that names neither, the
-   `ACTION NEEDED` line closing as it does; the tree
+   where it differs; §0 is checked for the contract and written in where a plan lacks it, and
+   an earlier plan's rule for a milestone's ending is brought up to date, whichever line is old:
+   a `CLEAR` line that has the user run the release or start the next milestone is rewritten to
+   the one that names neither, and an `ACTION NEEDED` line that ends on its own words is given
+   the same close; the tree
    is confirmed against the plan's preamble, and the auto-compact window of each milestone's model
    is checked with `tail.mjs --window` where those threads run under `/compact-prep`; the model and
    effort for the thread are stated; a line says so where `/compact-prep` is not installed for the
