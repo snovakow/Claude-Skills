@@ -106,7 +106,9 @@ in the same mode nothing is held, and a message is acted on as it arrives.
 1. **Setup**, the first turn. The plan is read by its parts and never whole: the contract, the rules
    and the design, the milestone at hand and the closing sections, a milestone's section being read
    when its turn comes; the thread's name is read and the `/rename executioner` to type is given
-   where it differs; §0 is checked for the contract and written in where a plan lacks it; the tree
+   where it differs; §0 is checked for the contract and written in where a plan lacks it, and a
+   `CLEAR` line that has the user run the release or start the next milestone, as an earlier
+   plan's rule for a milestone's ending has it, is rewritten to the one that names neither; the tree
    is confirmed against the plan's preamble, and the auto-compact window of each milestone's model
    is checked with `tail.mjs --window` where those threads run under `/compact-prep`; the model and
    effort for the thread are stated; a line says so where `/compact-prep` is not installed for the
@@ -138,7 +140,8 @@ in the same mode nothing is held, and a message is acted on as it arrives.
 3. **The thread's closing message**, or the user's **"Done"** where none arrives, starts the
    review. A closing message needs no word from the user: the turn opens with one line saying it
    arrived, from which window and with what verdict, and that the review runs now, so that the
-   window shows it at once and nothing is typed here in the minutes the review takes. The review
+   window shows it at once and nothing is typed here, and no release or other step started
+   elsewhere, in the minutes the review takes. The review
    reads the report from the transcript and never from the message: the milestone
    thread's transcript is the one the script lists with the prompt's words in its first typed
    message, and its tail is read with `tail.mjs`; the branch is checked with read-only git; each
@@ -331,10 +334,10 @@ by `-`.
   until the next clear, so what needs the code read, a measurement, a change or an audit goes to
   the guide.
 - `/commit` is the release review the plan's Commit lines name. The executioner never runs it: the
-  user does, after a milestone's CLEAR, in a fresh thread, on the model and effort its own
-  frontmatter sets where it declares them, which no release step need name, and the next turn
-  reads the changelog section it wrote and its report's tail for what it corrected, what it
-  reported and left, and what the user decided in it.
+  user does, once it is handed over after a milestone's CLEAR review, in a fresh thread, on the
+  model and effort its own frontmatter sets where it declares them, which no release step need
+  name, and the next turn reads the changelog section it wrote and its report's tail for what it
+  corrected, what it reported and left, and what the user decided in it.
 - `/compact-prep` is what every milestone's thread is put under: each milestone's block opens with
   one line, the same at every handoff, that has the thread start that skill before its first read
   where the project has it, and work on without it where it has not, so this thread makes no call

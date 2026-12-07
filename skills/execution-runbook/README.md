@@ -107,9 +107,9 @@ plan mode off, after which the execution plan goes beside the source plan at
    a long milestone thread is summarised by the harness unprepared; and that the run goes without it
    on the user's word to the executioner, as suits a run left unattended. Where the executioner
    skill is not installed, the report says how the plan runs by hand: each prompt pasted in order
-   into a fresh thread, after `/compact-prep` typed there where that skill is installed, the release
-   after each CLEAR, each report read against the milestone's acceptance before the next prompt goes
-   out.
+   into a fresh thread, after `/compact-prep` typed there where that skill is installed, each
+   report read against the milestone's acceptance, which is the review its CLEAR line leaves to
+   the executioner, the release after that and the next prompt only then.
 
 A run outgrows a context: the survey, what the subagents return and the plan itself all stay in the
 thread's, and a run can pass the 367,000 tokens at which the harness summarises a thread unasked on
@@ -130,11 +130,13 @@ never name, the compatibility rule, the test and build commands, the domain's in
 rule that the plan binds on decisions and acceptance, not on its code facts. Each milestone ends
 with a report in a fixed order, a PLAN CORRECTIONS section the executioner folds back into the
 plan, a READ THIS EVIDENCE section where the milestone changes the pipeline, and a verdict line,
-`CLEAR` or `ACTION NEEDED`, that never softens a failed check into a pass. Its prompt then has the
-thread send the verdict to the executioner by message and stop, and send there too, with its
-recommendation, any decision that is not its own instead of asking the user, so that the
-executioner answers from the plan and brings the user only what is theirs to decide; the user's
-"Done" still starts the review where no message arrives.
+`CLEAR` or `ACTION NEEDED`, that never softens a failed check into a pass. The `CLEAR` line names
+no release and no next milestone, since it is the report's last line and both are the
+executioner's to hand over after its review. Its prompt then has the thread send the verdict to
+the executioner by message and stop, and send there too, with its recommendation, any decision
+that is not its own instead of asking the user, so that the executioner answers from the plan and
+brings the user only what is theirs to decide; the user's "Done" still starts the review where
+no message arrives.
 
 Milestones are numbered in execution order, top to bottom: pipeline changes first, each proven to
 leave the existing projects identical; then additions in dependency order; a port before the
