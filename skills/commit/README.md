@@ -46,7 +46,10 @@ name of its own (see [Which one runs](../../README.md#which-one-runs)).
 `SKILL.md` names the scan as `${CLAUDE_SKILL_DIR}/scripts/scan.mjs`, and Claude Code substitutes the
 skill's own folder for that variable, so the path holds wherever the skill is installed, as a link
 or a copy. The skill runs by hand only, at Opus and max effort, and stops unless `/commit` is the
-first thing in its thread, so the review starts from a clean context. The scan needs Node 18 or
+first thing in its thread, so the review starts from a clean context. The frontmatter's effort
+holds for the turn the command starts and no later one, so the run keeps to that turn where it
+can, and in a later turn that finds the window below max it asks for max only where judgment is
+still ahead; the report says from which step a run was at which effort. The scan needs Node 18 or
 later and nothing else. The skill's `allowed-tools` pre-approve the commands that change something
 in a run, such as staging, committing, rebasing and fast-forwarding, and nothing broader;
 read-only git needs no grant. A push, a publish or an `npx` download therefore goes through the
