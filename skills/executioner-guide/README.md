@@ -91,7 +91,8 @@ on a weaker one it says to change it then, while the context is at its smallest.
 changed for one request and changed back. A family's name means its newest release, never a version,
 and a thread that finds itself on an older one says so in its setup message, since a picker that
 lists two releases can leave a window on the older. Max is never dictated. It ends no message with a
-`Next turn` line and never adds a "Current step" section: the executioner restates the user's steps,
+`Pending` or a `Next turn` line and never adds a "Current step" section: the executioner restates
+the user's steps, in the `Pending` line each of its messages closes on,
 and a step restated here drifts from the one the executioner holds. Every reply ends with one line
 on the thread's standing: what is still out and whom it waits on, or, word for word, that nothing is
 pending and the thread has wrapped up and waits for the user's next word. Above it, a line opening

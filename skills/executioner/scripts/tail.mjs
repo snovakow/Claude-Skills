@@ -54,7 +54,9 @@
 //         nothing where it has nothing to say and never fails a call. As a turn ends it sends
 //         back a reply whose fenced block opens with a slash command and holds more than that
 //         command's one line, or more than 800 characters, since so long a paste is no command
-//         when it reaches a thread. With nothing after it, the
+//         when it reaches a thread; and, for the executioner, a reply that ends on its Next turn
+//         line with no Pending line above it, or with one of more than 240 characters, that line
+//         being the user's next step and read alone. With nothing after it, the
 //         hook of the /compact-prep skill: after a tool call it measures the thread the event
 //         names and, where that thread's note holds a rule and its context has passed the rule's
 //         minimum, or come within 67,000 tokens of the harness's line short of it, tells the
@@ -470,6 +472,26 @@ const commandBlockFault = (reply) => {
   }
 };
 
+// An executioner's message closes on two lines: Pending, the user's next step in one short
+// sentence, and under it Next turn. The end of the last message is where the user looks first
+// on coming back to the window, so the step is read there alone (2026-12-08: a resume's message
+// whose whole step was a "Done" once a release was made closed on a context's size, the windows
+// and an effort, and the step was a section away). The line is short or it is not read at a
+// glance, and a thread that copies the plan's own Pending line, which records what a later turn
+// checks, writes several hundred characters. So a reply that ends on its Next turn line is at
+// fault where the line above is no Pending line, or one of more than PENDING_CHARS characters.
+// A reply that ends otherwise is not judged: the message that closes a plan carries no Next
+// turn line. Returns what is wrong, or nothing.
+const PENDING_CHARS = 240;
+const pendingLineFault = (reply) => {
+  const lines = String(reply ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const opens = (line, label) => new RegExp(`^[*_\`]*${label}:`).test(line ?? '');
+  if (!opens(lines.at(-1), 'Next turn')) return;
+  const line = lines.at(-2) ?? '';
+  if (!opens(line, 'Pending')) return 'the line above Next turn is no Pending line';
+  if (line.length > PENDING_CHARS) return `the Pending line is ${count(line.length)} characters long`;
+};
+
 if (args.includes('--watch')) {
   // A hook must never stand in a thread's way: whatever fails here, the call it follows goes on.
   try {
@@ -500,19 +522,31 @@ if (args.includes('--watch')) {
     };
     if (event.hook_event_name === 'PreCompact') log(`PreCompact ${event.trigger ?? ''}`);
     if (event.hook_event_name === 'SessionStart') log(`SessionStart ${event.source ?? ''}`);
-    // As a turn ends, the reply's own blocks are checked (commandBlockFault): one at fault is
-    // sent back to the thread, which gives it again in a form that runs. A turn the hook has
-    // already sent back is let end, so that no fault can hold a thread; a harness that gives no
-    // text of the reply is checked for nothing. The first such event of a thread leaves a line in
-    // the log: the harness runs a skill's hook for it (Claude Code 2.1.336), and a thread that
-    // started the skill before the hook was declared leaves none.
+    // As a turn ends, the reply's own blocks are checked (commandBlockFault), and an
+    // executioner's closing lines (pendingLineFault): a reply at fault is sent back to the
+    // thread, which gives the block again in a form that runs, or ends on the two lines as they
+    // should stand. A turn the hook has already sent back is let end, so that no fault can hold a
+    // thread; a harness that gives no text of the reply is checked for nothing. The first such
+    // event of a thread leaves a line in the log: the harness runs a skill's hook for it (Claude
+    // Code 2.1.336), and a thread that started the skill before the hook was declared leaves none.
     if (event.hook_event_name === 'Stop') {
       if (once(`stop-${id}`)) log('Stop first');
-      const fault = event.stop_hook_active ? undefined : commandBlockFault(event.last_assistant_message);
+      const reply = event.stop_hook_active ? undefined : event.last_assistant_message;
+      const fault = commandBlockFault(reply);
+      const pending = role === 'executioner' ? pendingLineFault(reply) : undefined;
+      const say = [];
       if (fault) {
         log(`Stop fault: ${fault}`);
-        console.log(JSON.stringify({ decision: 'block', reason: `${role ?? 'compact-prep'}: in the reply just given, ${fault}. A paste of more than ${count(PASTE_CHARS)} characters, or of more than ${PASTE_BREAKS} line breaks, reaches a thread as pasted text, and a command at its head is not run; so a block that is a command holds that command's one line and nothing else. Say in one line that the block above is not to be pasted as it stands, then give it again: the command alone in a block of its own, and what followed it in a second block, to be sent as the message after it, a prompt opening with words for its thread and never with a command. Where that block is no command for the user to paste, say so in one line and leave it as it is.` }));
+        say.push(`in the reply just given, ${fault}. A paste of more than ${count(PASTE_CHARS)} characters, or of more than ${PASTE_BREAKS} line breaks, reaches a thread as pasted text, and a command at its head is not run; so a block that is a command holds that command's one line and nothing else. Say in one line that the block above is not to be pasted as it stands, then give it again: the command alone in a block of its own, and what followed it in a second block, to be sent as the message after it, a prompt opening with words for its thread and never with a command. Where that block is no command for the user to paste, say so in one line and leave it as it is.`);
       }
+      if (pending) {
+        log(`Stop fault: ${pending}`);
+        // The rule's text, for a thread that started the skill before the rule was written.
+        const skills = args[args.indexOf('--watch') + 2];
+        const rule = skills ? `${skills}/${role}/SKILL.md` : `the SKILL.md of /${role}`;
+        say.push(`${fault ? 'And in that reply' : 'in the reply just given'}, ${pending}. Every message of this thread closes on the Clear line, the Windows line, then \`Pending: <what the user does next, and where>.\` and \`Next turn\`: the user's next step as one short sentence, read and acted on alone at the end of the message, ${PENDING_CHARS} characters at the most, with no reason and no account of the turn, and never the plan's own Pending line copied. It holds whatever in the step is not as its kind has gone before: a branch that changes, a command typed first, a thread already at work on it. The rule is in ${rule}, under "Rules that hold throughout": read it there where this thread's context does not hold it. Then end the turn on those two lines, the Pending line and the Next turn line as it stood, with nothing after them.`);
+      }
+      if (say.length) console.log(JSON.stringify({ decision: 'block', reason: `${role ?? 'compact-prep'}: ${say.join(' ')}` }));
       process.exit(0);
     }
     if (role === 'executioner' || role === 'executioner-guide') {

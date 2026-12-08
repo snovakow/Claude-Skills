@@ -5,7 +5,8 @@ execution plan written by `/execution-runbook`: it hands each milestone's prompt
 thread, reviews that thread's result against the plan's acceptance checks when the thread reports
 by message or the user says "Done", folds the thread's corrections into the plan, hands over what
 follows one step at a time, the release before the next prompt, guides what is left at the end
-item by item until it closes the plan, and ends every message with the effort the next turn
+item by item until it closes the plan, and ends every message with the user's next step in one
+short line and the effort the next turn
 needs. The milestone threads send their questions here by message too, and it answers them from
 the plan, bringing the user only what is theirs to decide. It reads everything and writes only
 the plan file and its archive. A companion thread, `/executioner-guide`, may stand beside it for
@@ -115,16 +116,20 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    is checked with `tail.mjs --window` where those threads run under `/compact-prep`; the model and
    effort for the thread are stated; a line says so where `/compact-prep` is not installed for the
    milestone threads; a progress table is
-   filled under §0, one row per milestone; the message ends `Next turn: high (setup)`. On a plan
+   filled under §0, one row per milestone; the message ends `Pending: "Start" here, for M1's
+   prompt.` and `Next turn: high (setup)`. On a plan
    already running, as in a window cleared for a fresh context, the setup resumes the run instead:
    the tree is confirmed against the progress table and its `Pending` line, the table is kept as it
    stands, the step out is given again with its block where no thread has started on it, and the
-   message ends with the table's own `Next turn`. A release or a change whose commit the branch
+   message ends with its own Pending line, which says that the block is still to be pasted or,
+   where the step's thread is at work, the word here that its result is waited on with, and
+   with the table's own `Next turn`. A release or a change whose commit the branch
    already holds, its thread having reported, is confirmed in that same turn and the next step
    handed over, with no "Done" asked for.
 2. **"Start"** hands M1's prompt over: one line saying to paste the block as the first message of a
    fresh thread and naming its model and effort, one fenced block written for that thread alone, and
-   the closing `Next turn` line. The block opens with a line that has the thread start
+   the closing lines, the step again in one short `Pending` line and the `Next turn` line under
+   it. The block opens with a line that has the thread start
    `/compact-prep` before anything else, where the project has that skill, then gives the branch
    tips and versions as git shows them and the prompt copied verbatim from the plan. That opening
    line is a sentence and no command: a paste of more than 800 characters, or of more than two line
@@ -180,15 +185,35 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    as staying for later work. Every message after it takes an item up and ends with the list as
    it stands, so that the user never has to ask where things were left. The turn that closes the
    last item closes the plan's execution: one `Closed` line takes the place of the table's last
-   lines, the message says so with what the run delivered and what it left for later, and its
-   windows line closes this thread and the guide too. A closed plan is not run again.
+   lines, the message says so with what the run delivered and what it left for later, its
+   windows line closes this thread and the guide too, and its last line says that nothing is
+   pending. A closed plan is not run again.
 
 Every message but the one that closes the plan ends with `Next turn: high` or `Next turn: xhigh`,
 computed from the flow: xhigh only where the message has just handed over a prompt whose review
 runs at xhigh, or asked for a rewrite. At the start of each turn the thread checks the effort the
 harness shows against that line; an xhigh turn at any other setting stops and asks for the change.
 
-The line before `Next turn` names the windows. The user keeps one open for every thread of the
+The line above `Next turn` is the user's next step: `Pending:` and one short sentence that says
+what to do, where and on what setting, such as `Pending: paste M7's block above in a fresh thread,
+on Fable at xhigh where available, otherwise Opus at xhigh.`, or, where a release's thread is
+already at work, `Pending: "Done" here once "Commit review and itemised commits" has made the
+version commit.` The end of the last message is where the user looks first on coming back to the
+window, so the step is read there alone, and is never left to be worked out from the body, the
+Clear line and the windows line. The line gives no reason and no account of the turn, names a
+thread by the title its tab shows and a block by the step it is for, and has its own words for
+each kind of step: a block to paste, a "Done" to give once a commit is made, a thread to wait
+for, a compaction to type elsewhere, a question to answer, a setting of this window to change,
+nothing at all. What it never leaves out is whatever in the step is not as its kind has gone
+before, since the user does what the last such step had them do: a branch that changes, said as
+the change it is (`with editor checked out, not development`), a worktree, a command to type
+first, a model this window is to be set to, a thread already open that takes the block. It is
+240 characters at the most, which the skill's hook checks as each turn ends, sending back a
+message that ends on `Next turn` with no such line above it, or with a longer one. The plan's
+own `Pending` line is the file's record of the same step and holds what a later turn checks; the
+message's line is written for the user and is never that line copied.
+
+The line above that names the windows. The user keeps one open for every thread of the
 run, and each message says which may close and which stay, by the names their tabs show, each
 with what it waits on, so that the open tabs show where the run is. This window is where the
 user's steps come from, and no other thread of the run names one: a milestone thread's own
@@ -201,7 +226,8 @@ not yet titled, is named in plain words, as `the thread you open for the release
 name of the executioner's making, which would read as a title the tab will not show. A window not
 named closed is still live. A "Done" for one already closed, or with nothing out, and a message
 that asks nothing, such as a thread's one line sent here on its closing word, are answered with
-what is still out, in the words it was handed over with, the Clear line and the windows line again,
+what is still out, in the words it was handed over with, the Clear line, the windows line and the
+Pending line again,
 and nothing else, since a reply that names only what the flow waits on reads as a word to type
 now.
 
@@ -315,7 +341,10 @@ that follows a summary comes from the first run of the hook to see it after a to
 up to five requests after it: the harness runs a skill's hook after a tool call and as a turn ends,
 and for neither of the two events that are a summary's own (2.1.335 and 2.1.336), so the skills
 declare no hook for those. As a turn ends the hook checks the reply's command blocks, as
-compact-prep's README has it under *Commands and pasted text*. Each event that shows the hook a
+compact-prep's README has it under *Commands and pasted text*, and, for this skill's thread, the
+reply's last lines: one that ends on `Next turn` with no `Pending` line above it, or with one of
+more than 240 characters, is sent back to the thread once, which then ends its turn on the two
+lines as they should stand. Each event that shows the hook a
 summary, and each thread's first turn it sees end, is a line in its log,
 `~/.claude/plans/compact-prep/summaries.log`. Transcripts live under `~/.claude/projects/<folder>`,
 the folder being the working directory with every character that is not a letter or a digit replaced
