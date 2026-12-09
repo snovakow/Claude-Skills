@@ -241,8 +241,9 @@ Where this table and the script differ, the script stands.
   alone. Where only its last steps and its report are left it does not pause, and works on with its
   state kept current. Either way it works on no further than 250,000 tokens past the minimum, or
   closer than 67,000 to the harness's line, from where it pauses at the nearest whole point. Before
-  a wait for the user or another thread, from 200,000 tokens up, it brings the state current, since
-  the harness summarises a thread of that size once it has sat idle for about 54 minutes.
+  a wait for the user or another thread, or for a run in the background that may last 50 minutes or
+  more, from 200,000 tokens up, it brings the state current, since the harness summarises a thread
+  of that size once it has sat idle for about 54 minutes.
 - Under the minimum it asks for no compaction, whatever a turn ends on: the next piece of work
   carries it past the minimum and on to that piece's own end, where the pause falls, so a compaction
   made sooner gains nothing, while it costs the user a step and the thread a lossy summary; the
