@@ -90,16 +90,26 @@ run loses nothing by moving.
 
 ## The thread's name
 
-The thread is named `executioner`: the setup message opens with `/rename executioner` to type
-where the thread's name is anything else, since the milestone threads and the guide thread,
+The thread is named `executioner`: the setup message opens with `/rename executioner` to type where
+the thread's name is anything else, since the milestone threads and the guide thread,
 `/executioner-guide`, reach this one by that name, and the guide is reached as `executioner-guide`;
-`claude --name executioner` names a fresh thread as it starts. Where two runs share the machine,
-the listing of threads shows both names with a ref, and the ref tells them apart. A change the
-guide thread makes to the plan is read from the file at the next turn, which re-reads the progress
-table before anything else, and named in the message as this thread's own changes are. A message
-between threads in different permission modes is held in the receiving thread for the user's
-approval, here as in the milestone threads and the guide, so with this thread in plan mode and
-the others in default or auto the user releases each message, and one left unapproved expires;
+`claude --name executioner` names a fresh thread as it starts.
+
+Two runs on one machine take different names. An executioner whose setup or resume finds another
+thread named `executioner` listed gives its run names of its own, `executioner-<run>` and
+`executioner-guide-<run>`, `<run>` being the name of the plan's repository folder. It records them
+in the plan's §0, asks for the two `/rename` lines, each to type in its own window, and hands
+nothing over until the listing shows this thread under its name; every block whose thread sends
+messages then names the thread they go to. A ref, the mark the listing shows beside each name, is
+never written into a block, the plan or a message: a restart of Claude Code gives every thread a
+new one, and a name is kept. A message that names another plan's file is another run's
+and is not acted on.
+
+A change the guide thread makes to the plan is read from the file at the next turn, which re-reads
+the progress table before anything else, and named in the message as this thread's own changes are.
+A message between threads in different permission modes is held in the receiving thread for the
+user's approval, here as in the milestone threads and the guide, so with this thread in plan mode
+and the others in default or auto the user releases each message, and one left unapproved expires;
 in the same mode nothing is held, and a message is acted on as it arrives.
 
 ## How a run goes
@@ -237,7 +247,7 @@ fenced block under the line holds the command that resumes the run, `/executione
 plan's path written out, so that the path never has to be remembered or looked up: `/clear`
 empties the view, so the command is copied first, then `/clear` is typed and the command pasted,
 and the fresh thread resumes the run from the file. A clear keeps the window, its name and the
-ref the other threads address it by, and gives the thread a new transcript; a restart of the
+ref the listing shows beside it, and gives the thread a new transcript; a restart of the
 thread's process is what changes the ref. The line says `now` while only a release runs, since a release
 thread never messages here, or while nothing is out; `now, before you start` the step just
 handed over, where that step's thread reports here by message, the step then being started from

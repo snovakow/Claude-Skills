@@ -61,16 +61,18 @@ name of its own; the repository's [Install](../../README.md#install) says when i
 The guide and the executioner reach each other by their threads' names, so each skill names its
 thread: the executioner `executioner`, the guide `executioner-guide`. A thread's name is set by the
 user, with `/rename <name>` typed in the thread or `claude --name <name>` when it is started, and
-the setup message of each skill opens with the `/rename` to type where the thread's name is
-anything else. Where two runs share the machine, the listing of threads shows both names with a
-ref, and the ref tells them apart. A message the guide cannot deliver goes into its reply as a
-fenced block for the user to paste into the executioner thread, and the executioner re-reads the
-plan's progress table at the start of every turn, so the file carries a change whether or not the
-message arrives. A message between threads in different permission modes is held in the
-receiving thread for its user's approval, and one left unapproved expires; the skills put the
-executioner in plan mode and the guide in default or auto, so the executioner's user releases
-each of the guide's messages, and the guide reports a message as sent, never as read; in the
-same mode nothing is held, and a redirect is acted on as it arrives.
+the setup message of each skill opens with the `/rename` to type where the thread's name is anything
+else. Two runs on one machine take different names: where the plan's §0 records names for the run's
+two threads, the guide goes by them, and its setup asks for the `/rename` to its own. A ref, the
+mark the listing shows beside each name, is never written into the plan, a prompt or a message,
+since a restart of Claude Code gives every thread a new one and a name is kept. A message the guide
+cannot deliver goes into its reply as a fenced block for the user to paste into the executioner
+thread, and the executioner re-reads the plan's progress table at the start of every turn, so the
+file carries a change whether or not the message arrives. A message between threads in different
+permission modes is held in the receiving thread for its user's approval, and one left unapproved
+expires; the skills put the executioner in plan mode and the guide in default or auto, so the
+executioner's user releases each of the guide's messages, and the guide reports a message as sent,
+never as read; in the same mode nothing is held, and a redirect is acted on as it arrives.
 
 ## How it runs
 
@@ -104,8 +106,8 @@ thread start `/compact-prep`, in the words the plan's §0 gives; a prompt for th
 none.
 
 A clear, `/clear` in the guide's window followed by `/executioner-guide <plan path>`, starts the
-guide fresh from the plan in the same window, which keeps its name and the ref the executioner
-addresses it by; the thread gets a new transcript and scratchpad, and loses its recall and its
+guide fresh from the plan in the same window, which keeps its name and the ref the listing shows
+beside it; the thread gets a new transcript and scratchpad, and loses its recall and its
 scratchpad's tools, which is why a clear waits until nothing is out. The Clear line gives that
 command with the plan's path written out, to copy before `/clear` empties the view, so that the path
 never has to be remembered or looked up, and the size of the thread's context, in tokens, with how
