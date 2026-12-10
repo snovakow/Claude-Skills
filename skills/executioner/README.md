@@ -51,11 +51,10 @@ runs in place of any project's own `executioner`, which would then need a name o
 repository's [Install](../../README.md#install) says when it suits.
 
 The skill runs by hand only, on the model and effort the user sets, and its setup message says what
-its work calls for, a judgment made from the plan: the strongest model any thread it has yet to
-review runs on, the milestones not yet reviewed and the verification's after them, Fable being given
-as where available with Opus as its fallback, and Opus where none runs on a stronger. The
-executioner reviews that work, answers its threads' questions as the user's word and recommends on
-what it puts to the user, none of which is left to a weaker model than did the work; a review turn
+its work calls for: the strongest model the account has, Fable where available and otherwise Opus,
+whatever the milestones run on and to the run's end. A milestone's model is judged for its build,
+and the executioner reviews that work, answers its threads' questions as the user's word and
+recommends on what it puts to the user, which is judgment whatever model built it; a review turn
 that finds the thread it reviews ran on a stronger model than its own stops and says so. A family's
 name means its newest release, never a version, and a thread that finds itself on an older one says
 so in its setup message, since a picker that lists two releases can leave a window on the older. Its
