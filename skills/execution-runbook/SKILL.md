@@ -54,7 +54,7 @@ The execution plan, "the plan" from here on, is a markdown file that other threa
 ## Where the plan goes
 
 - In plan mode, the plan file is the one the harness names for the thread, and the only file plan mode writes. Write there. Where that file holds the source plan, stop before the survey and say so, with the two ways on: plan mode off in this thread, after which the plan goes beside the source plan at the path below; or `/execution-runbook <the source plan's path>` as the first message of a fresh thread in plan mode, where the plan is that thread's own file.
-- Otherwise, write to `<plans directory>/<repository folder name>-<topic>/execution-plan.md`, the topic a few kebab-case words for what is built, the folder made with `mkdir -p`. That folder is under `~/.claude`, a protected one: the default permission mode asks before the write, and auto mode's classifier judges it. The source plan is never overwritten.
+- Otherwise, write to `<plans directory>/<repository folder name>-<topic>/execution-plan.md`, the topic a few kebab-case words for what is built, the folder made with `mkdir -p`; where the source plan is `source-plan.md` in a folder of the plans directory, as `/execution-plan` leaves it, that folder is the one, and the plan goes beside it. That folder is under `~/.claude`, a protected one: the default permission mode asks before the write, and auto mode's classifier judges it. The source plan is never overwritten.
 
 Every prompt in the plan opens with "Read `<that path>` §1 …", so settle the path before writing a prompt.
 

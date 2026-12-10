@@ -1,13 +1,22 @@
 # Claude-Skills
-Claude skills to accelerate and enhance project workflow by compiling plans into precise execution
-plans, running those plans milestone by milestone from a manager thread, thinking about and changing
-them from a companion thread while they run, autonomously analyzing, staging, and committing
-workspace changes, deploying a clean build of a project to its live folder, pausing a long thread
-for a compaction at an opportune moment with its state on file, and linking any of the skills into
-a project, or out of it, with one command.
+Claude skills to accelerate and enhance project workflow by keeping a planning thread's work on file
+as it is made, compiling plans into precise execution plans, running those plans milestone by
+milestone from a manager thread, thinking about and changing them from a companion thread while they
+run, autonomously analyzing, staging, and committing workspace changes, deploying a clean build of a
+project to its live folder, pausing a long thread for a compaction at an opportune moment with its
+state on file, and linking any of the skills into a project, or out of it, with one command.
 
 ## Skills
 
+- [execution-plan](skills/execution-plan/) — `/execution-plan` makes a thread a planning thread
+  whose work is on file, for the planning that comes before `/execution-runbook`: it opens a folder
+  outside the repository with the source plan, a state file and a notes folder, writes there what
+  the thread already holds where it is started mid-thread, and keeps every decision, finding and
+  result on file as it arrives, so that a summary, a restart or a usage limit costs the step in hand
+  and no more. Subagents go out in small stages, each writing its own result file, and the planning
+  is taken up from the files in the same thread or a fresh one. It ends by handing the source plan
+  to `/execution-runbook`, and changes nothing in the repository. See its
+  [README](skills/execution-plan/README.md).
 - [execution-runbook](skills/execution-runbook/) — `/execution-runbook` turns a plan, given by its
   path or held by the thread that made it, into an execution plan: the rules every thread works
   by, the design in one place, the milestones in execution order, each with its seams, acceptance
@@ -68,6 +77,11 @@ a project, or out of it, with one command.
   the user level. See its [README](skills/unlink-skill/README.md).
 
 ## The workflow
+
+`/execution-plan` comes before the loop. It keeps a planning thread's decisions, findings and
+results on file as they arrive, in a folder outside the repository, so that the thread can be
+summarised, cut by a usage limit or replaced by a fresh one, and it ends on the path of the source
+plan, for `/execution-runbook` in a fresh thread.
 
 Three of the skills are one loop. A plan laid out in a thread goes to `/execution-runbook`, run in
 that thread or in a fresh one given the plan's path, which explores the code, asks what the plan

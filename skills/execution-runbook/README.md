@@ -158,6 +158,10 @@ each do much, since every call re-reads all of it.
 
 ## With the other skills
 
+- `/execution-plan` comes before this skill: it keeps a planning thread's decisions, findings and
+  results on file as they arrive and ends on the path of its source plan, `source-plan.md` in a
+  folder of the plans directory. Given that path outside plan mode, this skill writes the execution
+  plan into the same folder, beside it.
 - `/executioner` runs the plan, in the thread that wrote it or from a fresh thread: it hands each
   prompt over, reviews each result by the plan's acceptance checks, and keeps the plan current. §0
   of the plan is its contract, written in full so the executioner can re-read it from the file

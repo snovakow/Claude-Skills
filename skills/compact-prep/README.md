@@ -445,6 +445,10 @@ is known, that version is given in brackets; a later version may differ.
 - `/executioner-guide` puts the same line above a milestone it has run out of order.
 - `/execution-runbook` writes that line into the plan's §0, says in its report whether this skill is
   installed, and starts it for its own thread before its survey, outside plan mode.
+- `/execution-plan` starts it for the planning thread, outside plan mode, and adds under the rule's
+  line of the note the files a resume reads: the planning's state file, the skill's text and the
+  source plan. A pause brings that state file current, and the planning stops with `hold` where the
+  user says the 5-hour window is at 80% or more, or that a limit is near.
 - The executioner's and the guide's own threads are not put under it. They keep their Clear line,
   which says at every message whether their window may be cleared and what its context holds, read
   with the same script: a clear suits those two, since the plan file is their whole state, and a
