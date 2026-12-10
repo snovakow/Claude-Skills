@@ -67,10 +67,11 @@ it, by name or in their own words that the planning be kept on file. A thread th
 become the planning for a runbook says so in one line with the command, and starts nothing.
 
 The first message says where the planning is on file, which files were made or taken up, whether
-`/compact-prep`'s rule stands, and the model and effort the thread runs on. After a start mid-thread
-it lists the decisions as written, one line each, to be corrected, and says what the context no
-longer held. It ends on the command that takes the planning up in a fresh thread, in a block of its
-own, since a thread cut by a usage limit gets no turn in which to give it.
+`/compact-prep`'s rule stands, the model and effort the thread runs on, and the account's usage as
+the skill's script reads it. After a start mid-thread it lists the decisions as written, one line
+each, to be corrected, and says what the context no longer held. It ends on the command that takes
+the planning up in a fresh thread, in a block of its own, since a thread cut by a usage limit gets
+no turn in which to give it.
 
 In plan mode a thread writes its plan file alone, so the skill's files cannot be kept: it says so
 and sets nothing. The folder is under `~/.claude`, a protected one: the default permission mode asks
@@ -118,11 +119,15 @@ written over.
 
 ## Usage limits
 
-A thread cannot read the account's usage, which Claude Code shows to the user alone with `/usage`. A
-limit that is reached ends the turn where it stands, refuses every call of every agent the thread
-has out, and may refuse the harness's summary of the idle thread. The thread gets no turn in which
-to say so. The skill prepares for that in how work is sent out:
+Claude Code shows the account's usage to the user alone, with `/usage`, and gives a thread no
+figure. A limit that is reached ends the turn where it stands, refuses every call of every agent the
+thread has out, and may refuse the harness's summary of the idle thread. The thread gets no turn in
+which to say so. The skill prepares for that by reading the figures itself before work goes out, and
+in how the work is sent out:
 
+- The figures are read with the skill's own script, `scripts/usage.mjs`: at the setup, before each
+  stage of agents or a workflow goes out, and before a step that will run long. Its line goes into
+  the first message and into any reply that holds work back.
 - Searching, reading and extracting go to subagents on the cheapest model that does them well, and
   what they return is judged in the thread. An agent that designs or judges runs on the thread's own
   model. A cheaper model spends less of every limit, and nothing of an allowance that is one model's
@@ -133,11 +138,11 @@ to say so. The skill prepares for that in how work is sent out:
 - Work goes out in stages of six agents at most, unless the user has said to run more, and a stage's
   files are read and judged before the next stage goes out. A workflow's agents are briefed the same
   way, so that after a cut one is run for the missing files alone.
-- A usage figure the user gives is acted on. From 80% of the 5-hour window, or on their word that a
-  limit is near, nothing is launched and no long step begun: the thread files what it holds, says
-  what is left for after the reset, and stops, with `/compact-prep hold` where that skill is linked.
-  Where one model's weekly allowance runs short, it gives the command for a fresh thread on another
-  model.
+- From 80% of the 5-hour window, or 95% of a weekly one, nothing is launched and no long step begun,
+  whether the script read the figure or the user gave it, or said that a limit is near: the thread
+  files what it holds, says the figures, what is left and when the window resets, and stops, with
+  `/compact-prep hold` where that skill is linked. Where one model's weekly allowance runs short, it
+  gives the command for a fresh thread on another model.
 - A call refused for a limit ends the launching: nothing more goes out, nothing is retried and no
   timer is started to wait the limit out.
 - The turn after a cut starts from the files: the thread reads `state.md`, lists `notes/`, checks
@@ -147,6 +152,27 @@ After a cut there are two ways back once the limit has reset. `continue` in the 
 with its context whole, which is read again uncached where the thread sat quiet for an hour.
 `/execution-plan <the folder>` as the first message of a fresh thread takes the planning up from its
 files, which costs less where the earlier thread had grown large.
+
+### The usage script
+
+`scripts/usage.mjs` makes one headless call of Claude Code in stream-json output, with no tools or
+MCP servers, a one-line system prompt and nothing saved, and prints the windows of the
+`rate_limit_event` that comes with the reply:
+
+```
+node scripts/usage.mjs                  the 5-hour and the weekly window, by a call on Haiku
+node scripts/usage.mjs --model fable    the same, and a weekly window that is Fable's own
+node scripts/usage.mjs --json           the windows as the harness reports them
+```
+
+It prints one line, opening `usage:`, with the share of each window used and when it resets, the
+5-hour window first and then the week. A model with a weekly window of its own is reported only by
+a call on that model, as `Fable week`, the bar `/usage` shows for the model; any other window is
+printed under the name the harness gives it. The script finds the Claude Code binary in the
+environment of the thread that runs it, then on the `PATH`, then in the VS Code extension's folder.
+Where nothing can be read it prints `usage: not read` with the reason and exits 0, and the thread
+goes on without the figures. The status line's `rate_limits` holds the same two windows, but the
+VS Code panel runs no status line command.
 
 ## The source plan
 

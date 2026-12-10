@@ -13,9 +13,10 @@ state on file, and linking any of the skills into a project, or out of it, with 
   outside the repository with the source plan, a state file and a notes folder, writes there what
   the thread already holds where it is started mid-thread, and keeps every decision, finding and
   result on file as it arrives, so that a summary, a restart or a usage limit costs the step in hand
-  and no more. Subagents go out in small stages, each writing its own result file, and the planning
-  is taken up from the files in the same thread or a fresh one. It ends by handing the source plan
-  to `/execution-runbook`, and changes nothing in the repository. See its
+  and no more. It reads the account's usage with a script of its own before work goes out, and holds
+  work back near a limit. Subagents go out in small stages, each writing its own result file, and
+  the planning is taken up from the files in the same thread or a fresh one. It ends by handing the
+  source plan to `/execution-runbook`, and changes nothing in the repository. See its
   [README](skills/execution-plan/README.md).
 - [execution-runbook](skills/execution-runbook/) — `/execution-runbook` turns a plan, given by its
   path or held by the thread that made it, into an execution plan: the rules every thread works
