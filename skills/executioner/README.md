@@ -256,9 +256,9 @@ and no command, while such a thread is at work or the message asks the user some
 message landing before the relaunch would meet a context without the skill's rules, and an
 exchange in flight lives only in the old context.
 
-A line that allows a clear also gives the size of the thread's context, in tokens, and how many of
-them a clear would shed, which is what the context holds above what its setup read, a resume reading
-what a setup reads. It counts in tokens and never in multiples of the setup, since a multiple says
+A line that allows a clear also gives the size of the thread's context, in tokens, and the least a
+clear would shed, which is what the context holds above what its setup read, a resume reading no
+more than that. It counts in tokens and never in multiples of the setup, since a multiple says
 neither what the context costs at every turn nor what a clear saves. A clear spends one resume,
 written to the prompt cache at twice the price of fresh input, and once more where the thread then
 waits out the cache's hour; what it sheds is saved at every request after, and in full at every turn
@@ -300,7 +300,9 @@ plan before it reads on.
 What keeps the thread small is what it never reads. The setup and every resume read the plan by its
 parts, and a milestone's section when its turn comes: the milestones' sections are most of a long
 plan, and what a setup reads every later request reads again, and every turn after a lapsed cache
-writes again.
+writes again. A resume reads less still: the contract and the milestone at hand, and the rules, the
+design and the closing sections when a confirmation, a handoff, a review, an answer or a decision
+first needs them.
 
 ## The scripts
 

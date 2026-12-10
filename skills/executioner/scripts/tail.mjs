@@ -31,7 +31,7 @@
 //         setup or the resume, which reads the plan by its parts; a /compact-prep typed ahead of it
 //         is no first turn, and a first turn whose command carried a request after the plan's
 //         path took that work up too, so nothing is compared with it), how many tokens more or
-//         less than that it is, which is what a clear
+//         less than that it is, which is the least a clear
 //         would shed, the two sizes at which the harness summarises a thread unasked, its line and
 //         the size from which it summarises one that sits idle, the minimum /compact-prep takes
 //         for the thread where no size is given, raised where the thread began its present
