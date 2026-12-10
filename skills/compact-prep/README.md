@@ -50,6 +50,7 @@ user level suits.
 /compact-prep 400k       the same, in thousands
 /compact-prep 400,000    the same, written out; 400000 too
 /compact-prep now        pause at the nearest whole point, whatever the size
+/compact-prep hold       the same, and stay stopped until the user's word
 /compact-prep off        lift the rule
 ```
 
@@ -86,14 +87,41 @@ tokens or more, which no window holds.
 A thread may also start the skill itself, with the Skill tool, where the user or its prompt asks for
 it by name, as the first line of an executioner's handoff does and `/execution-runbook` does for its
 own thread, or where the user asks in their own words that the thread be made ready for a
-compaction, which is `now`. It is the same run: the thread's id and the skill's folder are filled
-in, the measure is pre-approved, and the harness attaches the text again after a summary. A thread
-never starts it on its own judgment, whatever its context holds. Run again with no size, typed or
-started, it keeps a minimum that was given, and works out the default again where none was.
+compaction, which is `now`, or that it stop and wait for their word, which is `hold`. It is the same
+run: the thread's id and the skill's folder are filled in, the measure is pre-approved, and the
+harness attaches the text again after a summary. A thread never starts it on its own judgment,
+whatever its context holds. Run again with no size, typed or started, it keeps a minimum that was
+given, and works out the default again where none was.
 
 It sets no model and no effort: the thread prepares its own pause on the ones it works at. A
 `model` field would hold for the one turn the command opens, not for the pauses that follow, and
 a change of model reads the whole context again with no cache, where the context is largest.
+
+### Stopping a thread
+
+`/compact-prep hold` stops a thread for a reason of the user's own, such as leaving the account's
+usage to another thread or stopping ahead of a usage limit. The thread pauses as on `now`, at the
+nearest whole point and with its state on file, and stays stopped:
+
+- It starts no timer, and its note records the hold, so the summary the harness makes of an idle
+  thread does not end it. A task's notice or another thread's message that arrives is recorded and
+  not built on.
+- Its message opens `Stopped` and ends on `Say carry on, or type /compact, then send this:` with the
+  prompt. The hold ends on either, and on nothing else.
+- What the thread has in flight runs on, since the skill stops nothing but its own timer. The
+  message lists each agent, workflow or thread that goes on spending the account's usage, and the
+  thread stops one on the user's word, the hold standing.
+
+A command typed while a turn runs is taken when the turn ends, so `/compact-prep hold` typed at a
+thread at work waits for the end of its turn. A plain message reaches a working thread sooner, at
+its next tool call: the words `stop and hold`, sent as a message, have the thread start the skill
+with `hold` itself. Neither is read while one long call runs, such as a wait in the foreground for a
+check; the stop button ends that call, and the command is typed after it.
+
+A stopped thread of 200,000 tokens or more is summarised by the harness after 54 minutes, as any
+idle thread is, and reads its note at the user's next word. Where the account is at its usage limit
+at that minute the harness makes no summary, and the next message reads the whole context with no
+cache; a `/compact` typed right after the report is made while the context is still cached.
 
 ## Choosing the size
 
