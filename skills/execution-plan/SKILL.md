@@ -20,9 +20,9 @@ allowed-tools:
   - Bash(git worktree list *)
   - Bash(code -r *)
   - Bash(open -a "Visual Studio Code" *)
-  - Bash(node ${CLAUDE_SKILL_DIR}/scripts/usage.mjs *)
+  - Bash(node ${CLAUDE_SKILL_DIR}/../executioner/scripts/usage.mjs *)
 metadata:
-  baseline: 2026-12-10
+  baseline: 2026-12-11
 ---
 
 # Plan with everything on file
@@ -62,7 +62,7 @@ The user types it as the first message of a thread that is to plan, or later, on
 
 The harness shows the account's usage to the user alone, with `/usage`, and gives a thread no figure. A limit that is reached ends the turn where it stands, refuses every call of every agent the thread has out, and may refuse the harness's own summary of the idle thread, and the thread gets no turn in which to say so. So a limit is prepared for by every rule above, by reading the figures before work goes out, and by how it is sent out:
 
-- **The figures are read before work goes out.** One call: `node ${CLAUDE_SKILL_DIR}/scripts/usage.mjs`, with `--model fable` after it where this thread, or an agent about to go out, runs on Fable: a model with a weekly window of its own is reported only by a call on that model. It prints one line, `usage: 5-hour 47%, resets 18:00; week 33%, resets Dec 13 12:00`, with `Fable week 63%` after it on a Fable call and any other window under the name the harness gives it, from a call of about a thousand tokens that belongs to no thread and saves nothing. Give the command as it stands here, its path not shortened: it is pre-approved in these words. Run it at the setup, before each stage of agents or a workflow goes out, and before a step that will run long; its line goes into the first message and into any reply that holds work back. Where it prints `usage: not read`, say so once and go on by the rules below without the figures.
+- **The figures are read before work goes out.** One call: `node ${CLAUDE_SKILL_DIR}/../executioner/scripts/usage.mjs`, the executioner skill's script, linked or copied beside this one, with `--model fable` after it where this thread, or an agent about to go out, runs on Fable: a model with a weekly window of its own is reported only by a call on that model. It prints one line, `usage: 5-hour 47%, resets 18:00; week 33%, resets Dec 13 12:00`, with `Fable week 63%` after it on a Fable call and any other window under the name the harness gives it, from a call of about a thousand tokens that belongs to no thread and saves nothing. Give the command as it stands here, its path not shortened: it is pre-approved in these words. Run it at the setup, before each stage of agents or a workflow goes out, and before a step that will run long; its line goes into the first message and into any reply that holds work back. Where it prints `usage: not read`, say so once and go on by the rules below without the figures.
 - **Judgment stays here, and the rest goes to a cheaper model.** Searching, reading and extracting go to subagents on the cheapest model that does them well, named in the launch, `haiku` or `sonnet`, the Explore agent for a search of the tree; what they return is judged here. An agent that designs or judges runs on the model this thread runs on. A cheaper model spends less of every limit, and nothing of an allowance that is one model's own.
 - **Each agent writes its own result.** Its brief names the one file under `notes/` its result goes into, whole and readable on its own, written before it reports, and asks for a few lines back and not the result. Where an agent cannot write a file, the thread files what it returns at once, before it reads the next.
 - **A launch is listed first.** Before agents go out, `state.md` lists each with its task, its model and its file. A result counts as done when its file is there and whole, never because a notice said so or the thread remembers it.

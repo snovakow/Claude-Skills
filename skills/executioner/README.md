@@ -301,7 +301,9 @@ parts, and a milestone's section when its turn comes: the milestones' sections a
 plan, and what a setup reads every later request reads again, and every turn after a lapsed cache
 writes again. A resume reads less still: the contract and the milestone at hand, and the rules, the
 design and the closing sections when a confirmation, a handoff, a review, an answer or a decision
-first needs them.
+first needs them. A part too large for one read is read in ranges of lines; the open risks alone,
+where they are that large, are read by number and title, and whole only for the risks the turn
+touches.
 
 ## The scripts
 
@@ -316,6 +318,19 @@ plan's headings read the same, and that putting the moved text back gives the pl
 character for character; `--dry` writes nothing and prints the sizes. It exists because a thread's
 every request re-reads its whole context, what it holds of the plan in it, and the rows and sections
 of the milestones released are a growing share of the plan as a run goes on.
+
+`scripts/usage.mjs` reads the account's usage limits. It makes one headless call of Claude Code in
+stream-json output, with no tools or MCP servers, a one-line system prompt and nothing saved, and
+prints one line, opening `usage:`, from the windows of the `rate_limit_event` that comes with the
+reply: the share used of the 5-hour window and of the week, and when each resets. `--model
+<family>` makes the call on that model, the only way a model with a weekly window of its own is
+reported, as `Fable week`; a window whose status is not `allowed` has the status after its figure,
+and `--json` prints the windows as the harness reports them. Where nothing can be read it prints
+`usage: not read` with the reason and exits 0. The executioner runs it before it hands a
+milestone's prompt over and gives the line with the handoff; from 80% of a window the handoff says
+that a thread started now may be cut before it ends, and leaves the choice to the user: now, on
+the fallback the Model line gives where the window is the model's own, or after the reset.
+`/execution-plan` runs the same script before work goes out.
 
 `scripts/tail.mjs` finds and reads another thread's transcript, and writes only its log. `--find
 "<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed holds the
@@ -414,6 +429,7 @@ grep -n '^  baseline:' skills/executioner/SKILL.md "$COPY/SKILL.md"
 diff skills/executioner/SKILL.md "$COPY/SKILL.md"
 diff skills/executioner/scripts/tail.mjs "$COPY/scripts/tail.mjs"
 diff skills/executioner/scripts/archive.mjs "$COPY/scripts/archive.mjs"
+diff skills/executioner/scripts/usage.mjs "$COPY/scripts/usage.mjs"
 ```
 
 Differences that are the project's own additions stay; the rest is drift to carry over, after

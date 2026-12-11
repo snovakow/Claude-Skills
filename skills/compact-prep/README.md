@@ -448,8 +448,8 @@ is known, that version is given in brackets; a later version may differ.
 - `/execution-plan` starts it for the planning thread, outside plan mode, and adds under the rule's
   line of the note the files a resume reads: the planning's state file, the skill's text and the
   source plan. A pause brings that state file current, and the planning stops with `hold` from 80%
-  of the 5-hour window or 95% of a weekly one, whether its own script read the figure or the user
-  gave it, or where the user says that a limit is near.
+  of the 5-hour window or 95% of a weekly one, whether the executioner's `usage.mjs` read the
+  figure or the user gave it, or where the user says that a limit is near.
 - The executioner's and the guide's own threads are not put under it. They keep their Clear line,
   which says at every message whether their window may be cleared and what its context holds, read
   with the same script: a clear suits those two, since the plan file is their whole state, and a

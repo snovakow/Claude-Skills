@@ -14,11 +14,12 @@ step in hand. It changes nothing in the repository.
 
 ## Install
 
-Link the folder into the project, or copy it there where the project adds rules of its own. A link
-runs the skill as this repository has it, with no copy to keep current, and is kept out of the
-project's history. `/compact-prep` belongs beside it, with the executioner's script that skill
-measures with: the planning thread is put under its rule at the setup, and goes without a pause for
-a compaction where it is not linked.
+Link the folder into the project, or copy it there where the project adds rules of its own. The
+executioner skill goes beside it, as a link or a copy of the same kind, since the account's usage
+is read with the executioner's `usage.mjs`. A link runs the skill as this repository has it, with
+no copy to keep current, and is kept out of the project's history. `/compact-prep` belongs beside
+it, with the executioner's script that skill measures with: the planning thread is put under its
+rule at the setup, and goes without a pause for a compaction where it is not linked.
 
 Run these from the root of this repository, the Claude-Skills clone, not from the project.
 `/path/to/project` is the root of the project that gets the skill:
@@ -68,7 +69,7 @@ become the planning for a runbook says so in one line with the command, and star
 
 The first message says where the planning is on file, which files were made or taken up, whether
 `/compact-prep`'s rule stands, the model and effort the thread runs on, and the account's usage as
-the skill's script reads it. After a start mid-thread it lists the decisions as written, one line
+the usage script reads it. After a start mid-thread it lists the decisions as written, one line
 each, to be corrected, and says what the context no longer held. It ends on the command that takes
 the planning up in a fresh thread, in a block of its own, since a thread cut by a usage limit gets
 no turn in which to give it.
@@ -125,7 +126,7 @@ thread has out, and may refuse the harness's summary of the idle thread. The thr
 which to say so. The skill prepares for that by reading the figures itself before work goes out, and
 in how the work is sent out:
 
-- The figures are read with the skill's own script, `scripts/usage.mjs`: at the setup, before each
+- The figures are read with the executioner skill's script, `usage.mjs`: at the setup, before each
   stage of agents or a workflow goes out, and before a step that will run long. Its line goes into
   the first message and into any reply that holds work back.
 - Searching, reading and extracting go to subagents on the cheapest model that does them well, and
@@ -155,14 +156,15 @@ files, which costs less where the earlier thread had grown large.
 
 ### The usage script
 
-`scripts/usage.mjs` makes one headless call of Claude Code in stream-json output, with no tools or
-MCP servers, a one-line system prompt and nothing saved, and prints the windows of the
+The script is the executioner skill's, `scripts/usage.mjs` in that skill's folder, which is linked
+or copied beside this one. It makes one headless call of Claude Code in stream-json output, with
+no tools or MCP servers, a one-line system prompt and nothing saved, and prints the windows of the
 `rate_limit_event` that comes with the reply:
 
 ```
-node scripts/usage.mjs                  the 5-hour and the weekly window, by a call on Haiku
-node scripts/usage.mjs --model fable    the same, and a weekly window that is Fable's own
-node scripts/usage.mjs --json           the windows as the harness reports them
+node usage.mjs                  the 5-hour and the weekly window, by a call on Haiku
+node usage.mjs --model fable    the same, and a weekly window that is Fable's own
+node usage.mjs --json           the windows as the harness reports them
 ```
 
 It prints one line, opening `usage:`, with the share of each window used and when it resets, the
