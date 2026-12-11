@@ -185,7 +185,8 @@ The size is not chosen for its cost, which follows from how the prompt cache wor
 - A pause costs a summary, then a write to the cache of what the summary leaves and of the files
   read back in.
 - A pause near the end of a thread's work is not earned back, which is why a thread with little left
-  works on.
+  works on, and why one that has made its closing report waits for the review as it is, with no
+  pause after the report.
 - What a resume reads decides more than the size does: each token of it is written to the cache anew
   and carried to the thread's end, so the note names no more than the work left needs.
 - All of it holds only while the cache stays warm. A thread that waits past the cache's hour writes
