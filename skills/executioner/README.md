@@ -326,11 +326,12 @@ reply: the share used of the 5-hour window and of the week, and when each resets
 <family>` makes the call on that model, the only way a model with a weekly window of its own is
 reported, as `Fable week`; a window whose status is not `allowed` has the status after its figure,
 and `--json` prints the windows as the harness reports them. Where nothing can be read it prints
-`usage: not read` with the reason and exits 0. The executioner runs it before it hands a
-milestone's prompt over and gives the line with the handoff; from 80% of a window the handoff says
-that a thread started now may be cut before it ends, and leaves the choice to the user: now, on
-the fallback the Model line gives where the window is the model's own, or after the reset.
-`/execution-plan` runs the same script before work goes out.
+`usage: not read` with the reason and exits 0. The executioner runs it before it hands over a
+milestone's prompt, a change or a release and gives the line with the handoff; from 80% of a
+window the handoff says that a thread started now may be cut before it ends, and leaves the
+choice to the user: now, on the fallback the Model line gives where the window is the model's
+own, or after the reset, a release's line giving the first and the last. `/execution-plan` runs
+the same script before work goes out.
 
 `scripts/tail.mjs` finds and reads another thread's transcript, and writes only its log. `--find
 "<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed holds the
