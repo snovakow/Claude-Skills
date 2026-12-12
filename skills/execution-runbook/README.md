@@ -102,7 +102,9 @@ in a folder of the plans directory.
    plan mode off either way since the executioner writes the plan and its archive, with
    `/executioner-guide` beside it, the executioner fresh and the guide in the thread that laid
    out the plan where there is one, since that thread holds the design's reasons until its context
-   is summarised or cleared, after which a fresh guide does as well. It says whether `/compact-prep`
+   is summarised or cleared, after which a fresh guide does as well. Where the thread's context
+   holds 200,000 tokens or more at the report, each command is given for a fresh thread alone: the
+   harness summarises such a thread at its first hour's wait. It says whether `/compact-prep`
    is installed: where it is, each milestone's handoff has its thread start it, and where it is not,
    a long milestone thread is summarised by the harness unprepared; and that the run goes without it
    on the user's word to the executioner, as suits a run left unattended. Where the executioner
