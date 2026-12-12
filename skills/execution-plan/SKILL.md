@@ -42,7 +42,7 @@ The user types it as the first message of a thread that is to plan, or later, on
 
 ## The folder
 
-`<plans directory>/<repository folder name>-<topic>/`, the plans directory being `~/.claude/plans` or the `plansDirectory` setting and the topic in kebab case, made with `mkdir -p`. It is outside the repository, so no thread commits it and every thread reads it, and it is the folder `/execution-runbook` writes its execution plan into outside plan mode, beside the source plan. A folder of that name that already holds a planning is taken up, never written over. It holds:
+`<plans directory>/<repository folder name>-<topic>/`, the plans directory being `~/.claude/plans` or the `plansDirectory` setting and the topic in kebab case, made with `mkdir -p`. It is outside the repository, so no thread commits it and every thread reads it, and it is the folder `/execution-runbook` writes its execution plan into, beside the source plan. A folder of that name that already holds a planning is taken up, never written over. It holds:
 
 - **`source-plan.md`,** the product, in the shape *The source plan* gives. The setup opens it with its header and the headings of its parts, and a part is written when the planning settles it, never saved up for the end.
 - **`state.md`,** the planning's state, short and written whole each time. Its first line is fixed: `Planning: <topic>. Folder: <path>. Skill: ${CLAUDE_SKILL_DIR}/SKILL.md. A fresh thread takes it up with /execution-plan <path>.` Under it: the stage; the resume list, in order, each step with the file it uses; what is in flight, each agent, workflow or thread due to answer with its id, its model, the file its result lands in and what the result is for; what has been asked of the user and not answered; what is still to confirm with them; and the files a resume reads, in order.
@@ -100,7 +100,7 @@ Read `state.md`, then `source-plan.md`, then no more than the resume list's firs
 
 ## The source plan
 
-It opens `# Source plan: <what is built>`, and under that: that it is for `/execution-runbook`; when it was written and by which thread; the branch and commit it reads the tree at; that the execution plan goes beside it, at `<the folder>/execution-plan.md`, where the runbook runs outside plan mode; and how to read it, a line for each part. Its parts, numbered in this order, one left out where it would hold nothing:
+It opens `# Source plan: <what is built>`, and under that: that it is for `/execution-runbook`; when it was written and by which thread; the branch and commit it reads the tree at; that the execution plan goes beside it, at `<the folder>/execution-plan.md`; and how to read it, a line for each part. Its parts, numbered in this order, one left out where it would hold nothing:
 
 1. **The user's decisions,** numbered and dated. They stand, and the runbook asks again only those the tree contradicts.
 2. **What has been done,** and the file each result is in, so that no thread does it again.

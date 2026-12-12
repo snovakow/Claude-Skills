@@ -82,8 +82,8 @@ before a write there, and auto mode's classifier judges it.
 
 `<plans directory>/<repository folder name>-<topic>/`, the plans directory being `~/.claude/plans`
 or the `plansDirectory` setting. It is outside the repository, so no thread commits it and every
-thread reads it, and `/execution-runbook` run outside plan mode writes its execution plan into the
-same folder, beside the source plan. A folder that already holds a planning is taken up, never
+thread reads it, and `/execution-runbook` writes its execution plan into the same folder, beside
+the source plan. A folder that already holds a planning is taken up, never
 written over.
 
 - `source-plan.md` is the product. The setup opens it with its header and the headings of its parts,
@@ -206,8 +206,8 @@ file is not edited once the runbook has read it, so that its line numbers hold.
   skill's text and the source plan as the files a resume reads, and `state.md` is the state file its
   pause brings current. `/compact-prep hold` is the stop a usage figure calls for.
 - `/execution-runbook` reads the source plan whole, takes its decisions as standing, asks the
-  choices it leaves open in one pass, checks its readings against the tree, and, outside plan
-  mode, writes the execution plan into the same folder. It runs in a fresh thread, given the source
+  choices it leaves open in one pass, checks its readings against the tree, and writes the
+  execution plan into the same folder. It runs in a fresh thread, given the source
   plan's path.
 - `/executioner` and `/executioner-guide` come after the runbook and read the execution plan, not
   the source plan.

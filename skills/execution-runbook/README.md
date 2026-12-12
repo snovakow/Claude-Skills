@@ -15,13 +15,12 @@ carries their shape and the method the threads that wrote them used.
 ## Install
 
 Link the folder into the project, or copy it there where the project adds rules of its own, and run
-`/execution-runbook` in Claude Code: in the thread that made the source plan, with nothing after
-the command, or as the first message of a fresh thread, with the source plan's path after it. Plan
-mode suits the fresh thread, where the plan becomes that thread's own plan file; in a thread whose
-plan file already holds the source plan, plan mode is turned off and the plan goes beside it. A
-thread that holds other work, or was continued from a summary, is told to run it fresh instead. A
-link runs the skill as this repository has it, with no copy to keep current, and is kept out of the
-project's history.
+`/execution-runbook` in Claude Code, with plan mode off: in the thread that made the source plan,
+with nothing after the command, or as the first message of a fresh thread, with the source plan's
+path after it. In plan mode the skill says that it cannot keep its files there and does nothing
+else. A thread that holds other work, or was continued from a summary, is told to run it fresh
+instead. A link runs the skill as this repository has it, with no copy to keep current, and is
+kept out of the project's history.
 
 Run these from the root of this repository, the Claude-Skills clone, not from the project.
 `/path/to/project` is the root of the project that gets the skill:
@@ -56,9 +55,8 @@ work calls for Fable where the account has it, and goes on. Its
 `allowed-tools` pre-approve, for the invoking turn, read-only git, the Explore and Plan subagents,
 the question tool, the start of `/compact-prep`, and opening the finished file in the editor;
 nothing that changes the repository is approved, and the skill never asks for it. The plan's folder,
-`~/.claude/plans`, is a protected one that no rule pre-approves a write in: the thread's own plan
-file needs none, and a plan written beside the source plan is asked about in the default permission
-mode and judged by auto mode's classifier.
+`~/.claude/plans`, is a protected one that no rule pre-approves a write in: a write there is asked
+about in the default permission mode and judged by auto mode's classifier.
 
 The arguments are an optional version, such as `7.1.0`, and an optional path to the source plan.
 The version is what the execution plan's first release carries where the project keeps version
@@ -70,10 +68,9 @@ pasted into the thread as a message of its own, never on the command's line: a p
 800 characters, or of more than two line breaks, reaches a thread as pasted text, and a command at
 its head is not run. A thread that holds none is asked for the path, or for the plan pasted as the
 next message. The source plan's decisions stand and are not asked again, and its claims about the
-code are checked against the tree. The source plan is never overwritten. Plan mode writes only the
-thread's own plan file, so where that file holds the source plan the skill stops and says to turn
-plan mode off, after which the execution plan goes beside the source plan at
-`~/.claude/plans/<repository>-<topic>/execution-plan.md`, or to run it fresh with the path.
+code are checked against the tree. The source plan is never overwritten: the execution plan goes
+to `~/.claude/plans/<repository>-<topic>/execution-plan.md`, beside the source plan where that is
+in a folder of the plans directory.
 
 ## What a run does
 
@@ -99,8 +96,8 @@ plan mode off, after which the execution plan goes beside the source plan at
    tree: the seams exist, each change keeps what the existing projects show, the acceptance checks
    would catch failure, the effort levels are right, and the source plan's specific risks are
    checked. Its corrections are folded in and its open risks become §6.
-7. **Report.** The plan's absolute path; the plan shown rendered, through the plan-mode exit in plan
-   mode or by opening the file in the editor otherwise; and the next step, `/executioner` with
+7. **Report.** The plan's absolute path; the plan shown rendered, by opening the file in the
+   editor; and the next step, `/executioner` with
    nothing after it in the same thread, or with the path as the first message of a fresh thread,
    plan mode off either way since the executioner writes the plan and its archive, with
    `/executioner-guide` beside it, the executioner fresh and the guide in the thread that laid
@@ -117,11 +114,9 @@ plan mode off, after which the execution plan goes beside the source plan at
 A run outgrows a context: the survey, what the subagents return and the plan itself all stay in the
 thread's, and a run can pass the 367,000 tokens at which the harness summarises a thread unasked on
 its default window of 400,000 before the plan is done. So before its survey the thread starts
-`/compact-prep` for itself, where that skill is installed and the thread is not in plan mode, which
-lets it write its plan file alone: under the rule it pauses between two steps or two sections of the
-plan, with what the sections ahead need written to its note. In plan mode with the skill installed
-its first message says that the run goes without the rule, and that plan mode off and
-`/compact-prep` typed in its window put it under it. After any summary of its context, prepared or
+`/compact-prep` for itself, where that skill is installed: under the rule it pauses between two
+steps or two sections of the plan, with what the sections ahead need written to its note. After
+any summary of its context, prepared or
 not, it reads the skill's text again whole before writing more, since the harness brings back only
 its first part, and reads in the tree again what no file holds.
 
@@ -163,8 +158,8 @@ each do much, since every call re-reads all of it.
 
 - `/execution-plan` comes before this skill: it keeps a planning thread's decisions, findings and
   results on file as they arrive and ends on the path of its source plan, `source-plan.md` in a
-  folder of the plans directory. Given that path outside plan mode, this skill writes the execution
-  plan into the same folder, beside it.
+  folder of the plans directory. Given that path, this skill writes the execution plan into the
+  same folder, beside it.
 - `/executioner` runs the plan, in the thread that wrote it or from a fresh thread: it hands each
   prompt over, reviews each result by the plan's acceptance checks, and keeps the plan current. §0
   of the plan is its contract, written in full so the executioner can re-read it from the file

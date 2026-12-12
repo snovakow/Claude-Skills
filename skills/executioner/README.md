@@ -101,7 +101,9 @@ thread named `executioner` listed gives its run names of its own, `executioner-<
 `executioner-guide-<run>`, `<run>` being the name of the plan's repository folder. It records them
 in the plan's §0, asks for the two `/rename` lines, each to type in its own window, and hands
 nothing over until the listing shows this thread under its name; every block whose thread sends
-messages then names the thread they go to. A ref, the mark the listing shows beside each name, is
+messages then names the thread they go to. A run that keeps the plain names has them recorded in
+§0 too, at its first setup: the guide asks for the `/rename` of its own window only once the plan
+records the run's names. A ref, the mark the listing shows beside each name, is
 never written into a block, the plan or a message: a restart of Claude Code gives every thread a
 new one, and a name is kept. A message that names another plan's file is another run's
 and is not acted on.

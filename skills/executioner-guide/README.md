@@ -62,8 +62,10 @@ The guide and the executioner reach each other by their threads' names, so each 
 thread: the executioner `executioner`, the guide `executioner-guide`. A thread's name is set by the
 user, with `/rename <name>` typed in the thread or `claude --name <name>` when it is started, and
 the setup message of each skill opens with the `/rename` to type where the thread's name is anything
-else. Two runs on one machine take different names: where the plan's §0 records names for the run's
-two threads, the guide goes by them, and its setup asks for the `/rename` to its own. A ref, the
+else. Two runs on one machine take different names, and the executioner settles them: it records
+the run's two names in the plan's §0 at its setup, the guide goes by them, and the guide's setup
+asks for the `/rename` to its own only once they are recorded, so that a guide set up ahead of the
+executioner is renamed once. A ref, the
 mark the listing shows beside each name, is never written into the plan, a prompt or a message,
 since a restart of Claude Code gives every thread a new one and a name is kept. A message the guide
 cannot deliver goes into its reply as a fenced block for the user to paste into the executioner
@@ -148,12 +150,12 @@ Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listi
 to other threads, and the executioner's scripts; the later turns run under the thread's permission
 mode. The default or auto mode suits it, since its backups, edit scripts and trials run in the
 scratchpad directory the harness names; plan mode suits a thread that only answers questions: it
-holds the thread to reads and the plan file the harness names for it, which is the execution plan
-only where this thread wrote it in plan mode. The plan's folder, `~/.claude/plans`, is a protected
-one that no rule pre-approves a write in: an edit there is judged by auto mode's classifier and
-asked about in a mode that asks. The skill never asks for anything that changes the repository: a
-milestone thread or a `/commit` thread may be working in the tree at any moment, and the tree is
-theirs.
+holds the thread to reads, and asked there for anything that calls for a write, a change to the
+plan among them, the guide says that plan mode is on and begins nothing. The plan's folder,
+`~/.claude/plans`, is a protected one that no rule pre-approves a write in: an edit there is judged
+by auto mode's classifier and asked about in a mode that asks. The skill never asks for anything
+that changes the repository: a milestone thread or a `/commit` thread may be working in the tree at
+any moment, and the tree is theirs.
 
 Without a path, the skill guides the execution plan the thread holds: the one `/execution-runbook`
 wrote in it, or the one written from the source plan the thread laid out. A thread that holds
@@ -165,9 +167,9 @@ reasons, until its context is summarised or cleared; a fresh one reads them from
 
 1. **Setup**, the first turn. The plan is read by its parts and never whole, its archive left
    unread, a milestone's section being read when a request touches it; the thread's name is read and
-   the `/rename` given where it differs; the tree's tip is confirmed against the plan's progress
-   table with read-only git; the message says what the thread does and does not do, then answers
-   what was asked or sits.
+   the `/rename` given where it differs from the one the plan's §0 records; the tree's tip is
+   confirmed against the plan's progress table with read-only git; the message says what the thread
+   does and does not do, then answers what was asked or sits.
 2. **A question** gets an assessment from the tree and the sources, with the files and functions
    named, and no change: a change waits for the user's word.
 3. **"Add to the plan"**, a change or a brief: the state is re-read from the file; the change is
