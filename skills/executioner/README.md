@@ -128,11 +128,13 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    is checked with `tail.mjs --window` where those threads run under `/compact-prep`; the model and
    effort for the thread are stated; a line says so where `/compact-prep` is not installed for the
    milestone threads; a progress table is
-   filled under §0, one row per milestone; the message ends `Pending: "Start" here, for M1's
+   filled under §0, one row per milestone, and one the plan carries without its Notes column
+   gains it; the message ends `Pending: "Start" here, for M1's
    prompt.` and `Next turn: high (setup)`. On a plan
    already running, as in a window cleared for a fresh context, the setup resumes the run instead:
    the tree is confirmed against the progress table and its `Pending` line, the table is kept as it
-   stands, the step out is given again with its block where no thread has started on it, and the
+   stands but for a Notes column it lacks, which it gains, the step out is given again with its
+   block where no thread has started on it, and the
    message ends with its own Pending line, which says that the block is still to be pasted or,
    where the step's thread is at work, the word here that its result is waited on with, and
    with the table's own `Next turn`. A release or a change whose commit the branch
@@ -318,7 +320,9 @@ section's heading; `--row` moves the row alone, for a milestone that goes on aft
 "<opening words>" --under "<heading>" --leave "<text>"` moves one line, as a decision on how the run
 is conducted is one. Before it writes, it checks that the target is found exactly once, that the
 plan's headings read the same, and that putting the moved text back gives the plan as it was,
-character for character; `--dry` writes nothing and prints the sizes. It exists because a thread's
+character for character; `--dry` writes nothing and prints the sizes. A progress row has five
+cells, under the columns Milestone, Release, State, Date and Notes, and the script refuses a row
+of fewer, saying what mends it. It exists because a thread's
 every request re-reads its whole context, what it holds of the plan in it, and the rows and sections
 of the milestones released are a growing share of the plan as a run goes on.
 
@@ -333,7 +337,11 @@ and `--json` prints the windows as the harness reports them. Where nothing can b
 milestone's prompt, a change or a release and gives the line with the handoff; from 80% of a
 window the handoff says that a thread started now may be cut before it ends, and leaves the
 choice to the user: now, on the fallback the Model line gives where the window is the model's
-own, or after the reset, a release's line giving the first and the last. `/execution-plan` runs
+own, or after the reset, a release's line giving the first and the last. Where the executioner
+runs on a family with a week of its own that this reading does not cover, it reads that too, and
+from 95% of it says that a turn of its own may be cut by that limit, and that the way round it is
+its window set to the fallback, now or at its next clear, leaving the choice to the user.
+`/execution-plan` runs
 the same script before work goes out.
 
 `scripts/tail.mjs` finds and reads another thread's transcript, and writes only its log. `--find

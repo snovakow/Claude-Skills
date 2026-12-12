@@ -66,7 +66,7 @@ if (milestone) {
   const rowAt = one(indexes((line) => new RegExp(`^\\|\\s*M${n}(?![0-9])`).test(line)), `the progress row of M${n}`);
   const row = lines[rowAt];
   const cells = row.split('|');
-  if (cells.length < 7 || cells[0] !== '' || cells[cells.length - 1].trim() !== '') fail(`the row of M${n} is not a table row of five cells`);
+  if (cells.length < 7 || cells[0] !== '' || cells[cells.length - 1].trim() !== '') fail(`the row of M${n} is not a table row of five cells: the progress table's columns are Milestone, Release, State, Date and Notes, so add the missing column to its heading, its separator and every row, then run this again`);
   const name = cells[1].trim();
   const pointer = rowOnly ? `Earlier notes: \`${archiveName}\`, M${n}.` : `Record: \`${archiveName}\`, M${n}.`;
   if (cells.slice(5, -1).join('|').includes(`Record: \`${archiveName}\``)) fail(`the row of M${n} already points at its record in the archive`);
