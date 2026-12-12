@@ -692,6 +692,9 @@ if (args.includes('--watch')) {
               : now >= minimum ? `, and within ${count(h.line - now)} of the ${count(h.line)} at which the harness summarises it unasked, too near that line to finish the piece of work in hand`
                 : ', and too near that line to finish the piece of work in hand')
               + '. Bring its state on file current and pause now, at the nearest whole point, whatever of the work is left but its closing report.')
+          // Said on either branch: this line may be the last thing a thread reads before it
+          // closes its work, and the closing turn asks for nothing.
+          + " A turn that closes the thread's work ends on its report and asks for no compaction."
           + (ask && atPass ? ` To say to the user in this turn's reply, its command in a block of its own: "${ask}"` : ''));
       } else if (now && now < from && isMeasure) {
         say.push(`compact-prep: the hook is watching this thread, at ${count(now)} tokens under a minimum of ${count(minimum)}${why}`

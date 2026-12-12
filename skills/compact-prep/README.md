@@ -172,7 +172,8 @@ is compacted, and it goes on from the file.
 - **With the line a million tokens off, the rule itself keeps a thread from filling the window:**
   past its minimum a thread works on to the end of the piece of work in hand, or to its end where
   little is left, and from 250,000 past it the hook says that the pause is due whatever is left but
-  the closing report.
+  the closing report. Either line of the hook's says too that a turn which closes the thread's
+  work ends on its report and asks for no compaction.
 - **The harness's own compaction is not turned off.** With auto-compact off, a thread that reaches
   its model's window stops there on `Context limit reached`, mid-step, until `/compact` or `/clear`
   is typed.
@@ -185,8 +186,8 @@ The size is not chosen for its cost, which follows from how the prompt cache wor
 - A pause costs a summary, then a write to the cache of what the summary leaves and of the files
   read back in.
 - A pause near the end of a thread's work is not earned back, which is why a thread with little left
-  works on, and why one that has made its closing report waits for the review as it is, with no
-  pause after the report.
+  works on, and why one that has made its closing report ends there, with no pause and no request
+  for a compaction after it.
 - What a resume reads decides more than the size does: each token of it is written to the cache anew
   and carried to the thread's end, so the note names no more than the work left needs.
 - All of it holds only while the cache stays warm. A thread that waits past the cache's hour writes

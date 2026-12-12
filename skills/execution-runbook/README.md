@@ -109,7 +109,8 @@ in a folder of the plans directory.
    skill is not installed, the report says how the plan runs by hand: each prompt pasted in order
    into a fresh thread, after `/compact-prep` typed there where that skill is installed, each
    report read against the milestone's acceptance, which is the review its verdict line leaves to
-   the executioner, the release after that and the next prompt only then.
+   the executioner, the release after that and the next prompt only then. The report closes the
+   thread's work, so it ends on the next step's commands and asks for no compaction.
 
 A run outgrows a context: the survey, what the subagents return and the plan itself all stay in the
 thread's, and a run can pass the 367,000 tokens at which the harness summarises a thread unasked on
