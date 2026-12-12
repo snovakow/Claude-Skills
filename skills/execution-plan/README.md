@@ -197,7 +197,8 @@ The planning closes on the user's word, or where nothing is left open but the ch
 thread then checks the plan, has one subagent that has seen nothing else read it alone and list what
 a thread holding only that file could not act on, opens the file in the editor, and ends on
 `/execution-runbook <the source plan's path>` in a block of its own, for the first message of a
-fresh thread. The file is not edited once the runbook has read it, so that its line numbers hold.
+fresh thread on the strongest model the account has, Fable where available and otherwise Opus. The
+file is not edited once the runbook has read it, so that its line numbers hold.
 
 ## With the other skills
 

@@ -46,11 +46,13 @@ A link or copy at `~/.claude/skills/execution-runbook` works in every project bu
 recommended: it runs in place of any project's own `execution-runbook`, which would then need a name
 of its own; the repository's [Install](../../README.md#install) says when it suits.
 
-The skill runs by hand only, on the model and effort the thread is set to. It sizes the job from its
-survey and says what the source plan calls for, a judgment and never the strongest model by default:
-Opus, and Fable, where available and with Opus at xhigh as its fallback, only where the design would
-clearly benefit; at high for a source plan within one area and xhigh for one that spans areas,
-branches or a pipeline change, never max; below that setting it stops and waits for the change. Its
+The skill runs by hand only, on the model and effort the thread is set to. Its work calls for the
+strongest model the account has, Fable where available and otherwise Opus, since every milestone
+runs on the plan's judgments. It sizes the job from its survey and says, before its subagents go
+out, the setting the source plan calls for beside the one the thread has: high for a source plan
+within one area and xhigh for one that spans areas, branches or a pipeline change, never max. At a
+lower effort, or on a model under Opus, it stops and waits for the change; on Opus it says that the
+work calls for Fable where the account has it, and goes on. Its
 `allowed-tools` pre-approve, for the invoking turn, read-only git, the Explore and Plan subagents,
 the question tool, the start of `/compact-prep`, and opening the finished file in the editor;
 nothing that changes the repository is approved, and the skill never asks for it. The plan's folder,
