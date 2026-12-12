@@ -22,10 +22,10 @@ switches are dictated by the flow rather than remembered, and the thread never b
 ## Install
 
 Link the folder into the project, or copy it there where the project adds rules of its own, and run
-`/executioner` in Claude Code, in plan mode, from the project's directory: in the thread that wrote
-the execution plan, with nothing after the command, or as the first message of a fresh thread, with
-the plan's path after it. A link runs the skill as this repository has it, with no copy to keep
-current, and is kept out of the project's history.
+`/executioner` in Claude Code, with plan mode off, from the project's directory: in the thread that
+wrote the execution plan, with nothing after the command, or as the first message of a fresh
+thread, with the plan's path after it. A link runs the skill as this repository has it, with no
+copy to keep current, and is kept out of the project's history.
 
 Run these from the root of this repository, the Claude-Skills clone, not from the project.
 `/path/to/project` is the root of the project that gets the skill:
@@ -70,12 +70,14 @@ model is set before the command that starts or resumes the run, the Clear line n
 never changed for a setup or a turn and changed back, while the effort follows the flow turn by
 turn. Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the scripts below, and
 the listing of and messages to other threads; the later turns run under the thread's permission
-mode, which is why plan mode is the fit: it holds the thread to the same limits. The plan's folder,
-`~/.claude/plans`, is a protected one that no rule pre-approves a write in: the thread's own plan
-file needs none, and any other plan there, whichever thread wrote it, is judged by auto mode's
-classifier, in plan mode too where auto mode is available, and asked about otherwise. The skill
-never asks for anything that changes the repository. The scripts need Node 18 or later and nothing
-else.
+mode. That mode is never plan mode: plan mode lets a thread write only the plan file the harness
+names for it, which the execution plan is not for a thread that takes a run up from a path or
+after a clear, and never the archive beside it. So the thread runs with plan mode off, held to its
+limits by the skill's own rule, and where it finds plan mode on it says so and writes nothing
+until the mode is off. The plan's folder, `~/.claude/plans`, is a protected one that no rule
+pre-approves a write in: a write to the plan or its archive is judged by auto mode's classifier,
+and asked about in a mode that asks. The skill never asks for anything that changes the
+repository. The scripts need Node 18 or later and nothing else.
 
 Without a path, the skill runs the execution plan the thread wrote, whether or not the thread also
 made the source plan that one was written from, so one thread can lay out a plan, turn it into an
@@ -107,8 +109,7 @@ and is not acted on.
 A change the guide thread makes to the plan is read from the file at the next turn, which re-reads
 the progress table before anything else, and named in the message as this thread's own changes are.
 A message between threads in different permission modes is held in the receiving thread for the
-user's approval, here as in the milestone threads and the guide, so with this thread in plan mode
-and the others in default or auto the user releases each message, and one left unapproved expires;
+user's approval, here as in the milestone threads and the guide, and one left unapproved expires;
 in the same mode nothing is held, and a message is acted on as it arrives.
 
 ## How a run goes
@@ -190,7 +191,7 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    the message lists what is left before it, each item with what closes it and whose it is (a
    check that is the user's own, a deploy not yet confirmed, a process a thread left running,
    which the thread stops on the user's word where its permission mode allows it and gives as the
-   user's own command where it does not, plan mode among them), and names the plan's open risks
+   user's own command where it does not), and names the plan's open risks
    as staying for later work. Every message after it takes an item up and ends with the list as
    it stands, so that the user never has to ask where things were left. The turn that closes the
    last item closes the plan's execution: one `Closed` line takes the place of the table's last

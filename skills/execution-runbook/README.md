@@ -102,7 +102,8 @@ plan mode off, after which the execution plan goes beside the source plan at
 7. **Report.** The plan's absolute path; the plan shown rendered, through the plan-mode exit in plan
    mode or by opening the file in the editor otherwise; and the next step, `/executioner` with
    nothing after it in the same thread, or with the path as the first message of a fresh thread,
-   with `/executioner-guide` beside it, the executioner fresh and the guide in the thread that laid
+   plan mode off either way since the executioner writes the plan and its archive, with
+   `/executioner-guide` beside it, the executioner fresh and the guide in the thread that laid
    out the plan where there is one, since that thread holds the design's reasons until its context
    is summarised or cleared, after which a fresh guide does as well. It says whether `/compact-prep`
    is installed: where it is, each milestone's handoff has its thread start it, and where it is not,

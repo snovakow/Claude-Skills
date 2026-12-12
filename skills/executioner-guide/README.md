@@ -70,9 +70,8 @@ cannot deliver goes into its reply as a fenced block for the user to paste into 
 thread, and the executioner re-reads the plan's progress table at the start of every turn, so the
 file carries a change whether or not the message arrives. A message between threads in different
 permission modes is held in the receiving thread for its user's approval, and one left unapproved
-expires; the skills put the executioner in plan mode and the guide in default or auto, so the
-executioner's user releases each of the guide's messages, and the guide reports a message as sent,
-never as read; in the same mode nothing is held, and a redirect is acted on as it arrives.
+expires, so the guide reports a message as sent, never as read; in the same mode nothing is held,
+and a redirect is acted on as it arrives.
 
 ## How it runs
 
@@ -148,11 +147,13 @@ with no rule to pause it would then run on to a full window.
 Its `allowed-tools` pre-approve, for the invoking turn, read-only git, the listing of and messages
 to other threads, and the executioner's scripts; the later turns run under the thread's permission
 mode. The default or auto mode suits it, since its backups, edit scripts and trials run in the
-scratchpad directory the harness names; plan mode holds it to reads and the plan file, which suits
-a thread that only answers questions. The plan's folder, `~/.claude/plans`, is a protected one that
-no rule pre-approves a write in: an edit there is judged by auto mode's classifier and asked about
-otherwise. The skill never asks for anything that changes the repository: a milestone thread or a
-`/commit` thread may be working in the tree at any moment, and the tree is theirs.
+scratchpad directory the harness names; plan mode suits a thread that only answers questions: it
+holds the thread to reads and the plan file the harness names for it, which is the execution plan
+only where this thread wrote it in plan mode. The plan's folder, `~/.claude/plans`, is a protected
+one that no rule pre-approves a write in: an edit there is judged by auto mode's classifier and
+asked about in a mode that asks. The skill never asks for anything that changes the repository: a
+milestone thread or a `/commit` thread may be working in the tree at any moment, and the tree is
+theirs.
 
 Without a path, the skill guides the execution plan the thread holds: the one `/execution-runbook`
 wrote in it, or the one written from the source plan the thread laid out. A thread that holds
