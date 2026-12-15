@@ -64,7 +64,7 @@ A cycle, from the user's side:
    first turn. The executioner's script does not take the command for the thread's first message, so
    a milestone's prompt pasted after it is still found by its opening words.
 2. Past the minimum the thread finishes the piece of work in hand, prepares and stops. Its message
-   opens `Paused for a compaction` and ends on `Type /compact, then send this:` with one fenced
+   opens `Paused for a compaction` and ends on ``Type `/compact`, then send this:`` with one fenced
    block. It asks nothing else of you in that window, and a message sent there before the compaction
    is answered in one line and kept for after it, so that `/compact` never lands on a thread at
    work.
@@ -106,7 +106,7 @@ nearest whole point and with its state on file, and stays stopped:
 - It starts no timer, and its note records the hold, so the summary the harness makes of an idle
   thread does not end it. A task's notice or another thread's message that arrives is recorded and
   not built on.
-- Its message opens `Stopped` and ends on `Say carry on, or type /compact, then send this:` with the
+- Its message opens `Stopped` and ends on ``Say carry on, or type `/compact`, then send this:`` with the
   prompt. The hold ends on either, and on nothing else.
 - What the thread has in flight runs on, since the skill stops nothing but its own timer. The
   message lists each agent, workflow or thread that goes on spending the account's usage, and the
@@ -338,7 +338,8 @@ The skills follow from that:
   this skill names the skill in its first sentence. The executioner's skills hold to the same.
 - The hook checks each reply as its turn ends. A reply whose fenced block opens with a slash command
   and holds a second line, or runs past 800 characters, is sent back to its thread to be given
-  again, the command alone in one block and the rest in a second. A first line whose first word
+  again: the command inline, or alone in a block where a path is in it, and the rest in a block of
+  its own. A first line whose first word
   holds a second slash, or names a folder at the root of a file system such as `/tmp`, is a path and
   no command. A turn the hook has sent back once is let end, and a thread sent back for a block that
   is no command to paste says so in one line and leaves it.

@@ -371,7 +371,7 @@ const raisedBy = (base, wanted) => ` (${count(base)}, and the ${count(wanted - b
 // sentence without a minimum, which it has none of.
 const windowAsk = (h, minimum, where = 'in this window') => {
   if (h.off || h.window >= WINDOW_MAX) return '';
-  return `Type /autocompact 1m ${where}: the harness summarises a thread on this model unasked at about ${count(h.line)}, `
+  return `Type \`/autocompact 1m\` ${where}: the harness summarises a thread on this model unasked at about ${count(h.line)}, `
     + (!minimum ? 'wherever in a turn that falls, and its summary is lossy'
       : `${h.line - ROOM < minimum ? `which leaves a minimum of ${count(minimum)} no room` : `${count(h.line - minimum)} above a minimum of ${count(minimum)}`}, and its summary is what the rule keeps a thread from`)
     + `; once that is typed it comes only at about ${count(WINDOW_MAX - LINE_UNDER_WINDOW)}.`;
@@ -380,7 +380,7 @@ const defaultText = (h, began = 0, ruled = true) => {
   const wanted = raised(MINIMUM, began), minimum = held(h, wanted), ask = windowAsk(h, ruled ? wanted : 0);
   return `/compact-prep's default minimum for this thread: ${count(minimum)}`
     + (minimum < wanted ? `, held ${count(h.line - minimum)} under that line` : wanted > MINIMUM ? raisedBy(MINIMUM, wanted) : '')
-    + (ask ? `; to say with it, its command in a block of its own: "${ask}"` : '');
+    + (ask ? `; to say with it, word for word: "${ask}"` : '');
 };
 const harnessText = (h, now) => (h.off
   ? `the harness summarises no thread unasked (auto-compact is off ${h.off}), so a thread stops at its model's window`
@@ -560,7 +560,7 @@ if (args.includes('--watch')) {
       const say = [];
       if (fault) {
         log(`Stop fault: ${fault}`);
-        say.push(`in the reply just given, ${fault}. A paste of more than ${count(PASTE_CHARS)} characters, or of more than ${PASTE_BREAKS} line breaks, reaches a thread as pasted text, and a command at its head is not run; so a block that is a command holds that command's one line and nothing else. Say in one line that the block above is not to be pasted as it stands, then give it again: the command alone in a block of its own, and what followed it in a second block, to be sent as the message after it, a prompt opening with words for its thread and never with a command. Where that block is no command for the user to paste, say so in one line and leave it as it is.`);
+        say.push(`in the reply just given, ${fault}. A paste of more than ${count(PASTE_CHARS)} characters, or of more than ${PASTE_BREAKS} line breaks, reaches a thread as pasted text, and a command at its head is not run; so a block that is a command holds that command's one line and nothing else. Say in one line that the block above is not to be pasted as it stands, then give it again: the command inline, as code, in the sentence that says where to type it, or alone in a block where a path is in it, and what followed it in a block of its own, to be sent as the message after it, a prompt opening with words for its thread and never with a command. Where that block is no command for the user to paste, say so in one line and leave it as it is.`);
       }
       if (pending) {
         log(`Stop fault: ${pending}`);
@@ -727,14 +727,14 @@ if (args.includes('--watch')) {
           // Said on either branch: this line may be the last thing a thread reads before it
           // closes its work, and the closing turn asks for nothing.
           + " A turn that closes the thread's work ends on its report and asks for no compaction."
-          + (ask && atPass ? ` To say to the user in this turn's reply, its command in a block of its own: "${ask}"` : ''));
+          + (ask && atPass ? ` To say to the user in this turn's reply, word for word: "${ask}"` : ''));
       } else if (now && now < from && isMeasure) {
         say.push(`compact-prep: the hook is watching this thread, at ${count(now)} tokens under a minimum of ${count(minimum)}${why}`
           + (from < minimum ? `, taken as ${count(from)} since the harness summarises it unasked at about ${count(h.line)}` : '')
           + ', and speaks once that is passed; while it runs, no measure between steps is needed.'
           + ' No compaction is asked for under the minimum, whatever this turn ends.'
           + (wanted > base ? ' A smaller resume serves a thread better than a larger context: at the next pause, have the note name no more to read than the work left needs.' : '')
-          + (ask ? ` To say to the user in this turn's reply, its command in a block of its own: "${ask}"` : ''));
+          + (ask ? ` To say to the user in this turn's reply, word for word: "${ask}"` : ''));
       }
       if (say.length) tell(say.join(' '));
     }

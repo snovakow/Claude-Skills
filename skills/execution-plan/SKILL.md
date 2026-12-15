@@ -22,7 +22,7 @@ allowed-tools:
   - Bash(open -a "Visual Studio Code" *)
   - Bash(node ${CLAUDE_SKILL_DIR}/../executioner/scripts/usage.mjs *)
 metadata:
-  baseline: 2026-12-11
+  baseline: 2026-12-15
 ---
 
 # Plan with everything on file
@@ -73,7 +73,7 @@ The harness shows the account's usage to the user alone, with `/usage`, and give
 
 ## What the turn does
 
-1. In plan mode a thread writes its plan file alone, and this skill's files cannot be kept: say `In plan mode /execution-plan cannot keep its files: turn plan mode off and type it again.` and set nothing.
+1. In plan mode a thread writes its plan file alone, and this skill's files cannot be kept: say ``In plan mode `/execution-plan` cannot keep its files: turn plan mode off and type it again.`` and set nothing.
 2. Start the compact-prep skill with the Skill tool, where this thread's skills list it and the thread is not already under its rule. Where they do not list it, say once that the planning goes on with nothing to pause it for a compaction, and go on.
 3. Take the facts with read-only git: the repository's folder name, the branch, its tip, and whether the checkout is clean. Read the usage figures, as *Usage limits* has it.
 4. Settle the folder. On a path, or where the folder the topic names already holds a `state.md`, go to *Taking a planning up*. Otherwise make the folder, write `source-plan.md` with its header and headings, and write `state.md`.

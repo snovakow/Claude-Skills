@@ -99,7 +99,7 @@ the thread's name is anything else, since the milestone threads and the guide th
 Two runs on one machine take different names. An executioner whose setup or resume finds another
 thread named `executioner` listed gives its run names of its own, `executioner-<run>` and
 `executioner-guide-<run>`, `<run>` being the name of the plan's repository folder. It records them
-in the plan's §0, asks for the two `/rename` lines, each to type in its own window, and hands
+in the plan's §0, asks for the two `/rename` commands, each to type in its own window, and hands
 nothing over until the listing shows this thread under its name; every block whose thread sends
 messages then names the thread they go to. A run that keeps the plain names has them recorded in
 §0 too, at its first setup: the guide asks for the `/rename` of its own window only once the plan
@@ -148,15 +148,18 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    tips and versions as git shows them and the prompt copied verbatim from the plan. That opening
    line is a sentence and no command: a paste of more than 800 characters, or of more than two line
    breaks, reaches a thread as pasted text, where no command runs, so a block that is a command
-   holds that one line alone, which the skill's hook checks in every reply as its turn ends. The
+   holds that one line alone, which the skill's hook checks in every reply as its turn ends. A
+   command with no path in it, `/clear`, `/compact`, a `/rename`, `/autocompact 1m` or a
+   release's, goes in no block: it is short to type and needs no copy, so the message gives it
+   inline, in the sentence that says where to type it. The
    user pastes the block into a fresh thread and lets it run. Under that skill's rule a long
    milestone pauses for a compaction at a whole point of its work, with its state on file:
    `/compact` and then the prompt the thread gives are typed in that thread's own window and nothing
    here, where a "Continue" meanwhile is answered with that and no review. The prompt ends by having
    the thread send its verdict here by message once its report is written, and any decision that is
    not its own on the way, instead of asking the user. Where the thread runs under that skill and
-   its model's auto-compact window is under a million tokens, the message also holds `/autocompact
-   1m` in a block of its own above the prompt's, to type in the fresh thread first, so that the
+   its model's auto-compact window is under a million tokens, the message also gives `/autocompact
+   1m` above the prompt's block, to type in the fresh thread first, so that the
    harness's own summary never ends the thread's cycle.
 3. **The thread's closing message**, or the user's **"Done"** where none arrives, starts the
    review. A closing message needs no word from the user: the turn opens with one line saying it
@@ -275,7 +278,7 @@ offers to spend that reading again, nor does the first message after a summary. 
 is the user's choice, and the command is given to a user who asks for it. Where the auto-compact
 window for the thread's model is under a million tokens, the size script also gives the sentence
 that has the user type `/autocompact 1m`, which the message puts above the Clear line with its
-command in a block of its own, typed once in this window, unless the run goes without
+command inline, typed once in this window, unless the run goes without
 `/compact-prep`: the setting is the model's, for every thread on the machine, and a milestone thread
 with no rule to pause it would then run on to a full window.
 
