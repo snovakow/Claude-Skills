@@ -342,7 +342,8 @@ runs on a family with a week of its own that this reading does not cover, it rea
 from 95% of it says that a turn of its own may be cut by that limit, and that the way round it is
 its window set to the fallback, now or at its next clear, leaving the choice to the user.
 `/execution-plan` runs
-the same script before work goes out.
+the same script before work goes out, and `tail.mjs --watch` where a thread under `/compact-prep`
+starts its pause's timer.
 
 `scripts/tail.mjs` finds and reads another thread's transcript, and writes only its log. `--find
 "<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed holds the
@@ -371,6 +372,9 @@ each machine's. `--watch` is a hook, which the harness runs with the event on it
 nothing after it, it is that skill's: after a tool call it tells the thread the event names once its
 context has passed its minimum, the one its note records raised as `--size` raises it, or come
 within 67,000 tokens of the harness's line, and after a summary it sends the thread to its note.
+Where the thread starts its pause's timer, it reads the account's usage with `usage.mjs`, on the
+thread's own model, and where a window stands in warning it tells the thread to stop the timer,
+since the harness makes no summary of an idle thread near a usage limit for the timer to wait on.
 With `executioner` or `executioner-guide` and the skills' folder after it, it is this skill's or the
 guide's: after a summary it sends the thread to its skill's file, the plan and its own last message,
 and after a tool call it speaks only within 67,000 tokens of the harness's line, or to answer the
@@ -383,8 +387,8 @@ compact-prep's README has it under *Commands and pasted text*, and, for this ski
 reply's last lines: one that ends on `Next turn` with no `Pending` line above it, or with one of
 more than 240 characters, is sent back to the thread once, which then ends its turn on the two
 lines as they should stand. Each event that shows the hook a
-summary, and each thread's first turn it sees end, is a line in its log,
-`~/.claude/plans/compact-prep/summaries.log`. Transcripts live under `~/.claude/projects/<folder>`,
+summary, each thread's first turn it sees end, and each start of a pause's timer is a line in its
+log, `~/.claude/plans/compact-prep/summaries.log`. Transcripts live under `~/.claude/projects/<folder>`,
 the folder being the working directory with every character that is not a letter or a digit replaced
 by `-`.
 

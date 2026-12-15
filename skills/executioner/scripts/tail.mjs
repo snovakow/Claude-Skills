@@ -4,7 +4,9 @@
 // its own context. It reads files and changes none; its hook alone writes, one line for each
 // event that shows it a summary, to ~/.claude/plans/compact-prep/summaries.log, and an empty
 // file in the system's temporary folder for each thing it tells a thread once, a summary or a
-// size passed. Node 18 or later, no dependencies.
+// size passed. Where a thread under /compact-prep starts its pause's timer, the hook runs the
+// usage script beside this one, which makes one small call to read the account's usage, and
+// leaves a line in that log. Node 18 or later, no dependencies.
 //
 //     node tail.mjs --find "<text>" [--exact] [--cwd <dir>] [--not <thread id>]
 //         list the transcripts of the project at <dir> (the working directory by default) in which
@@ -81,8 +83,10 @@
 //         summary is a line in ~/.claude/plans/compact-prep/summaries.log, which names the event
 
 import { readFileSync, readdirSync, statSync, openSync, readSync, closeSync, appendFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const BLOCK_MAX = 20_000; // characters printed per text block before it is cut
 
@@ -383,6 +387,25 @@ const harnessText = (h, now) => (h.off
   : `the harness summarises a thread unasked at about ${count(h.line)} (auto-compact window ${count(h.window)}, ${h.source}), ${h.line > now ? `${count(h.line - now)} above this` : 'which this is past'}`
     + (h.idle ? `, and one of ${count(h.idle)} or more once it has sat idle for about ${IDLE_MINUTES} minutes` : ', and none for sitting idle (idleCompaction is off)'));
 
+// The windows of the account's usage that stand in warning, as "Fable's week at 84%", read by
+// the usage script beside this one on the thread's own family, since a model's own week is
+// reported only by a call on that model. The call is given six seconds, well inside a hook's
+// ten; where it fails or says nothing readable, nothing was read and nothing is in warning.
+function usageWarning(model) {
+  try {
+    const family = /fable|opus|sonnet|haiku/.exec(String(model ?? '').toLowerCase())?.[0];
+    const script = process.env.TAIL_USAGE_SCRIPT || join(dirname(fileURLToPath(import.meta.url)), 'usage.mjs');
+    const run = spawnSync(process.execPath, [script, ...(family ? ['--model', family] : []), '--json'], { encoding: 'utf8', timeout: 6000 });
+    const { windows } = JSON.parse(run.stdout);
+    const names = { five_hour: 'the 5-hour window', seven_day: 'the week', seven_day_overage_included: family ? `${family[0].toUpperCase()}${family.slice(1)}'s week` : "the model's week" };
+    const warned = Object.entries(windows ?? {})
+      .filter(([, w]) => w && w.status && w.status !== 'allowed')
+      .map(([name, w]) => `${names[name] ?? name}${typeof w.utilization === 'number' ? ` at ${Math.round(w.utilization * 100)}%` : ''}`)
+      .join(', ');
+    return { read: true, warned };
+  } catch { return { read: false, warned: '' }; }
+}
+
 // The sizes of a thread's last two requests and its model, read from the end of its transcript,
 // which is long; and its last summary, where no more than LATE requests have followed it: a key
 // to know it by, how many requests have followed, and what the harness's boundary record says
@@ -656,6 +679,15 @@ if (args.includes('--watch')) {
           // 222,484 tokens, summarised after three idle hours with its note current, went on from
           // the note, and the user came to report the summary).
           + (summary.trigger === 'auto' ? ' The harness made this summary, not the user: open the next reply with one line that says so, with the size it summarised, and that the thread has gone on from its note.' : ''));
+      }
+      // The start of the pause's timer is answered where a window of the account's usage stands
+      // in warning. The harness then makes no summary of an idle thread, so the timer's notice
+      // would find none, and the turn it starts would write the whole context to the cache again
+      // to say only that the pause stands. Each start leaves a line in the log.
+      if (event.tool_name === 'Bash' && /^\s*sleep\s+3900\s*$/.test(String(event.tool_input?.command ?? ''))) {
+        const usage = usageWarning(model);
+        log(`PostToolUse timer ${usage.read ? (usage.warned ? 'warning' : 'clear') : 'unread'}`);
+        if (usage.warned) say.push(`compact-prep: the account's usage has a window in warning (${usage.warned}), and the harness makes no summary of an idle thread while one is: this timer's notice would find none and start a turn that writes the whole context again to say only that the pause stands. Stop the timer now; the report then leaves out its line that the thread goes on by itself, and the pause stands until the user's /compact.`);
       }
       // With no request on file since the summary, the sizes are those from before it, and
       // nothing is said of them.

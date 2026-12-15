@@ -420,10 +420,16 @@ is known, that version is given in brackets; a later version may differ.
 - **A pause ends itself only through the harness's summary of an idle thread.** Where that is off
   (`"idleCompaction": false`), where the thread holds less than the size it starts from, 200,000
   tokens unless the measure prints another, or where no work is left that the thread can do
-  without the user, no timer is started and the pause stands until `/compact` is typed. A timer's
-  notice that finds no summary made is answered in one line, `No summary came in an hour of quiet:
-  the pause stands.`, and no timer is started again. The timer is a command of the thread's own: a
-  permission mode that asks, asks about it, and a restart of the thread's process ends it.
+  without the user, no timer is started and the pause stands until `/compact` is typed. The hook
+  answers the timer's start too: it reads the account's usage with the executioner's `usage.mjs`,
+  on the thread's own model, and where a window stands in warning it tells the thread to stop the
+  timer, since the harness makes no summary of an idle thread near a usage limit and the notice
+  would start a turn that writes the whole context to the cache again for nothing. The report
+  then says nothing of the thread going on by itself, and the pause stands until `/compact` is
+  typed. Where the usage cannot be read, the timer runs. A timer's notice that finds no summary
+  made is answered in one line, `No summary came in an hour of quiet: the pause stands.`, and no
+  timer is started again. The timer is a command of the thread's own: a permission mode that
+  asks, asks about it, and a restart of the thread's process ends it.
 - **A step longer than the room under the harness's line overruns it.** The harness then compacts
   first, and the thread resumes from the files as they stood when it passed the minimum, or at its
   last whole point since.
