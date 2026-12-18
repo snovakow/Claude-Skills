@@ -91,19 +91,24 @@ run loses nothing by moving.
 
 ## The thread's name
 
-The thread is named `executioner`: the setup message opens with `/rename executioner` to type where
-the thread's name is anything else, since the milestone threads and the guide thread,
-`/executioner-guide`, reach this one by that name, and the guide is reached as `executioner-guide`;
-`claude --name executioner` names a fresh thread as it starts.
+The thread is named `executioner`: the setup message opens with `/rename executioner` in a block of
+its own, to copy and paste, where the thread's name is anything else, since the milestone threads
+and the guide thread, `/executioner-guide`, reach this one by that name, and the guide is reached as
+`executioner-guide`; `claude --name executioner` names a fresh thread as it starts.
 
 Two runs on one machine take different names. An executioner whose setup or resume finds another
 thread named `executioner` listed gives its run names of its own, `executioner-<run>` and
 `executioner-guide-<run>`, `<run>` being the name of the plan's repository folder. It records them
-in the plan's §0, asks for the two `/rename` commands, each to type in its own window, and hands
-nothing over until the listing shows this thread under its name; every block whose thread sends
-messages then names the thread they go to. A run that keeps the plain names has them recorded in
-§0 too, at its first setup: the guide asks for the `/rename` of its own window only once the plan
-records the run's names. A ref, the mark the listing shows beside each name, is
+in the plan's §0, asks for the two `/rename` commands, each in a block of its own to paste in its
+own window, and hands nothing over until the listing shows this thread under its name; every block
+whose thread sends messages then names the thread they go to. A run that keeps the plain names has
+them recorded in §0 too, at its first setup: the guide asks for the `/rename` of its own window
+only once the plan records the run's names. Until its window is renamed, a guide stands in the listing
+under the title the harness gave it, so a listing without the guide's name shows that no thread
+bears the name and never that no guide is open: the executioner gives the guide's `/rename` with the
+names all the same, looks for the guide among the project's threads that `/executioner-guide`
+opened, and names its window by the title it finds it under; where it finds none, it says that no
+thread is listed under the name, and no more. A ref, the mark the listing shows beside each name, is
 never written into a block, the plan or a message: a restart of Claude Code gives every thread a
 new one, and a name is kept. A message that names another plan's file is another run's
 and is not acted on.
@@ -118,7 +123,7 @@ in the same mode nothing is held, and a message is acted on as it arrives.
 
 1. **Setup**, the first turn. The plan is read by its parts and never whole: the contract, the rules
    and the design, the milestone at hand and the closing sections, a milestone's section being read
-   when its turn comes; the thread's name is read and the `/rename executioner` to type is given
+   when its turn comes; the thread's name is read and `/rename executioner` is given in a block
    where it differs; §0 is checked for the contract and written in where a plan lacks it, and
    an earlier plan's rule for a milestone's ending is brought up to date, whichever line is old:
    a `CLEAR` line that has the user run the release or start the next milestone is rewritten to
@@ -149,9 +154,11 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    line is a sentence and no command: a paste of more than 800 characters, or of more than two line
    breaks, reaches a thread as pasted text, where no command runs, so a block that is a command
    holds that one line alone, which the skill's hook checks in every reply as its turn ends. A
-   command with no path in it, `/clear`, `/compact`, a `/rename`, `/autocompact 1m` or a
-   release's, goes in no block: it is short to type and needs no copy, so the message gives it
-   inline, in the sentence that says where to type it. The
+   command with anything after its name, a `/rename` to a name, `/autocompact 1m`, a release's
+   with a version or one with a path, goes alone in a block of its own, under the sentence that
+   says where it goes, so that it is copied with its button and never typed out by hand; one with
+   nothing after its name, `/clear`, `/compact` or a release's bare `/commit`, goes in no block,
+   and the message gives it inline, as code, in the sentence that says where to type it. The
    user pastes the block into a fresh thread and lets it run. Under that skill's rule a long
    milestone pauses for a compaction at a whole point of its work, with its state on file:
    `/compact` and then the prompt the thread gives are typed in that thread's own window and nothing
@@ -159,7 +166,7 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    the thread send its verdict here by message once its report is written, and any decision that is
    not its own on the way, instead of asking the user. Where the thread runs under that skill and
    its model's auto-compact window is under a million tokens, the message also gives `/autocompact
-   1m` above the prompt's block, to type in the fresh thread first, so that the
+   1m` in a block of its own above the prompt's, to paste in the fresh thread first, so that the
    harness's own summary never ends the thread's cycle.
 3. **The thread's closing message**, or the user's **"Done"** where none arrives, starts the
    review. A closing message needs no word from the user: the turn opens with one line saying it
@@ -218,12 +225,13 @@ already at work, `Pending: "Done" here once "Commit review and itemised commits"
 version commit.` The end of the last message is where the user looks first on coming back to the
 window, so the step is read there alone, and is never left to be worked out from the body, the
 Clear line and the windows line. The line gives no reason and no account of the turn, names a
-thread by the title its tab shows and a block by the step it is for, and has its own words for
-each kind of step: a block to paste, a "Done" to give once a commit is made, a thread to wait
+thread by the title its tab shows and a block by the step it is for or the command it holds, and
+has its own words for each kind of step: a block to paste, a "Done" to give once a commit is
+made, a thread to wait
 for, a compaction to type elsewhere, a question to answer, a setting of this window to change,
 nothing at all. What it never leaves out is whatever in the step is not as its kind has gone
 before, since the user does what the last such step had them do: a branch that changes, said as
-the change it is (`with editor checked out, not development`), a worktree, a command to type
+the change it is (`with editor checked out, not development`), a worktree, a command to paste
 first, a model this window is to be set to, a thread already open that takes the block. It is
 240 characters at the most, which the skill's hook checks as each turn ends, sending back a
 message that ends on `Next turn` with no such line above it, or with a longer one. The plan's
@@ -277,8 +285,8 @@ given only once a clear is worth making, and the message that ends a setup or a 
 offers to spend that reading again, nor does the first message after a summary. Whether to clear
 is the user's choice, and the command is given to a user who asks for it. Where the auto-compact
 window for the thread's model is under a million tokens, the size script also gives the sentence
-that has the user type `/autocompact 1m`, which the message puts above the Clear line with its
-command inline, typed once in this window, unless the run goes without
+that has the user paste `/autocompact 1m`, which the message puts above the Clear line with its
+command in a block of its own, pasted once in this window, unless the run goes without
 `/compact-prep`: the setting is the model's, for every thread on the machine, and a milestone thread
 with no rule to pause it would then run on to a full window.
 
@@ -365,7 +373,7 @@ which the harness summarises a thread unasked, its line, worked out from the aut
 settings give for the thread's model, and the size from which it summarises a thread that sits idle,
 the minimum `/compact-prep` takes for the thread where none is given, raised by what the thread held
 past 100,000 tokens at the measure it marked `--resumed` after its last summary, with the sentence
-that has the user type `/autocompact 1m` where that window is under a million tokens, and how often
+that has the user paste `/autocompact 1m` where that window is under a million tokens, and how often
 the context has been summarised; with no thread id after it, it reads the thread it runs in, which
 is how the executioner and the guide read their own for the Clear line, and with one, the thread
 named, which is how `/compact-prep` has a thread measure itself. `--window <model>...` prints the

@@ -6,7 +6,7 @@ disable-model-invocation: true
 allowed-tools:
   - Bash(node ${CLAUDE_SKILL_DIR}/scripts/deploy.mjs *)
 metadata:
-  baseline: 2026-11-17
+  baseline: 2026-12-18
 ---
 
 # Deploy to the live folder
@@ -27,7 +27,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/deploy.mjs $ARGUMENTS
 
 - The script is the whole of the deploy, and it alone writes to the live folder. Never copy, move or delete anything there by hand, and never merge, push, switch branches or run `npm` in the checkout.
 - Where it stops, relay its message and the files it says it copied before stopping, if any, and leave the fix to the user.
-- Where it says the clone or the machine doesn't say where the live folder is, give the one command it printed, `git config deploy.live <dir>` or `git config --global deploy.liveRoot <dir>`, and stop: the folder is the user's to name, and it is never guessed. Those settings live in git config, outside the project, so no path on this machine enters its history; keep such paths, and hosts, out of anything tracked. A project's settings file holds at most the folder's name, as `liveName`.
+- Where it says the clone or the machine doesn't say where the live folder is, give the one command it printed, `git config deploy.live <dir>` or `git config --global deploy.liveRoot <dir>`, alone in a fenced block, so that it is copied with its button and never typed out from a line, and stop: the folder is the user's to name, and it is never guessed. Those settings live in git config, outside the project, so no path on this machine enters its history; keep such paths, and hosts, out of anything tracked. A project's settings file holds at most the folder's name, as `liveName`.
 - A permission error writing to the live folder comes from the thread's sandbox: say that the same command runs from a terminal.
 
 ## Report

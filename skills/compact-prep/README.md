@@ -59,7 +59,8 @@ A cycle, from the user's side:
 1. `/compact-prep`, once. Under the minimum the thread answers with one line, `Watching: this thread
    pauses for a compaction once its context passes <minimum> tokens. It holds <n> now.`, and works
    on; where the harness's auto-compact window is under a million tokens, a second sentence has the
-   user type the `/autocompact` that sets it. Typed before a fresh thread's first prompt, it has the
+   user paste the `/autocompact` that sets it, from a block of its own under the sentence. Typed
+   before a fresh thread's first prompt, `/compact-prep` has the
    rule standing from the first read: a thread handed a long prompt can pass the minimum within its
    first turn. The executioner's script does not take the command for the thread's first message, so
    a milestone's prompt pasted after it is still found by its opening words.
@@ -146,13 +147,15 @@ The harness summarises a thread without asking at its line, 33,000 tokens under 
 window, wherever the thread then is: in the middle of a step, with nothing put on file for it. That
 summary is what the rule keeps a thread from, since it loses state and comes at no moment the thread
 chose. So the window wanted is the largest, a million tokens, whatever the minimum: `/autocompact
-1m`, typed once in a window on the model, is saved for that model in the user's settings and puts
+1m`, run once in a window on the model, is saved for that model in the user's settings and puts
 the line at about 967,000. It is the pause that keeps a context to a moderate size, and not the
 window: the state is put on file on purpose, the thread pauses at a moment that suits the work, it
 is compacted, and it goes on from the file.
 
 - **The command is given wherever a window is found short.** Wherever a skill measures a thread
-  whose window is under a million, it gives `/autocompact 1m` to type: `/compact-prep` with its
+  whose window is under a million, it gives `/autocompact 1m` in a block of its own, to copy and
+  paste, since a command with anything after its name is never left to be typed out from a line:
+  `/compact-prep` with its
   first line and again where the minimum is passed, the executioner and the guide above their Clear
   line, and the executioner in a milestone's handoff, for the model the fresh thread runs on.
 - **The setting is each model's own and each machine's,** so it is read at every measure and never
@@ -338,8 +341,8 @@ The skills follow from that:
   this skill names the skill in its first sentence. The executioner's skills hold to the same.
 - The hook checks each reply as its turn ends. A reply whose fenced block opens with a slash command
   and holds a second line, or runs past 800 characters, is sent back to its thread to be given
-  again: the command inline, or alone in a block where a path is in it, and the rest in a block of
-  its own. A first line whose first word
+  again: the command alone in a block, or inline where nothing follows its name, and the rest in a
+  block of its own. A first line whose first word
   holds a second slash, or names a folder at the root of a file system such as `/tmp`, is a path and
   no command. A turn the hook has sent back once is let end, and a thread sent back for a block that
   is no command to paste says so in one line and leaves it.
@@ -449,8 +452,8 @@ is known, that version is given in brackets; a later version may differ.
   what to type there and no review. A project without this skill runs as before, and a run goes
   without it on the user's word to the executioner, installed or not, as suits a run left
   unattended, where a paused thread would wait. It also checks the harness's auto-compact window for
-  each model a milestone runs on, and has the `/autocompact` that sets it typed in the fresh thread
-  before the prompt is pasted.
+  each model a milestone runs on, and has the `/autocompact` that sets it pasted in the fresh
+  thread, from a block of its own, before the prompt is.
 - `/executioner-guide` puts the same line above a milestone it has run out of order.
 - `/execution-runbook` writes that line into the plan's §0, says in its report whether this skill is
   installed, and starts it for its own thread before its survey.
