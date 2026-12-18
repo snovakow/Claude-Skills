@@ -61,11 +61,14 @@ name of its own; the repository's [Install](../../README.md#install) says when i
 The guide and the executioner reach each other by their threads' names, so each skill names its
 thread: the executioner `executioner`, the guide `executioner-guide`. A thread's name is set by the
 user, with `/rename <name>` typed in the thread or `claude --name <name>` when it is started, and
-the setup message of each skill opens with the `/rename` to type where the thread's name is anything
-else. Two runs on one machine take different names, and the executioner settles them: it records
+the setup message of each skill opens with the `/rename` to it, in a block of its own to copy and
+paste, where the thread's name is anything else. Two runs on one machine take different names, and
+the executioner settles them: it records
 the run's two names in the plan's §0 at its setup, the guide goes by them, and the guide's setup
 asks for the `/rename` to its own only once they are recorded, so that a guide set up ahead of the
-executioner is renamed once. A ref, the
+executioner is renamed once. Until a window is renamed its thread stands in the listing under the
+title the harness gave it, so a listing without a name shows that no thread bears it, and never
+that the other thread is not open: each setup message says what is listed and no more. A ref, the
 mark the listing shows beside each name, is never written into the plan, a prompt or a message,
 since a restart of Claude Code gives every thread a new one and a name is kept. A message the guide
 cannot deliver goes into its reply as a fenced block for the user to paste into the executioner
@@ -141,8 +144,8 @@ so that one paste brings the guide back and hands it the work, whatever the cont
 stays one line, far under the 800 characters past which a paste reaches a thread as pasted text and
 its command is not run. The executioner's own Clear line says when its window may be cleared. Where
 the auto-compact window for the thread's model is under a million tokens, the size script also gives
-the sentence that has the user type `/autocompact 1m`, which the reply puts above the Clear line
-with its command inline, typed once in this window, unless the run goes without
+the sentence that has the user paste `/autocompact 1m`, which the reply puts above the Clear line
+with its command in a block of its own, pasted once in this window, unless the run goes without
 `/compact-prep`: the setting is the model's, for every thread on the machine, and a milestone thread
 with no rule to pause it would then run on to a full window.
 
@@ -167,9 +170,9 @@ reasons, until its context is summarised or cleared; a fresh one reads them from
 
 1. **Setup**, the first turn. The plan is read by its parts and never whole, its archive left
    unread, a milestone's section being read when a request touches it; the thread's name is read and
-   the `/rename` given where it differs from the one the plan's §0 records; the tree's tip is
-   confirmed against the plan's progress table with read-only git; the message says what the thread
-   does and does not do, then answers what was asked or sits.
+   the `/rename` given, in a block, where it differs from the one the plan's §0 records; the tree's
+   tip is confirmed against the plan's progress table with read-only git; the message says what the
+   thread does and does not do, then answers what was asked or sits.
 2. **A question** gets an assessment from the tree and the sources, with the files and functions
    named, and no change: a change waits for the user's word.
 3. **"Add to the plan"**, a change or a brief: the state is re-read from the file; the change is

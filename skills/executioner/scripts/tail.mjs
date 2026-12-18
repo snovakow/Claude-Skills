@@ -37,7 +37,7 @@
 //         would shed, the two sizes at which the harness summarises a thread unasked, its line and
 //         the size from which it summarises one that sits idle, the minimum /compact-prep takes
 //         for the thread where no size is given, raised where the thread began its present
-//         cycle's work on a large context, with the sentence that has the user type /autocompact
+//         cycle's work on a large context, with the sentence that has the user paste /autocompact
 //         where the harness's window is under a million tokens, how often the context has been
 //         summarised, and the size its present cycle's work is counted from, where the thread
 //         has said one: with --resumed after the command, the measure is the one a thread takes
@@ -48,7 +48,7 @@
 //         for each model, named by its family as a plan's Model line names it (Fable, Opus) or by
 //         its id, print the harness's auto-compact window as the settings have it, which is each
 //         model's own setting and each machine's, and, where it is under a million tokens, the
-//         sentence that has the user type /autocompact in a thread on that model (--minimum is
+//         sentence that has the user paste /autocompact in a thread on that model (--minimum is
 //         the minimum that sentence names, a size as /compact-prep's argument writes one, and
 //         the default one where none is given)
 //     node tail.mjs --watch [executioner|executioner-guide <skills directory>]
@@ -365,22 +365,26 @@ const raisedBy = (base, wanted) => ` (${count(base)}, and the ${count(wanted - b
 // that a thread that works on past its minimum, to finish the piece of work in hand or its last
 // steps, ends or pauses well short of it. The harness's default window, 400,000, puts that line at
 // 367,000, under a minimum of 400,000. Where the window is under a million, windowAsk is the
-// sentence that has the user type the /autocompact that sets it: the setting is each model's own
+// sentence that has the user paste the /autocompact that sets it: the setting is each model's own
 // and each machine's, so it is checked wherever a thread is measured and never taken for granted.
+// The command has a size after its name, so it is no part of the sentence: a reply gives it under
+// the sentence, alone in a fenced block, where it is copied with its button (WITH_BLOCK says so
+// wherever the sentence is printed).
 // A thread under no rule, as an executioner or a guide measuring its own window, is given the
 // sentence without a minimum, which it has none of.
+const WITH_BLOCK = 'with `/autocompact 1m` alone in a fenced block under it';
 const windowAsk = (h, minimum, where = 'in this window') => {
   if (h.off || h.window >= WINDOW_MAX) return '';
-  return `Type \`/autocompact 1m\` ${where}: the harness summarises a thread on this model unasked at about ${count(h.line)}, `
+  return `Paste the command below ${where}: the harness summarises a thread on this model unasked at about ${count(h.line)}, `
     + (!minimum ? 'wherever in a turn that falls, and its summary is lossy'
       : `${h.line - ROOM < minimum ? `which leaves a minimum of ${count(minimum)} no room` : `${count(h.line - minimum)} above a minimum of ${count(minimum)}`}, and its summary is what the rule keeps a thread from`)
-    + `; once that is typed it comes only at about ${count(WINDOW_MAX - LINE_UNDER_WINDOW)}.`;
+    + `; once it has run, that comes only at about ${count(WINDOW_MAX - LINE_UNDER_WINDOW)}.`;
 };
 const defaultText = (h, began = 0, ruled = true) => {
   const wanted = raised(MINIMUM, began), minimum = held(h, wanted), ask = windowAsk(h, ruled ? wanted : 0);
   return `/compact-prep's default minimum for this thread: ${count(minimum)}`
     + (minimum < wanted ? `, held ${count(h.line - minimum)} under that line` : wanted > MINIMUM ? raisedBy(MINIMUM, wanted) : '')
-    + (ask ? `; to say with it, word for word: "${ask}"` : '');
+    + (ask ? `; to say with it, word for word, ${WITH_BLOCK}: "${ask}"` : '');
 };
 const harnessText = (h, now) => (h.off
   ? `the harness summarises no thread unasked (auto-compact is off ${h.off}), so a thread stops at its model's window`
@@ -560,14 +564,14 @@ if (args.includes('--watch')) {
       const say = [];
       if (fault) {
         log(`Stop fault: ${fault}`);
-        say.push(`in the reply just given, ${fault}. A paste of more than ${count(PASTE_CHARS)} characters, or of more than ${PASTE_BREAKS} line breaks, reaches a thread as pasted text, and a command at its head is not run; so a block that is a command holds that command's one line and nothing else. Say in one line that the block above is not to be pasted as it stands, then give it again: the command inline, as code, in the sentence that says where to type it, or alone in a block where a path is in it, and what followed it in a block of its own, to be sent as the message after it, a prompt opening with words for its thread and never with a command. Where that block is no command for the user to paste, say so in one line and leave it as it is.`);
+        say.push(`in the reply just given, ${fault}. A paste of more than ${count(PASTE_CHARS)} characters, or of more than ${PASTE_BREAKS} line breaks, reaches a thread as pasted text, and a command at its head is not run; so a block that is a command holds that command's one line and nothing else. Say in one line that the block above is not to be pasted as it stands, then give it again: the command alone in a block, or inline, as code, in the sentence that says where to type it, where nothing follows its name, and what followed it in a block of its own, to be sent as the message after it, a prompt opening with words for its thread and never with a command. Where that block is no command for the user to paste, say so in one line and leave it as it is.`);
       }
       if (pending) {
         log(`Stop fault: ${pending}`);
         // The rule's text, for a thread that started the skill before the rule was written.
         const skills = args[args.indexOf('--watch') + 2];
         const rule = skills ? `${skills}/${role}/SKILL.md` : `the SKILL.md of /${role}`;
-        say.push(`${fault ? 'And in that reply' : 'in the reply just given'}, ${pending}. Every message of this thread closes on the Clear line, the Windows line, then \`Pending: <what the user does next, and where>.\` and \`Next turn\`: the user's next step as one short sentence, read and acted on alone at the end of the message, ${PENDING_CHARS} characters at the most, with no reason and no account of the turn, and never the plan's own Pending line copied. It holds whatever in the step is not as its kind has gone before: a branch that changes, a command typed first, a thread already at work on it. The rule is in ${rule}, under "Rules that hold throughout": read it there where this thread's context does not hold it. Then end the turn on those two lines, the Pending line and the Next turn line as it stood, with nothing after them.`);
+        say.push(`${fault ? 'And in that reply' : 'in the reply just given'}, ${pending}. Every message of this thread closes on the Clear line, the Windows line, then \`Pending: <what the user does next, and where>.\` and \`Next turn\`: the user's next step as one short sentence, read and acted on alone at the end of the message, ${PENDING_CHARS} characters at the most, with no reason and no account of the turn, and never the plan's own Pending line copied. It holds whatever in the step is not as its kind has gone before: a branch that changes, a command pasted first, named by its block, a thread already at work on it. The rule is in ${rule}, under "Rules that hold throughout": read it there where this thread's context does not hold it. Then end the turn on those two lines, the Pending line and the Next turn line as it stood, with nothing after them.`);
       }
       if (say.length) console.log(JSON.stringify({ decision: 'block', reason: `${role ?? 'compact-prep'}: ${say.join(' ')}` }));
       process.exit(0);
@@ -727,14 +731,14 @@ if (args.includes('--watch')) {
           // Said on either branch: this line may be the last thing a thread reads before it
           // closes its work, and the closing turn asks for nothing.
           + " A turn that closes the thread's work ends on its report and asks for no compaction."
-          + (ask && atPass ? ` To say to the user in this turn's reply, word for word: "${ask}"` : ''));
+          + (ask && atPass ? ` To say to the user in this turn's reply, word for word, ${WITH_BLOCK}: "${ask}"` : ''));
       } else if (now && now < from && isMeasure) {
         say.push(`compact-prep: the hook is watching this thread, at ${count(now)} tokens under a minimum of ${count(minimum)}${why}`
           + (from < minimum ? `, taken as ${count(from)} since the harness summarises it unasked at about ${count(h.line)}` : '')
           + ', and speaks once that is passed; while it runs, no measure between steps is needed.'
           + ' No compaction is asked for under the minimum, whatever this turn ends.'
           + (wanted > base ? ' A smaller resume serves a thread better than a larger context: at the next pause, have the note name no more to read than the work left needs.' : '')
-          + (ask ? ` To say to the user in this turn's reply, word for word: "${ask}"` : ''));
+          + (ask ? ` To say to the user in this turn's reply, word for word, ${WITH_BLOCK}: "${ask}"` : ''));
       }
       if (say.length) tell(say.join(' '));
     }
@@ -805,7 +809,7 @@ if (args.includes('--window')) {
     const ask = windowAsk(h, minimum, `in a thread on ${name}`);
     console.log(`${name}${model === name ? '' : ` (${model})`}: `
       + (h.off ? `auto-compact is off ${h.off}` : `the harness summarises its threads unasked at about ${count(h.line)} (auto-compact window ${count(h.window)}, ${h.source})`)
-      + (ask ? `; to say: "${ask}"` : h.off ? '' : ', the furthest it goes, as the rule wants it'));
+      + (ask ? `; to say, ${WITH_BLOCK}: "${ask}"` : h.off ? '' : ', the furthest it goes, as the rule wants it'));
   }
   process.exit(0);
 }
