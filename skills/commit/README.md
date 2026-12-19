@@ -84,8 +84,10 @@ costs nothing and a commit made by hand is still reviewed at the next release.
    what the version offers, and what it holds gives the number, unless the arguments name one.
    It is the next run's baseline.
 7. **Report.** Flags first, then each commit, what was left out and why, the checks that ran, and
-   the undo point, its command in a block of its own, to copy. Nothing is pushed. What is asked
-   for afterwards is development work: after a
+   the undo point, its command in a block of its own, to copy. Nothing is pushed. A run that is
+   complete and successful ends the report with `Done` alone on its last line, and no other
+   message of a run carries the word; a run that finds nothing new since the baseline ends on
+   `Nothing new to commit` the same way. What is asked for afterwards is development work: after a
    version commit it may be committed above it as ordinary commits, which the next run reviews;
    without one it is left uncommitted, since nothing would tell such a commit from the run's own.
 
