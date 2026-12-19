@@ -4,7 +4,8 @@ as it is made, compiling plans into precise execution plans, running those plans
 milestone from a manager thread, thinking about and changing them from a companion thread while they
 run, autonomously analyzing, staging, and committing workspace changes, deploying a clean build of a
 project to its live folder, pausing a long thread for a compaction at an opportune moment with its
-state on file, and linking any of the skills into a project, or out of it, with one command.
+state on file, reviewing a decision a thread has put to the user and answering it where the answer
+is clear, and linking any of the skills into a project, or out of it, with one command.
 
 ## Skills
 
@@ -63,6 +64,16 @@ state on file, and linking any of the skills into a project, or out of it, with 
   user's word. The rule stands across every compaction the thread pauses for. It never compacts or
   commits, stops nothing but a timer of its own, and measures with the executioner's script, which
   goes beside it. See its [README](skills/compact-prep/README.md).
+- [answer](skills/answer/) — `/answer` reviews a decision a thread has put to the user, a question
+  panel or the question a reply ended on, and applies its answer where that is clear and obvious,
+  or poses it again, with what the review found, where it is not. With nothing after it the
+  decision is the thread's own, and the command can be entered under a panel's `Other`, the one
+  entry of a panel that takes text; with a thread's name, or a description such as
+  `commit thread`, it finds the one that thread posed, and the answer goes there by message or,
+  for a panel still open, as the option to choose. The model and effort are judged for each
+  decision from what it governs, and the run stops to ask for them only where the thread is set
+  under what the decision warrants, giving a fresh thread as the other way. It reads, and changes
+  nothing of its own. See its [README](skills/answer/README.md).
 - [link-skill](skills/link-skill/) — `/link-skill` links a skill of this clone into a project's
   `.claude/skills` and keeps the link out of the project's history, from the clone or from the
   project, with the arguments worked out from where it runs. With nothing after it, it links
@@ -117,6 +128,12 @@ that skill is linked beside the others: the first line of its handoff has the th
 past a minimum size the thread pauses at a whole point of its work with its state on file, for the
 user to type `/compact` and the one prompt it gives, where the harness would otherwise summarise it
 mid-step. `/execution-runbook` starts it for its own thread the same way.
+
+Any of these threads puts a decision to the user where it cannot settle one itself: a release's
+`/commit` on commits not yet pushed, the executioner on what a milestone's thread sent it.
+`/answer` reviews such a decision from the tree and the plan, in the thread that posed it or, given
+that thread's name, from a fresh one, which leaves a thread on the model its plan or its skill set.
+A clear answer is applied, and any other comes back to the user with what the review found.
 
 ## Baseline
 
