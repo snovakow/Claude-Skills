@@ -27,7 +27,7 @@ hooks:
           command: 'for d in "$HOME/.claude/skills" "$CLAUDE_PROJECT_DIR/.claude/skills"; do if [ -f "$d/executioner/scripts/tail.mjs" ]; then exec node "$d/executioner/scripts/tail.mjs" --watch; fi; done'
           timeout: 10
 metadata:
-  baseline: 2026-12-18
+  baseline: 2026-12-22
 ---
 
 # Prepare a thread for a compaction
@@ -42,7 +42,7 @@ The skill carries a hook, which the harness runs from the skill's start until th
 
 The skill runs on the user's command, typed, or is started by the thread itself, with the Skill tool, where the user asks for it, or the prompt that opened the thread, or a skill the user typed there: by its name, as an executioner's handoff does in the first line of a milestone's block and `/execution-runbook` does before its survey, or in the user's own words that the thread be made ready for a compaction, which is `now`, or that it stop and wait for their word, which is `hold`. Either way it is the same run and the user's word. A thread never starts it on its own judgment, whatever its context holds, and never again because this text has returned.
 
-What follows is the rule a run leaves standing, and it is all a thread needs after a summary. What a run of the command itself does comes last, in *The argument* and *What the turn does*: the harness brings back only the first 20,000 characters of a skill's text, and a text cut short inside those two sections needs no reading again.
+What follows is the rule a run leaves standing, and it is all a thread needs after a summary. What a run of the command itself does comes last, in *The argument* and *What the turn does*: the harness brings back no more than the first 60,000 characters of a skill's text, and a text cut short inside those two sections needs no reading again.
 
 ## The measure
 

@@ -383,10 +383,12 @@ is known, that version is given in brackets; a later version may differ.
   again. A hooks block the harness cannot read costs the skill its `allowed-tools` with its hooks
   (2.1.335), and the measure is then asked about in a permission mode that asks.
 - **After a compaction the rule rests on what comes back.** That is the note, and this skill's text,
-  which the harness attaches again after a summary: the most recent run of each skill, to its first
-  20,000 characters, under a line that says it was cut short. `SKILL.md` puts what a run of the
-  command does once, the argument and the turn, last, and the cut, which falls inside those two,
-  takes nothing the standing rule needs. The text does not come back where the thread's process was
+  which the harness attaches again after a summary: the most recent run of each skill, cut at 60,000
+  characters where it is longer, the last of them a line that says it was cut short (2.1.352; the
+  cut was at 20,000 until 2026-12-13, and moved that day under 2.1.340, with no new version).
+  `SKILL.md` is under 60,000 and comes back whole. It puts what a run of the command does once, the
+  argument and the turn, last, where the cut at 20,000 fell, so that a cut takes nothing the
+  standing rule needs. The text does not come back where the thread's process was
   restarted between the skill's run and the compaction. After the user's `/compact` the prompt then
   brings it back by way of the note, which gives its path; after a compaction of the harness's own
   the hook's line does, where the hook still runs, and where it does not the rule has lapsed until

@@ -603,7 +603,7 @@ if (args.includes('--watch')) {
       // What the thread is told after a summary: as it starts again where the harness runs the
       // hook then, and by the first run of the hook to see the summary in any case. Where the
       // harness made the summary the thread says so, since the user sees only the harness's notice.
-      const after = (plan, s) => `${role}: this thread's context has just been summarised, and a summary is lossy. Before anything else read again ${skillFile}, whole, since the harness brings back only its opening, and as it stood when the skill was started; then ${ofPlan(plan)}; then this thread's own last message before the summary, with: ${lastMessage}. The files stand wherever the summary differs, and what that last message left out is still out.`
+      const after = (plan, s) => `${role}: this thread's context has just been summarised, and a summary is lossy. Before anything else read again ${skillFile}, whole, since the harness brings back no more than its first 60,000 characters, and as it stood when the skill was started; then ${ofPlan(plan)}; then this thread's own last message before the summary, with: ${lastMessage}. The files stand wherever the summary differs, and what that last message left out is still out.`
         + (s?.trigger === 'auto' ? ` The harness made this summary, not the user${s.held ? `, from ${count(s.held)} tokens` : ''}: open the next message with one line that says so, with that size, and that the thread has read its files again.` : '');
       if (event.hook_event_name === 'PreCompact') {
         let plan = ''; try { plan = planOf(event.transcript_path); } catch { /* named by the summary instead */ }
@@ -677,7 +677,7 @@ if (args.includes('--watch')) {
         const was = summary.held || (summary.since === 1 ? before : 0);
         say.push(`compact-prep: this thread's context has just been summarised${was ? `, from ${count(was)} tokens` : ''}${summary.since ? `, and holds ${count(now)} now` : ''}; a summary is lossy. `
           + (noteRead ? 'Its note is read: read now the files it names, in its order, and no more of each than the work left needs' : `Read ${notePath} before anything else, then the files it names, in its order`)
-          + `; a file stands wherever the summary differs. With the reading done, and before the first step of work, measure once with --resumed added to the measure's command: this cycle's span of work is counted from that size, and the minimum is raised by what it holds past ${count(LEAN)}. The thread is still under the rule of /compact-prep${skillText ? `, whose text the harness brings back as it stood when the skill was started and cut at 20,000 characters, and which is ${skillText}` : ''}.`
+          + `; a file stands wherever the summary differs. With the reading done, and before the first step of work, measure once with --resumed added to the measure's command: this cycle's span of work is counted from that size, and the minimum is raised by what it holds past ${count(LEAN)}. The thread is still under the rule of /compact-prep${skillText ? `, whose text the harness brings back as it stood when the skill was started, up to its first 60,000 characters, and which is ${skillText}` : ''}.`
           // A summary the harness made unasked is said to the user, who sees only its banner and
           // cannot tell from it that the thread went back to its files (2026-12-05: a thread of
           // 222,484 tokens, summarised after three idle hours with its note current, went on from
