@@ -294,7 +294,10 @@ Where this table and the script differ, the script stands.
   state in a file of its own, a plan, a ledger or a handoff, brings that file current, and its note
   names the files to read and their order; a thread with none keeps its state in the note, under the
   paths of what its prompt had it read first, a plan's sections or a handoff's files, which a resume
-  reads again. A state file kept in a scratchpad or another temporary folder is moved beside the
+  reads again. A paragraph the thread's prompt had it keep in the note stays there word for word,
+  under the rule's line and through every rewrite: the effort its work is set at, which an
+  executioner's handoff gives a milestone's thread. A state file kept in a scratchpad or another
+  temporary folder is moved beside the
   note first, once, where a reboot does not reach it.
 - It writes no line for `/compact` to carry, and gives none to paste with it: everything such a line
   would hold is in the files, the report is the last thing the summary reads, and the prompt sends
@@ -316,7 +319,11 @@ Where this table and the script differ, the script stands.
   timer and, unless the user has said to hold, starts it anew. After a summary that came sooner, as
   by a `/compact`, the thread stops the timer.
 - After any summary, the user's or the harness's, the thread reads its note first, and takes a file
-  over the summary where the two disagree. A summary the harness made unasked it says to the user in
+  over the summary where the two disagree. Where the note holds the effort the thread's work is set
+  at and a message the user typed started the turn, as the prompt sent after `/compact` does, the
+  thread checks its effort against it before it reads on, and stops in one line where the window is
+  under: a window reopened after a restart of Claude Code stands at the effort the settings hold for
+  its model, whatever its thread ran at. A summary the harness made unasked it says to the user in
   the first line of its next reply, since the user sees only the harness's banner; where that
   summary ended a pause, or came before one the thread had announced, the line says that no
   `/compact` is due. A `now` that finds the thread just compacted prepares nothing and says so.

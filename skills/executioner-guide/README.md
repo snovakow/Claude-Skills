@@ -101,13 +101,17 @@ lists two releases can leave a window on the older. Max is never dictated. It en
 the user's steps, in the `Pending` line each of its messages closes on,
 and a step restated here drifts from the one the executioner holds. Every reply ends with one line
 on the thread's standing: what is still out and whom it waits on, or, word for word, that nothing is
-pending and the thread has wrapped up and waits for the user's next word. Above it, a line opening
+pending and the thread has wrapped up and waits for the user's next word. A trial's thread that is
+still out is named there with the model and effort it runs on, since a window reopened after a
+restart of Claude Code comes back at the effort the settings hold for its model, and that line is
+then what it is set by. Above it, a line opening
 `Clear:` says whether the thread's window may be cleared, and where it may, a fenced block under the
 line holds the command that brings the guide back. A prompt it writes for a fresh thread goes out as
 the executioner hands a milestone's over, the model and effort on the line above the block, as a
-milestone's Model line gives them, and a milestone run out of order under the line that has its
-thread start `/compact-prep`, in the words the plan's §0 gives; a prompt for the executioner names
-none.
+milestone's Model line gives them, and a milestone run out of order under the lines the executioner
+opens a milestone's block with: the one that has its thread start `/compact-prep`, in the words the
+plan's §0 gives, and the paragraph that gives the effort its work is set at and has it check its
+own wherever the user starts a turn in it; a prompt for the executioner names none.
 
 A clear, `/clear` in the guide's window followed by `/executioner-guide <plan path>`, starts the
 guide fresh from the plan in the same window, which keeps its name and the ref the listing shows
@@ -219,7 +223,10 @@ reasons, until its context is summarised or cleared; a fresh one reads them from
 - `/compact-prep` is started by every milestone's thread on the first line of its block, and a
   milestone the guide has run out of order goes out under the same line, in the words the plan's §0
   gives, unless §0 records that the run goes without it, so that it too pauses for a compaction at a
-  whole point with its state on file. The guide's own thread is not put under it: its Clear line,
+  whole point with its state on file. The paragraph that follows that line in a milestone's block,
+  the effort the thread's work is set at with the check of it, goes into such a block too, and
+  under `/compact-prep` the thread keeps it in its note, where it outlasts a compaction. The
+  guide's own thread is not put under it: its Clear line,
   and the carry-over of work across a clear, serve a thread whose state is the plan file, and it
   carries the executioner's script as a hook of its own for the harness's summaries.
 

@@ -122,7 +122,10 @@ thread that sits idle: it has the thread read its skill, the plan and its own la
 that such a summary loses it nothing and is no reason for a clear. A restart of Claude Code ends
 those hooks, which last as long as a thread's process: after one, clear each of the two windows and
 paste its command again, as its Clear line then says, and type `/compact-prep` again in a thread
-that was under its rule. A milestone's thread, which works
+that was under its rule. A restart also brings every window back at the effort the settings hold for
+its model, whatever its thread ran at: the executioner's closing lines give the model and effort of
+each thread it started, for as long as its window is open, and a milestone's thread checks its own
+where the user next types in it. A milestone's thread, which works
 long between replies and holds what a clear would lose, is kept by `/compact-prep` instead, where
 that skill is linked beside the others: the first line of its handoff has the thread start it, and
 past a minimum size the thread pauses at a whole point of its work with its state on file, for the

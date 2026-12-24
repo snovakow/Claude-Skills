@@ -141,7 +141,8 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    stands but for a Notes column it lacks, which it gains, the step out is given again with its
    block where no thread has started on it, and the
    message ends with its own Pending line, which says that the block is still to be pasted or,
-   where the step's thread is at work, the word here that its result is waited on with, and
+   where the step's thread is at work, the word here that its result is waited on with, the model
+   and effort that thread runs on in it either way, and
    with the table's own `Next turn`. A release or a change whose commit the branch
    already holds, its thread having reported, is confirmed in that same turn and the next step
    handed over, with no "Done" asked for.
@@ -149,7 +150,9 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    fresh thread and naming its model and effort, one fenced block written for that thread alone, and
    the closing lines, the step again in one short `Pending` line and the `Next turn` line under
    it. The block opens with a line that has the thread start
-   `/compact-prep` before anything else, where the project has that skill, then gives the branch
+   `/compact-prep` before anything else, where the project has that skill, then a paragraph that
+   gives the model and effort the thread's work is set at and has it check its own effort wherever
+   the user starts a turn in it, then gives the branch
    tips and versions as git shows them and the prompt copied verbatim from the plan. That opening
    line is a sentence and no command: a paste of more than 800 characters, or of more than two line
    breaks, reaches a thread as pasted text, where no command runs, so a block that is a command
@@ -162,7 +165,13 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    user pastes the block into a fresh thread and lets it run. Under that skill's rule a long
    milestone pauses for a compaction at a whole point of its work, with its state on file:
    `/compact` and then the prompt the thread gives are typed in that thread's own window and nothing
-   here, where a "Continue" meanwhile is answered with that and no review. The prompt ends by having
+   here, where a "Continue" meanwhile is answered with that and no review. A thread that finds its
+   window under the effort its work is set at, at a turn the user starts in it, does nothing else:
+   it says in one line what the window is at and what to set it to, and waits there for `continue`
+   once it is set, or for the user's word to go on as it is. A window the user opens stands at the
+   effort the settings hold for its model until it is set, and so does one reopened after a restart
+   of Claude Code, which is what the check is for; under `/compact-prep` the paragraph is kept in
+   the thread's note, so it holds after a compaction too. The prompt ends by having
    the thread send its verdict here by message once its report is written, and any decision that is
    not its own on the way, instead of asking the user. Where the thread runs under that skill and
    its model's auto-compact window is under a million tokens, the message also gives `/autocompact
@@ -228,22 +237,43 @@ Clear line and the windows line. The line gives no reason and no account of the 
 thread by the title its tab shows and a block by the step it is for or the command it holds, and
 has its own words for each kind of step: a block to paste, a "Done" to give once a commit is
 made, a thread to wait
-for, a compaction to type elsewhere, a question to answer, a setting of this window to change,
-nothing at all. What it never leaves out is whatever in the step is not as its kind has gone
+for, a compaction to type elsewhere, a thread's window to set, a question to answer, a setting of
+this window to change, nothing at all. What it never leaves out is whatever in the step is not as
+its kind has gone
 before, since the user does what the last such step had them do: a branch that changes, said as
 the change it is (`with editor checked out, not development`), a worktree, a command to paste
 first, a model this window is to be set to, a thread already open that takes the block. It is
 240 characters at the most, which the skill's hook checks as each turn ends, sending back a
-message that ends on `Next turn` with no such line above it, or with a longer one. The plan's
+message that ends on `Next turn` with no such line above it, with a longer one, or with one that
+names a thread whose report is waited for, or one paused for a compaction, without the model and
+effort it runs on. The plan's
 own `Pending` line is the file's record of the same step and holds what a later turn checks; the
 message's line is written for the user and is never that line copied.
 
+A thread the run starts on a prompt keeps its setting in these lines, from the handoff that names
+it until its window is closed. The model and effort it runs on stand in the Pending line wherever
+that line names the thread, as in `Pending: nothing from you until "M7 export dialog and file
+formats", on Fable at xhigh, reports here on M7; "Done" here if no message comes.`, and otherwise
+in the windows line, before what the window waits on. A restart of Claude Code is the reason: a
+window comes back on its model and at the effort the settings hold for that model, whatever its
+thread ran at, and nothing in the window says so, so a thread set a level higher runs on at the
+default unless the user sets it again. The lines are what each window is set by then, read at the
+end of this thread's last message and never worked out from a handoff further up. Until a thread
+has started, its setting is given as the handoff gave it, a fallback with it; from then on it is
+the model the thread runs on, at the effort its Model line gives that model. A milestone's thread
+checks its own effort as well, at any turn the user starts in it, and where this thread finds a
+thread's last reply under the effort its line gives, it says so and makes the change the user's
+next step. A release's thread has no setting in the lines where its skill sets its own, this
+window's is the `Next turn` line's, and the guide's is the guide's to judge.
+
 The line above that names the windows. The user keeps one open for every thread of the
 run, and each message says which may close and which stay, by the names their tabs show, each
-with what it waits on, so that the open tabs show where the run is. This window is where the
+with what it waits on, and with the model and effort it runs on where the Pending line does not
+name it, so that the open tabs show where the run is. This window is where the
 user's steps come from, and no other thread of the run names one: a milestone thread's own
-window asks only for the compaction it pauses for, and says it is safe to close only once
-this thread has told it so, which the line here then states too. A milestone thread's window
+window asks only for the compaction it pauses for, and for its effort where a turn the user
+starts there finds the window under the one its work is set at, and says it is safe to close only
+once this thread has told it so, which the line here then states too. A milestone thread's window
 closes when a CLEAR review tells the thread it is finished, a release's or a change's when its
 "Done" is confirmed; this thread's and the guide's stay until the message that closes the plan,
 and quotation marks are kept for a title a tab shows: a window the step has yet to open, or one
@@ -358,7 +388,8 @@ starts its pause's timer.
 
 `scripts/tail.mjs` finds and reads another thread's transcript, and writes only its log. `--find
 "<text>" --cwd <dir>` lists the project's transcripts in which a message a person typed holds the
-words, newest first, leaving this thread's own out, each with the name its tab shows, and marks the
+words, newest first, leaving this thread's own out, each with the model and effort its last reply
+ran at and the name its tab shows, and marks the
 ones where that is the thread's first message, as a milestone thread's prompt is, a command run
 directly in the thread before it, such as `/rename`, not counting, nor a `/compact-prep` typed ahead
 of the prompt, which opens no work; a transcript that only quotes the words in its replies, such as
@@ -366,7 +397,11 @@ this thread's handoffs, is not listed, and with `--exact` a typed message counts
 the text alone, as a forked command the user typed is. `<transcript> --last <n>` prints the last
 replies, which are the assistant's messages with any question they posed and the output of any
 command run directly in the thread, such as a forked skill the user typed, then the model and effort
-the assistant ran at and the name the tab shows. `--size` prints the size of a thread's context: the
+the last of them ran at and the name the tab shows, and, where the thread's requests ran at more
+than one setting, each stretch of them in order with how many requests it holds, since a window
+reopened after a restart of Claude Code comes back at the effort the settings hold for its model,
+and the last reply's setting then says too little of the rest.
+`--size` prints the size of a thread's context: the
 tokens it held at the thread's last reply, how many more or fewer that is than the thread's first
 turn ended with, which for this thread and the guide is the setup or the resume, the two sizes at
 which the harness summarises a thread unasked, its line, worked out from the auto-compact window the
@@ -395,8 +430,10 @@ up to five requests after it: the harness runs a skill's hook after a tool call 
 and for neither of the two events that are a summary's own (2.1.335 and 2.1.336), so the skills
 declare no hook for those. As a turn ends the hook checks the reply's command blocks, as
 compact-prep's README has it under *Commands and pasted text*, and, for this skill's thread, the
-reply's last lines: one that ends on `Next turn` with no `Pending` line above it, or with one of
-more than 240 characters, is sent back to the thread once, which then ends its turn on the two
+reply's last lines: one that ends on `Next turn` with no `Pending` line above it, with one of
+more than 240 characters, or with one that names a thread whose report is waited for, or one
+paused for a compaction, without the model and effort it runs on, is sent back to the thread once,
+which then ends its turn on the two
 lines as they should stand. Each event that shows the hook a
 summary, each thread's first turn it sees end, and each start of a pause's timer is a line in its
 log, `~/.claude/plans/compact-prep/summaries.log`. Transcripts live under `~/.claude/projects/<folder>`,

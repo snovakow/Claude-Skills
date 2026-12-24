@@ -14,7 +14,8 @@
 //         that is the thread's first typed message, as a milestone thread's prompt is (a command
 //         run directly in Claude Code before it, such as /rename, does not count, and neither does
 //         a /compact-prep typed ahead of the prompt, which opens no work), and "later message"
-//         otherwise, and each ending with the name the thread's tab shows: the name a
+//         otherwise, then the model and effort its last reply ran at ("no reply yet" where it has
+//         made none), and each ending with the name the thread's tab shows: the name a
 //         /rename set, with the harness's title after it in brackets, or that title alone; a
 //         transcript that holds the words only in replies, tool output or a skill's text, such as
 //         the executioner's own handoffs, is not listed. The thread named by --not (this thread's
@@ -25,7 +26,12 @@
 //         print the text of the last <n> replies (default 2): the assistant's prose, any question
 //         it posed with AskUserQuestion, and the output of a command run directly in the thread,
 //         such as a forked skill the user typed; with the messages a person typed after them; then
-//         the model, effort and time of the last assistant message, and the name the tab shows
+//         the model, effort and time of the last assistant message, and the name the tab shows;
+//         and, where the thread's requests ran at more than one setting, each stretch of them in
+//         order with how many requests it holds, or the total at each setting where the stretches
+//         are more than six, since a window reopened after a restart of Claude Code comes back at
+//         the effort the settings hold for its model, and the last reply's setting then says too
+//         little of the rest
 //     node tail.mjs --size [<thread id>] [--cwd <dir>]
 //         print the size of a thread's context, so that a thread can say what clearing its window
 //         would save: the tokens the context held at the thread's last reply, how many times that
@@ -58,7 +64,9 @@
 //         command's one line, or more than 800 characters, since so long a paste is no command
 //         when it reaches a thread; and, for the executioner, a reply that ends on its Next turn
 //         line with no Pending line above it, or with one of more than 240 characters, that line
-//         being the user's next step and read alone. With nothing after it, the
+//         being the user's next step and read alone, or with one that names a thread whose report
+//         is waited for, or one paused for a compaction, without the model and effort it runs on,
+//         the line being where the user reads them after a restart. With nothing after it, the
 //         hook of the /compact-prep skill: after a tool call it measures the thread the event
 //         names and, where that thread's note holds a rule and its context has passed the rule's
 //         minimum, or come within 67,000 tokens of the harness's line short of it, tells the
@@ -159,6 +167,19 @@ const setsARule = (r) => /<command-name>\/compact-prep<\/command-name>/.test(tex
 const contextOf = (r) => {
   const u = r.message?.usage;
   return u ? (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) : 0;
+};
+
+// The setting a reply ran at, as its record has it: the model, and the effort the harness
+// recorded for the turn. A reply inside a subagent is not the thread's own, and a synthetic one,
+// which the harness writes itself, ran at none. A thread reopened after a restart of Claude Code
+// comes back on its model and at the effort the settings hold for that model, whatever it ran at
+// (2026-12-23, over one machine's transcripts: of 28 threads reopened in a new process, 27 came
+// back on their model and 19 ran their next reply at another effort), so the setting is printed
+// wherever a thread is listed or its tail is read, for the thread that reads it to check.
+const ranAt = (r) => {
+  const model = r?.message?.model;
+  if (r?.type !== 'assistant' || r.isSidechain || !model || model === '<synthetic>') return '';
+  return `${model} ${r.effort ?? r.perTurnEffort ?? '?'}`;
 };
 
 const count = (v) => v.toLocaleString('en-US');
@@ -507,9 +528,15 @@ const commandBlockFault = (reply) => {
 // glance, and a thread that copies the plan's own Pending line, which records what a later turn
 // checks, writes several hundred characters. So a reply that ends on its Next turn line is at
 // fault where the line above is no Pending line, or one of more than PENDING_CHARS characters.
-// A reply that ends otherwise is not judged: the message that closes a plan carries no Next
-// turn line. Returns what is wrong, or nothing.
+// It is at fault too where that line names a thread at work, one whose report is waited for or
+// one paused for a compaction, without the model and effort the thread runs on: the line is
+// where the user reads what a window is to be set to after a restart of Claude Code, which
+// brings it back at the settings' effort, and the setting was once given only while the
+// thread's block waited to be pasted (2026-12-23). A title is left out of the search, its
+// words being the harness's. A reply that ends otherwise is not judged: the message that
+// closes a plan carries no Next turn line. Returns what is wrong, or nothing.
 const PENDING_CHARS = 240;
+const AT_EFFORT = /\bat (?:low|medium|high|xhigh|max)\b/;
 const pendingLineFault = (reply) => {
   const lines = String(reply ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
   const opens = (line, label) => new RegExp(`^[*_\`]*${label}:`).test(line ?? '');
@@ -517,6 +544,9 @@ const pendingLineFault = (reply) => {
   const line = lines.at(-2) ?? '';
   if (!opens(line, 'Pending')) return 'the line above Next turn is no Pending line';
   if (line.length > PENDING_CHARS) return `the Pending line is ${count(line.length)} characters long`;
+  const step = line.replace(/^[*_`]*Pending:[*_`]*\s*/, '');
+  const atWork = /^nothing from you until "/.test(step) || (/^in "/.test(step) && step.includes('/compact'));
+  if (atWork && !AT_EFFORT.test(step.replace(/"[^"]*"/g, '""'))) return 'the Pending line names a thread at work without the model and effort it runs on';
 };
 
 if (args.includes('--watch')) {
@@ -571,7 +601,7 @@ if (args.includes('--watch')) {
         // The rule's text, for a thread that started the skill before the rule was written.
         const skills = args[args.indexOf('--watch') + 2];
         const rule = skills ? `${skills}/${role}/SKILL.md` : `the SKILL.md of /${role}`;
-        say.push(`${fault ? 'And in that reply' : 'in the reply just given'}, ${pending}. Every message of this thread closes on the Clear line, the Windows line, then \`Pending: <what the user does next, and where>.\` and \`Next turn\`: the user's next step as one short sentence, read and acted on alone at the end of the message, ${PENDING_CHARS} characters at the most, with no reason and no account of the turn, and never the plan's own Pending line copied. It holds whatever in the step is not as its kind has gone before: a branch that changes, a command pasted first, named by its block, a thread already at work on it. The rule is in ${rule}, under "Rules that hold throughout": read it there where this thread's context does not hold it. Then end the turn on those two lines, the Pending line and the Next turn line as it stood, with nothing after them.`);
+        say.push(`${fault ? 'And in that reply' : 'in the reply just given'}, ${pending}. Every message of this thread closes on the Clear line, the Windows line, then \`Pending: <what the user does next, and where>.\` and \`Next turn\`: the user's next step as one short sentence, read and acted on alone at the end of the message, ${PENDING_CHARS} characters at the most, with no reason and no account of the turn, and never the plan's own Pending line copied. It holds whatever in the step is not as its kind has gone before: a branch that changes, a command pasted first, named by its block, a thread already at work on it. A thread at work that it names, one whose report is waited for or one paused for a compaction, it names with the model and effort that thread runs on, after its title, as \`on Fable at xhigh\`: the model the thread took and the effort its Model line gives that model, since a window reopened after a restart of Claude Code comes back at the settings' effort and is set by this line. The rule is in ${rule}, under "Rules that hold throughout": read it there where this thread's context does not hold it. Then end the turn on those two lines, the Pending line and the Next turn line as it stood, with nothing after them.`);
       }
       if (say.length) console.log(JSON.stringify({ decision: 'block', reason: `${role ?? 'compact-prep'}: ${say.join(' ')}` }));
       process.exit(0);
@@ -651,7 +681,9 @@ if (args.includes('--watch')) {
       // What a PreCompact hook prints becomes instructions for the summary, the harness's own or
       // one the user called, beside any words the user gave it. Where the note is bare or old,
       // the summary is all that holds the work since, and is told what to keep.
-      const state = note.split('\n').filter((l) => !l.startsWith('Rule: /compact-prep')).join('\n').trim();
+      // The rule's line is no state, and neither is the paragraph a thread's prompt had it keep
+      // under it, the effort its work is set at, which an executioner's handoff gives in these words.
+      const state = note.split('\n').filter((l) => !l.startsWith('Rule: /compact-prep') && !l.startsWith("This thread's work is set at ")).join('\n').trim();
       const minutes = Math.round((Date.now() - statSync(notePath).mtimeMs) / 60_000);
       const unfiled = state.length < 200 ? 'That note holds no state yet, so what the thread has written to no file'
         : minutes >= 15 ? `That note was last written ${minutes} minutes ago, so what the thread has done since and written to no file` : '';
@@ -761,12 +793,13 @@ if (option('--find') !== undefined) {
     if (!body.includes(text)) continue; // a cheap reject before the records are parsed
     // Only a message a person typed counts: a milestone thread's prompt is pasted as its first
     // message, while a reply, a tool's output or a skill's expanded text may quote it anywhere.
-    let title = '', custom = '', mode = '', hit = false, first = true, firstHit = false;
+    let title = '', custom = '', mode = '', ran = '', hit = false, first = true, firstHit = false;
     const users = [];
     for (const r of records(path)) {
       if (r.type === 'ai-title' && r.aiTitle) title = r.aiTitle;
       if (r.type === 'custom-title' && r.customTitle) custom = r.customTitle; // what /rename set
       if (r.type === 'user') users.push(r);
+      ran = ranAt(r) || ran; // the setting its last reply ran at
     }
     for (let i = 0; i < users.length; i++) {
       const r = users[i];
@@ -778,11 +811,11 @@ if (option('--find') !== undefined) {
       if (holds) hit = true;
     }
     if (!hit) continue;
-    found.push({ path, mtime: statSync(path).mtime, size: body.length, name: tabName(custom, title), mode, firstHit });
+    found.push({ path, mtime: statSync(path).mtime, size: body.length, name: tabName(custom, title), mode, ran, firstHit });
   }
   found.sort((a, b) => b.mtime - a.mtime);
   if (found.length === 0) console.log(`no transcript under ${dir} holds "${text}" in a typed message`);
-  for (const f of found) console.log(`${f.mtime.toISOString()}  ${String(f.size).padStart(9)}  ${f.mode.padEnd(6)}  ${f.firstHit ? 'first message' : 'later message'}  ${f.path}  ${f.name}`);
+  for (const f of found) console.log(`${f.mtime.toISOString()}  ${String(f.size).padStart(9)}  ${f.mode.padEnd(6)}  ${f.firstHit ? 'first message' : 'later message'}  ${f.ran || 'no reply yet'}  ${f.path}  ${f.name}`);
   process.exit(0);
 }
 
@@ -925,6 +958,37 @@ const lastAssistant = [...all].reverse().find((r) => r.type === 'assistant');
 if (lastAssistant) {
   const m = lastAssistant.message ?? {};
   console.log(`\n---\nlast assistant record: ${lastAssistant.timestamp ?? ''}  model ${m.model ?? '?'}  effort ${lastAssistant.effort ?? lastAssistant.perTurnEffort ?? '?'}  cwd ${lastAssistant.cwd ?? '?'}  tab ${tabName(tabCustom, tabTitle) || '?'}`);
+}
+// Every setting the thread's requests ran at, where there is more than one, as stretches in
+// order: the last reply's setting says too little of a thread that came back from a restart at
+// another effort and was set right later, or never (2026-12-18: a milestone's thread ran the 144
+// requests it had left, of 453, at high where its plan asked xhigh, and its review counted them
+// by hand). A reply's blocks are separate records of one request. Past MANY stretches, as in a
+// thread whose effort follows its flow, the totals at each setting say more than the order.
+const MANY = 6;
+const minute = (t) => (t ? `${String(t).slice(0, 16)}Z` : '?');
+const stretches = [];
+let lastRequest = '';
+for (const r of all) {
+  const key = ranAt(r);
+  if (!key) continue;
+  const request = r.message?.id ?? r.uuid;
+  if (request === lastRequest) continue;
+  lastRequest = request;
+  const top = stretches[stretches.length - 1];
+  if (top && top.key === key) { top.n += 1; top.to = r.timestamp ?? top.to; }
+  else stretches.push({ key, n: 1, from: r.timestamp ?? '', to: r.timestamp ?? '' });
+}
+if (stretches.length > 1) {
+  const span = (s, i) => (i === 0 ? `${count(s.n)} requests to ${minute(s.to)}`
+    : i === stretches.length - 1 ? `${count(s.n)} from ${minute(s.from)}`
+      : minute(s.from) === minute(s.to) ? `${count(s.n)} at ${minute(s.from)}` : `${count(s.n)} from ${minute(s.from)} to ${minute(s.to)}`);
+  if (stretches.length <= MANY) console.log(`its requests ran at more than one setting: ${stretches.map((s, i) => `${s.key}, ${span(s, i)}`).join('; then ')}`);
+  else {
+    const totals = new Map();
+    for (const s of stretches) totals.set(s.key, (totals.get(s.key) ?? 0) + s.n);
+    console.log(`its requests ran at more than one setting, changing ${count(stretches.length - 1)} times: ${[...totals].map(([key, n]) => `${key}, ${count(n)} requests in all`).join('; ')}`);
+  }
 }
 const lastRecord = all[all.length - 1];
 if (lastRecord?.type === 'user') console.log('the transcript ends on a user message: the thread may still be running, or was interrupted');
