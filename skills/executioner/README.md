@@ -290,10 +290,13 @@ Above the windows line, a line opening `Clear:` says whether this thread's own w
 cleared, so that a long run need not go on in a large context. Where it may, a
 fenced block under the line holds the command that resumes the run, `/executioner` with the
 plan's path written out, so that the path never has to be remembered or looked up: `/clear`
-empties the view, so the line has the user read the message above it and copy the command, then
-type `/clear` and paste the command, and the fresh thread resumes the run from the file. The
-message is read first because the resume gives the step out again, and not what a review found
-or changed in the plan. A clear keeps the window, its name and the
+empties the view, so the line has the user copy the command, then type `/clear` and paste the
+command, and the fresh thread resumes the run from the file. Where the message holds something
+that is the user's to weigh or to act on beyond the step, as what a review changed in the plan
+is, the line has them read the message above it first, because the resume gives the step out
+again and nothing else of it. Under a message that holds nothing of that kind the line does not,
+since a line that sends the user back to a message that asks nothing of them takes attention it
+does not need. A clear keeps the window, its name and the
 ref the listing shows beside it, and gives the thread a new transcript; a restart of the
 thread's process is what changes the ref. The line says `now` while only a release runs, since a release
 thread never messages here, or while nothing is out; `now, before you start` the step just

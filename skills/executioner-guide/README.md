@@ -99,17 +99,20 @@ and a thread that finds itself on an older one says so in its setup message, sin
 lists two releases can leave a window on the older. Max is never dictated. It ends no message with a
 `Pending` or a `Next turn` line and never adds a "Current step" section: the executioner restates
 the user's steps, in the `Pending` line each of its messages closes on,
-and a step restated here drifts from the one the executioner holds. Every reply ends with one line,
-which opens `Read above:` and says in a sentence what the reply holds, with whatever in it is the
-user's to weigh, a choice of the guide's that they may overturn or a question it poses, and then
-gives the thread's standing: what is still out and whom it waits on, or that nothing else is
-pending and the thread has wrapped up and waits for the user's next word; a reply that is itself a
-single line ends on the standing alone. The end of a reply is where the user looks first on coming
-back to the window, and a line there that says only that nothing is pending is read as a reply with
-nothing in it. A trial's thread that is
-still out is named there with the model and effort it runs on, since a window reopened after a
-restart of Claude Code comes back at the effort the settings hold for its model, and that line is
-then what it is set by. Above it, a line opening
+and a step restated here drifts from the one the executioner holds. Every reply ends with one line
+on the thread's standing: what is still out and whom it waits on, or, word for word, that nothing is
+pending and the thread has wrapped up and waits for the user's next word. Where the reply holds
+something that is the user's to weigh or to act on, a choice the guide has made in it that they may
+overturn, a question it poses or something it asks them to do in the window, the line first opens
+`Read above:` and says in a sentence what the reply is and what in it is theirs, and the standing
+follows. The end of a reply is where the user looks first on coming back to the window, and under
+such a reply a line that says only that nothing is pending is read as a reply with nothing in it. A
+reply that leaves nothing to them, a setup's, a plain answer or a review that changes nothing, ends
+on the standing alone, as a reply of a single line does: a line that sends the user back to a reply
+that asks nothing of them takes attention it does not need, and takes from the words that say the
+thread is done. A trial's thread that is still out is named in the standing with the model and
+effort it runs on, since a window reopened after a restart of Claude Code comes back at the effort
+the settings hold for its model, and that line is then what it is set by. Above it, a line opening
 `Clear:` says whether the thread's window may be cleared, and where it may, a fenced block under the
 line holds the command that brings the guide back. A prompt it writes for a fresh thread goes out as
 the executioner hands a milestone's over, the model and effort on the line above the block, as a
@@ -123,8 +126,9 @@ guide fresh from the plan in the same window, which keeps its name and the ref t
 beside it; the thread gets a new transcript and scratchpad, and loses its recall and its
 scratchpad's tools, which is why a clear waits until nothing is out. The Clear line gives that
 command with the plan's path written out, to copy before `/clear` empties the view, so that the path
-never has to be remembered or looked up, and says to read the reply above it first, which a clear
-takes off the screen too. It gives the size of the thread's context as well, in tokens, with how
+never has to be remembered or looked up, and, where the reply holds something that is the user's to
+weigh or to act on, says to read the reply above it first, which a clear takes off the screen
+too. It gives the size of the thread's context as well, in tokens, with how
 many of them a clear would shed, which is what the context holds above what its setup read. A clear
 spends one setup, written to the prompt cache at twice the price of fresh input; what it sheds is
 saved at every request after, and in full at every reply that comes after the cache's hour has
