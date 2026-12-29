@@ -175,7 +175,10 @@ the panel adding its own; a last sentence in the question that says what to ente
 where a partial or qualified answer is likely; the review's recommendation first, marked
 `(Recommended)`, only where the review has one; and an option the review found to fail on a fact
 left out, and named above the panel with the fact. A decision the skill has posed again is the
-user's: the command given again on it reviews again only where something has changed since.
+user's: the command given again on it, in the same thread or in another, reviews again only where
+something has changed since, which is a word of the user's, a fact on file, or the setting, the
+command being given on a stronger model, or on the same model at a higher effort, than the run
+that posed it again. The second review's verdict then gives both settings.
 
 ## The script
 
