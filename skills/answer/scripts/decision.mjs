@@ -92,11 +92,15 @@ const isLocal = (users, i) => {
 };
 // The line the harness writes where the user stops a turn or closes a panel.
 const isStop = (r) => /^\s*\[Request interrupted by user[^\]]*\]\s*$/.test(textOf(r.message?.content));
+// The notice that a task the thread left in the background has ended. The harness writes it as a
+// user record and, unlike its other notices, leaves it unmarked as its own: only its origin and
+// the tag it opens with tell it from a message a person typed.
+const isNotice = (r) => r.origin?.kind === 'task-notification' || /^\s*<task-notification>/.test(textOf(r.message?.content));
 // Whether the i-th of a transcript's user records is a message a person typed: not a skill's
 // expanded text, a summary or tool results, and none of the records above.
 const isTyped = (users, i) => {
   const r = users[i];
-  if (r.isMeta || r.isSidechain || r.isCompactSummary || isLocal(users, i) || isStop(r)) return false;
+  if (r.isMeta || r.isSidechain || r.isCompactSummary || isLocal(users, i) || isStop(r) || isNotice(r)) return false;
   const t = textOf(r.message?.content);
   return Boolean(t.trim()) && !/^\[?tool_result/.test(t);
 };

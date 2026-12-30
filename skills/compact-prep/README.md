@@ -320,13 +320,14 @@ Where this table and the script differ, the script stands.
   by a `/compact`, the thread stops the timer.
 - After any summary, the user's or the harness's, the thread reads its note first, and takes a file
   over the summary where the two disagree. Where the note holds the effort the thread's work is set
-  at and a message the user typed started the turn, as the prompt sent after `/compact` does, the
-  thread checks its effort against it before it reads on, and stops in one line where the window is
-  under: a window reopened after a restart of Claude Code stands at the effort the settings hold for
-  its model, whatever its thread ran at. A summary the harness made unasked it says to the user in
-  the first line of its next reply, since the user sees only the harness's banner; where that
-  summary ended a pause, or came before one the thread had announced, the line says that no
-  `/compact` is due. A `now` that finds the thread just compacted prepares nothing and says so.
+  at and a message the user typed started the turn, as the prompt sent after `/compact` does, or
+  Claude Code started it itself after a restart, the thread checks its effort against it before it
+  reads on, and stops in one line where the window is under: a window reopened after a restart of
+  Claude Code stands at the effort the settings hold for its model, whatever its thread ran at. A
+  summary the harness made unasked it says to the user in the first line of its next reply, since
+  the user sees only the harness's banner; where that summary ended a pause, or came before one the
+  thread had announced, the line says that no `/compact` is due. A `now` that finds the thread just
+  compacted prepares nothing and says so.
 
 ## Commands and pasted text
 

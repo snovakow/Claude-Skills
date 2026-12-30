@@ -98,28 +98,28 @@ changed for one request and changed back. A family's name means its newest relea
 and a thread that finds itself on an older one says so in its setup message, since a picker that
 lists two releases can leave a window on the older. Max is never dictated. It ends no message with a
 `Pending` or a `Next turn` line and never adds a "Current step" section: the executioner restates
-the user's steps, in the `Pending` line each of its messages closes on,
-and a step restated here drifts from the one the executioner holds. Every reply ends with one line
-on the thread's standing: what is still out and whom it waits on, or, word for word, that nothing is
-pending and the thread has wrapped up and waits for the user's next word. Where the reply holds
-something that is the user's to weigh or to act on, a choice the guide has made in it that they may
-overturn, a question it poses or something it asks them to do in the window, the line first opens
-`Read above:` and says in a sentence what the reply is and what in it is theirs, and the standing
-follows. The end of a reply is where the user looks first on coming back to the window, and under
-such a reply a line that says only that nothing is pending is read as a reply with nothing in it. A
-reply that leaves nothing to them, a setup's, a plain answer or a review that changes nothing, ends
-on the standing alone, as a reply of a single line does: a line that sends the user back to a reply
-that asks nothing of them takes attention it does not need, and takes from the words that say the
-thread is done. A trial's thread that is still out is named in the standing with the model and
-effort it runs on, since a window reopened after a restart of Claude Code comes back at the effort
-the settings hold for its model, and that line is then what it is set by. Above it, a line opening
-`Clear:` says whether the thread's window may be cleared, and where it may, a fenced block under the
-line holds the command that brings the guide back. A prompt it writes for a fresh thread goes out as
-the executioner hands a milestone's over, the model and effort on the line above the block, as a
-milestone's Model line gives them, and a milestone run out of order under the lines the executioner
-opens a milestone's block with: the one that has its thread start `/compact-prep`, in the words the
-plan's §0 gives, and the paragraph that gives the effort its work is set at and has it check its
-own wherever the user starts a turn in it; a prompt for the executioner names none.
+the user's steps, in the `Pending` line each of its messages closes on, and a step restated here
+drifts from the one the executioner holds. Every reply ends with one line on the thread's standing:
+what is still out and whom it waits on, or, word for word, that nothing is pending and the thread
+has wrapped up and waits for the user's next word. Where the reply holds something that is the
+user's to weigh or to act on, a choice the guide has made in it that they may overturn, a question
+it poses or something it asks them to do in the window, the line first opens `Read above:` and says
+in a sentence what the reply is and what in it is theirs, and the standing follows. The end of a
+reply is where the user looks first on coming back to the window, and under such a reply a line that
+says only that nothing is pending is read as a reply with nothing in it. A reply that leaves nothing
+to them, a setup's, a plain answer or a review that changes nothing, ends on the standing alone, as
+a reply of a single line does: a line that sends the user back to a reply that asks nothing of them
+takes attention it does not need, and takes from the words that say the thread is done. A trial's
+thread that is still out is named in the standing with the model and effort it runs on, since a
+window reopened after a restart of Claude Code comes back at the effort the settings hold for its
+model, and that line is then what it is set by. Above it, a line opening `Clear:` says whether the
+thread's window may be cleared, and where it may, a fenced block under the line holds the command
+that brings the guide back. A prompt it writes for a fresh thread goes out as the executioner hands
+a milestone's over, the model and effort on the line above the block, as a milestone's Model line
+gives them, and a milestone run out of order under the lines the executioner opens a milestone's
+block with: the one that has its thread start `/compact-prep`, in the words the plan's §0 gives, and
+the paragraph that gives the effort its work is set at and has it check its own wherever the user,
+or Claude Code after a restart, starts a turn in it; a prompt for the executioner names none.
 
 A clear, `/clear` in the guide's window followed by `/executioner-guide <plan path>`, starts the
 guide fresh from the plan in the same window, which keeps its name and the ref the listing shows

@@ -142,14 +142,19 @@ const cut = (s) => (s.length > BLOCK_MAX ? `${s.slice(0, BLOCK_MAX)}\n[... ${s.l
 const tabName = (custom, title) => (custom ? (title ? `${custom}  [${title}]` : custom) : title);
 const isCaveat = (r) => Boolean(r?.isMeta) && /^\s*<local-command-caveat>/.test(textOf(r.message?.content));
 
+// The notice that a task the thread left in the background has ended. The harness writes it as a
+// user record and, unlike its other notices, leaves it unmarked as its own: only its origin and
+// the tag it opens with tell it from a message a person typed.
+const isNotice = (r) => r.origin?.kind === 'task-notification' || /^\s*<task-notification>/.test(textOf(r.message?.content));
+
 // Whether the i-th of a transcript's user records is a message a person typed: not a skill's
-// expanded text, a caveat, a summary or tool results; not a command run directly in Claude Code,
-// such as /rename or /clear, which is a user record with a caveat record beside it, where a
-// skill's command has none; and not the output such a command prints, as /model does, which the
-// harness writes as a user record of its own and leaves unmarked.
+// expanded text, a caveat, a summary or tool results; not a task's notice; not a command run
+// directly in Claude Code, such as /rename or /clear, which is a user record with a caveat record
+// beside it, where a skill's command has none; and not the output such a command prints, as
+// /model does, which the harness writes as a user record of its own and leaves unmarked.
 const isTyped = (users, i) => {
   const r = users[i];
-  if (r.isMeta || r.isSidechain || r.isCompactSummary) return false;
+  if (r.isMeta || r.isSidechain || r.isCompactSummary || isNotice(r)) return false;
   const t = textOf(r.message?.content);
   if (!t.trim() || /^\[?tool_result/.test(t) || /^\s*<local-command-std(out|err)>/.test(t)) return false;
   return !(/^\s*<command-name>/.test(t) && (isCaveat(users[i - 1]) || isCaveat(users[i + 1])));
@@ -865,8 +870,8 @@ if (args.includes('--size')) {
   // The first turn begins at the first message a person typed, and what its last reply held is
   // what a fresh thread on the same plan would start from. It is over at the next message a
   // person types, or sooner, once a reply has ended the turn, at the next user record that
-  // carries words: the next turn may be begun by another thread's message or a task's notice,
-  // which the harness records as meta records, and an executioner's turns mostly are. Tool
+  // carries words: the next turn may be begun by another thread's message or by a notice, which
+  // no person typed, and an executioner's turns mostly are. Tool
   // results carry no words, and a skill's expanded text comes before any reply of its turn.
   // A first turn whose command carried a request after the plan's path, as the command of a
   // guide's carry-over does, took that work up with the setup and ended on more than a setup
@@ -940,8 +945,8 @@ for (const r of all) {
     const top = messages[messages.length - 1];
     if (top && top.role === 'assistant') top.closed = true;
     // A skill's expanded text and the harness's caveats are marked isMeta, and the summary that
-    // replaces a compacted context isCompactSummary: no person typed them.
-    if (r.isMeta || r.isCompactSummary) continue;
+    // replaces a compacted context isCompactSummary: no person typed them, nor a task's notice.
+    if (r.isMeta || r.isCompactSummary || isNotice(r)) continue;
     // A user record that is only tool results carries no prose; keep the ones a person typed.
     if (text.trim() && !/^\[?tool_result/.test(text)) messages.push({ role: 'user', text, record: r });
   }

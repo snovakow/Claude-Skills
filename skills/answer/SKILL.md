@@ -9,7 +9,7 @@ allowed-tools:
   - ListAgents
   - SendMessage
   - Bash(node ${CLAUDE_SKILL_DIR}/scripts/decision.mjs *)
-  - Bash(echo $CLAUDE_EFFORT)
+  - Bash(tail -c 400000 *)
   - Bash(git status *)
   - Bash(git log *)
   - Bash(git show *)
@@ -19,7 +19,7 @@ allowed-tools:
   - Bash(git ls-files *)
   - Bash(git grep *)
 metadata:
-  baseline: 2026-12-28
+  baseline: 2026-12-30
 ---
 
 # Answer a decision that has been posed
@@ -74,7 +74,7 @@ Where several decisions are found, the run goes at the most any of them warrants
 
 **The next best.** Not every account has Fable, and a thread on another model cannot tell whether this one has. So wherever Fable is named, the next best is named with it and judged for the same decision: Opus, at an effort never under the one named for Fable, since the weaker model needs at least what the stronger one does, and as far above it as the decision calls for, `max` where Fable was warranted in earnest.
 
-**The check.** Read what this thread runs on: the model the harness names for this turn, and the effort, ${CLAUDE_EFFORT} as this command started, which `echo $CLAUDE_EFFORT` prints at any later turn. Where neither gives an effort, ask the user what the thread is set to. Then:
+**The check.** Read what this thread runs on: the model the harness names for this turn, and the effort, ${CLAUDE_EFFORT} as this command started, which at any later turn `tail -c 400000 ~/.claude/projects/*/$CLAUDE_CODE_SESSION_ID.jsonl | grep -E '"type":"assistant"|"turnOrigin"' | tail -1 | grep -oE '"(model|effort)":"[^"]*"'` prints from that turn's own last reply, with the model, or nothing where that reply is not written yet, and is then run again; `echo $CLAUDE_EFFORT` prints the window's setting, which can have moved since the turn opened. Where neither gives an effort, ask the user what the thread is set to. Then:
 
 - **At or above what the decision warrants:** go on, and say nothing of either. The review is made here wherever this thread, as it is set, answers the decision well, and no change is asked for that the decision does not need.
 - **On a model that serves, under the effort:** stop the run there. Say what the decision warrants and what the thread is set to, give the `/effort` command for it alone in a fenced block, and say that `continue` takes the run up. A change of effort writes nothing again.

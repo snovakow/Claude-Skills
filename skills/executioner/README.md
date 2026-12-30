@@ -148,35 +148,34 @@ in the same mode nothing is held, and a message is acted on as it arrives.
    handed over, with no "Done" asked for.
 2. **"Start"** hands M1's prompt over: one line saying to paste the block as the first message of a
    fresh thread and naming its model and effort, one fenced block written for that thread alone, and
-   the closing lines, the step again in one short `Pending` line and the `Next turn` line under
-   it. The block opens with a line that has the thread start
-   `/compact-prep` before anything else, where the project has that skill, then a paragraph that
-   gives the model and effort the thread's work is set at and has it check its own effort wherever
-   the user starts a turn in it, then gives the branch
-   tips and versions as git shows them and the prompt copied verbatim from the plan. That opening
-   line is a sentence and no command: a paste of more than 800 characters, or of more than two line
-   breaks, reaches a thread as pasted text, where no command runs, so a block that is a command
-   holds that one line alone, which the skill's hook checks in every reply as its turn ends. A
-   command with anything after its name, a `/rename` to a name, `/autocompact 1m`, a release's
-   with a version or one with a path, goes alone in a block of its own, under the sentence that
-   says where it goes, so that it is copied with its button and never typed out by hand; one with
-   nothing after its name, `/clear`, `/compact` or a release's bare `/commit`, goes in no block,
-   and the message gives it inline, as code, in the sentence that says where to type it. The
-   user pastes the block into a fresh thread and lets it run. Under that skill's rule a long
-   milestone pauses for a compaction at a whole point of its work, with its state on file:
-   `/compact` and then the prompt the thread gives are typed in that thread's own window and nothing
-   here, where a "Continue" meanwhile is answered with that and no review. A thread that finds its
-   window under the effort its work is set at, at a turn the user starts in it, does nothing else:
-   it says in one line what the window is at and what to set it to, and waits there for `continue`
-   once it is set, or for the user's word to go on as it is. A window the user opens stands at the
-   effort the settings hold for its model until it is set, and so does one reopened after a restart
-   of Claude Code, which is what the check is for; under `/compact-prep` the paragraph is kept in
-   the thread's note, so it holds after a compaction too. The prompt ends by having
-   the thread send its verdict here by message once its report is written, and any decision that is
-   not its own on the way, instead of asking the user. Where the thread runs under that skill and
-   its model's auto-compact window is under a million tokens, the message also gives `/autocompact
-   1m` in a block of its own above the prompt's, to paste in the fresh thread first, so that the
-   harness's own summary never ends the thread's cycle.
+   the closing lines, the step again in one short `Pending` line and the `Next turn` line under it.
+   The block opens with a line that has the thread start `/compact-prep` before anything else, where
+   the project has that skill, then a paragraph that gives the model and effort the thread's work is
+   set at and has it check its own effort wherever the user, or Claude Code after a restart, starts
+   a turn in it, then gives the branch tips and versions as git shows them and the prompt copied
+   verbatim from the plan. That opening line is a sentence and no command: a paste of more than 800
+   characters, or of more than two line breaks, reaches a thread as pasted text, where no command
+   runs, so a block that is a command holds that one line alone, which the skill's hook checks in
+   every reply as its turn ends. A command with anything after its name, a `/rename` to a name,
+   `/autocompact 1m`, a release's with a version or one with a path, goes alone in a block of its
+   own, under the sentence that says where it goes, so that it is copied with its button and never
+   typed out by hand; one with nothing after its name, `/clear`, `/compact` or a release's bare
+   `/commit`, goes in no block, and the message gives it inline, as code, in the sentence that says
+   where to type it. The user pastes the block into a fresh thread and lets it run. Under that
+   skill's rule a long milestone pauses for a compaction at a whole point of its work, with its
+   state on file: `/compact` and then the prompt the thread gives are typed in that thread's own
+   window and nothing here, where a "Continue" meanwhile is answered with that and no review. A
+   thread that finds its window under the effort its work is set at, at a turn that the user, or
+   Claude Code after a restart, starts in it, does nothing else: it says in one line what the window
+   is at and what to set it to, and waits there for `continue` once it is set, or for the user's
+   word to go on as it is. A window the user opens stands at the effort the settings hold for its
+   model until it is set, and so does one reopened after a restart of Claude Code, which is what the
+   check is for; under `/compact-prep` the paragraph is kept in the thread's note, so it holds after
+   a compaction too. The prompt ends by having the thread send its verdict here by message once its
+   report is written, and any decision that is not its own on the way, instead of asking the user.
+   Where the thread runs under that skill and its model's auto-compact window is under a million
+   tokens, the message also gives `/autocompact 1m` in a block of its own above the prompt's, to
+   paste in the fresh thread first, so that the harness's own summary never ends the thread's cycle.
 3. **The thread's closing message**, or the user's **"Done"** where none arrives, starts the
    review. A closing message needs no word from the user: the turn opens with one line saying it
    arrived, from which window and with what verdict, and that the review runs now, so that the
@@ -224,8 +223,9 @@ in the same mode nothing is held, and a message is acted on as it arrives.
 
 Every message but the one that closes the plan ends with `Next turn: high` or `Next turn: xhigh`,
 computed from the flow: xhigh only where the message has just handed over a prompt whose review
-runs at xhigh, or asked for a rewrite. At the start of each turn the thread checks the effort the
-harness shows against that line; an xhigh turn at any other setting stops and asks for the change.
+runs at xhigh, or asked for a rewrite. At the start of each turn the thread checks the effort
+that turn runs at, from its own last reply's record, against that line; an xhigh turn at any other
+setting stops and asks for the change.
 
 The line above `Next turn` is the user's next step: `Pending:` and one short sentence that says
 what to do, where and on what setting, such as `Pending: paste M7's block above in a fresh thread,
@@ -250,21 +250,21 @@ effort it runs on. The plan's
 own `Pending` line is the file's record of the same step and holds what a later turn checks; the
 message's line is written for the user and is never that line copied.
 
-A thread the run starts on a prompt keeps its setting in these lines, from the handoff that names
-it until its window is closed. The model and effort it runs on stand in the Pending line wherever
-that line names the thread, as in `Pending: nothing from you until "M7 export dialog and file
-formats", on Fable at xhigh, reports here on M7; "Done" here if no message comes.`, and otherwise
-in the windows line, before what the window waits on. A restart of Claude Code is the reason: a
-window comes back on its model and at the effort the settings hold for that model, whatever its
-thread ran at, and nothing in the window says so, so a thread set a level higher runs on at the
-default unless the user sets it again. The lines are what each window is set by then, read at the
-end of this thread's last message and never worked out from a handoff further up. Until a thread
-has started, its setting is given as the handoff gave it, a fallback with it; from then on it is
-the model the thread runs on, at the effort its Model line gives that model. A milestone's thread
-checks its own effort as well, at any turn the user starts in it, and where this thread finds a
-thread's last reply under the effort its line gives, it says so and makes the change the user's
-next step. A release's thread has no setting in the lines where its skill sets its own, this
-window's is the `Next turn` line's, and the guide's is the guide's to judge.
+A thread the run starts on a prompt keeps its setting in these lines, from the handoff that names it
+until its window is closed. The model and effort it runs on stand in the Pending line wherever that
+line names the thread, as in `Pending: nothing from you until "M7 export dialog and file formats",
+on Fable at xhigh, reports here on M7; "Done" here if no message comes.`, and otherwise in the
+windows line, before what the window waits on. A restart of Claude Code is the reason: a window
+comes back on its model and at the effort the settings hold for that model, whatever its thread ran
+at, and nothing in the window says so, so a thread set a level higher runs on at the default unless
+the user sets it again. The lines are what each window is set by then, read at the end of this
+thread's last message and never worked out from a handoff further up. Until a thread has started,
+its setting is given as the handoff gave it, a fallback with it; from then on it is the model the
+thread runs on, at the effort its Model line gives that model. A milestone's thread checks its own
+effort as well, at any turn that the user, or Claude Code after a restart, starts in it, and where
+this thread finds a thread's last reply under the effort its line gives, it says so and makes the
+change the user's next step. A release's thread has no setting in the lines where its skill sets its
+own, this window's is the `Next turn` line's, and the guide's is the guide's to judge.
 
 The line above that names the windows. The user keeps one open for every thread of the
 run, and each message says which may close and which stay, by the names their tabs show, each
@@ -332,20 +332,20 @@ summary, and the next turn opens from it where the prompt cache has gone by then
 turn ends; a hook the skill carries, `tail.mjs --watch executioner`, tells the thread after a
 summary, with its first tool call, to read the skill's file, the plan and its own last message again
 before anything else, and, where the harness made the summary unasked, to say so in the first line
-of its next message, with the size it summarised, since the user sees only the harness's notice;
-and from 200,000 tokens up the Clear line says that the harness summarises a thread that size once
-it has sat idle, so that `Compacted using a summary written while you were away` comes as no
-surprise. Read so, a summarised thread is exact again without the user's hand, for
-about half of what a clear would write, which is why a summary is no longer a reason for one. A
-restart of Claude Code is one: the hook lasts as long as the thread's process, and a thread reopened
-after a restart may be compacted before its first message, where its cache has gone (`Resumed from a
-summary to save usage`), with nothing to send it back to its files. The thread can tell, since the
-hook answers each measure it takes for its Clear line and a reopened thread's measure goes
-unanswered: its Clear line then says that a clear is worth making, and `/clear` with the command
-brings the skill and its hook back. So after a restart, clear this window and the guide's and paste
-their commands before going on. The same hook speaks where the context comes within 67,000 tokens of
-the harness's line in the middle of a turn, and the turn then writes what it has settled into the
-plan before it reads on.
+of its next message, with the size it summarised, since the user sees only the harness's notice; and
+from 200,000 tokens up the Clear line says that the harness usually summarises a thread that size
+once it has sat idle, so that `Compacted using a summary written while you were away` comes as no
+surprise. Read so, a summarised thread is exact again without the user's hand, for about half of
+what a clear would write, which is why a summary is no longer a reason for one. A restart of Claude
+Code is one: the hook lasts as long as the thread's process, and a thread reopened after a restart
+may be compacted before its first message, where its cache has gone
+(`Resumed from a summary to save usage`), with nothing to send it back to its files. The thread can
+tell, since the hook answers each measure it takes for its Clear line and a reopened thread's
+measure goes unanswered: its Clear line then says that a clear is worth making, and `/clear` with
+the command brings the skill and its hook back. So after a restart, clear this window and the
+guide's and paste their commands before going on. The same hook speaks where the context comes
+within 67,000 tokens of the harness's line in the middle of a turn, and the turn then writes what it
+has settled into the plan before it reads on.
 
 What keeps the thread small is what it never reads. The setup and every resume read the plan by its
 parts, and a milestone's section when its turn comes: the milestones' sections are most of a long
