@@ -46,14 +46,22 @@ name of its own (see [Which one runs](../../README.md#which-one-runs)).
 `SKILL.md` names the scan as `${CLAUDE_SKILL_DIR}/scripts/scan.mjs`, and Claude Code substitutes the
 skill's own folder for that variable, so the path holds wherever the skill is installed, as a link
 or a copy. The skill runs by hand only, at Opus and max effort, and stops unless `/commit` is the
-first thing in its thread, so the review starts from a clean context. The frontmatter's effort
-holds for the turn the command starts and no later one, so the run keeps to that turn where it
-can, and in a later turn that finds the window below max it asks for max only where judgment is
-still ahead; the report says from which step a run was at which effort. The scan needs Node 18 or
-later and nothing else. The skill's `allowed-tools` pre-approve the commands that change something
-in a run, such as staging, committing, rebasing and fast-forwarding, and nothing broader;
-read-only git needs no grant. A push, a publish or an `npx` download therefore goes through the
-thread's usual permission check.
+first thing in its thread, so the review starts from a clean context. The frontmatter's model and
+effort hold for the turn the command starts and no later one, so the run keeps to that turn where it
+can. Its questions go through the question panel for that reason, since an answer there comes back
+inside the turn: all 29 runs on one machine that put one there, to 2026-12-30, went on at max, where
+five of six messages typed after a turn at max opened one below it. A later turn reads its model
+and effort from its own last reply's record in the thread's transcript, since the shell's
+CLAUDE_EFFORT gives the window's setting at that moment and not the turn's: of 653 such reads on one
+machine to 2026-12-30 seven differed from the record, and a run of 2026-12-08 that read max there
+made its whole review at xhigh. A read made before the reply is on record prints nothing, and is
+made again. A later turn that finds the window on a weaker model or below max, as a restart of
+Claude Code can leave it, asks for Opus and max only where judgment is still ahead, and goes on at
+the user's "continue" in the same thread; the report says from which step a run was on which model
+and effort. The scan needs Node 18 or later and nothing else. The skill's `allowed-tools`
+pre-approve the commands that change something in a run, such as staging, committing, rebasing and
+fast-forwarding, and nothing broader; read-only git needs no grant. A push, a publish or an `npx`
+download therefore goes through the thread's usual permission check.
 
 ## What a run does
 
@@ -175,7 +183,7 @@ the scan reads.
 | Paths the skill never stages | Leave alone | `LEAVE_ALONE` | none |
 | Prose the skill keeps true | Maintained docs | `DOCS` | `README.md`, `docs/` |
 | Names that must not appear in public | Never mention | `NEVER_MENTION` | none |
-| Files that should not be tracked | (none) | `JUNK`, `LARGE_FILE` | common build and local files, 1 MB |
+| Files that should not be tracked | (none) | `JUNK`, `LARGE_FILE` | common build and local files, personal settings and keys, 1 MB |
 | Lengths the survey flags, and how much it shows and scans | (none) | `SUBJECT_MAX`, `STYLE_SAMPLE`, `LONG_RANGE`, `LIST_MAX`, `DIFFS_MAX` | 72 characters, 8 subjects, 40 commits, 40 lines, 300 commits |
 
 `auto` versioning means: a run ends with a version commit when the history already holds a
@@ -188,14 +196,13 @@ run's commits are pushed the next run asks about them again. That is the trade: 
 unreviewed unless it is pushed without a run or kept at that question, and a forgotten push
 costs a question.
 
-What has been exercised, as of 2026-11-20: every path of the scan, against scratch repositories
-and against real histories with version commits; the scan's changelog paths against scratch
-repositories only, since none of those histories holds a changelog yet; the fixup and the rebase
-that take a changelog change out of a commit, by hand in a scratch repository; runs of the skill
-with version commits off, in this repository; and runs with version commits on, in a project copy
-that has released a line of patch versions, one per milestone of an execution plan. What no run
-of the skill has produced yet is a changelog section, a number taken from the release level, or a
-changelog change moved into its version commit, and this note should change when one does.
+What has been exercised, as of 2026-12-30: every path of the scan, against scratch repositories, and
+the scan as a run meets it, against real histories with version commits and changelogs; the fixup
+and the rebase that take a changelog change out of a commit, by hand in a scratch repository; runs
+of the skill with version commits off, in this repository; and runs with version commits on, in
+project copies that write each release's changelog section and take its number from the release
+level, one release per milestone of an execution plan. What no run is known to have produced yet is
+a changelog change moved into its version commit, and this note should change when one does.
 
 ## Growing it into a project's own
 

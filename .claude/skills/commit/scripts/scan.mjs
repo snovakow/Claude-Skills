@@ -46,6 +46,9 @@ const JUNK = [
   /(^|\/)\.DS_Store$/, /(^|\/)Thumbs\.db$/, /(^|\/)\.env(\.[\w-]+)?$/,
   /\.(log|tmp|bak|orig|rej|swp)$/, /(^|\/)node_modules\//,
   /(^|\/)(dist|build|out|coverage|\.cache)\//, /(^|\/)__pycache__\//, /\.pyc$/,
+  // TypeScript's build state, Vite's temporary config bundle, local and personal settings, keys.
+  /\.tsbuildinfo$/, /\.timestamp-\d+-[0-9a-f]+\.m?js$/, /\.local$/, /(^|\/)\.claude\/settings\.local\.json$/,
+  /\.(pem|key|p12|pfx)$/,
 ];
 const LARGE_FILE = 1_000_000; // bytes; an added file above this is worth a look
 const SUBJECT_MAX = 72;       // characters
@@ -73,28 +76,57 @@ const PROSE_FILE = /\.(md|markdown|txt|rst|html?)$/i;
 const HASH_COMMENT_FILE = /\.(php|sh|zsh|bash|py|rb|pl|ya?ml|toml|ini|conf|cfg)$|(^|\/)\.(gitignore|gitattributes|npmrc|env)$|(^|\/)(Makefile|Dockerfile)$/i;
 
 // Credentials and copied browser-session data. Values never reach the output.
+const SECRET_NAME = '(?:api[_-]?key|access[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret[_-]?key|auth[_-]?token|password|passwd)';
+// A secret's name is often the end of a longer one (GOOGLE_API_KEY, dbPassword), a quoted key, an
+// index or PHP's arrow may stand between it and its value, and in a settings file or a script the
+// value has no quotes. Those forms count where the value holds a digit, which a label, a selector
+// or a type does not.
+const NAMED_SECRET = new RegExp(`\\b${SECRET_NAME}\\b\\s*[=:]\\s*['"\`][^'"\`\\s]{8,}['"\`]`
+  + `|${SECRET_NAME}['"\`\\]]{0,2}\\s*(?:=>|[=:])\\s*['"\`](?=[^'"\`]*\\d)[^'"\`\\s]{8,}['"\`]`, 'i');
+const SETTINGS_FILE = /\.(?:env|sh|zsh|bash|ya?ml|toml|ini|conf|cfg|properties)$|(^|\/)\.(?:npmrc|env(?:\.[\w-]+)?)$/i;
+const BARE_SECRET = new RegExp(`(${SECRET_NAME}\\s*[=:]\\s*)(?!['"\`$<{(*%&])(?=\\S*\\d)[^\\s'"\`]{8,}(?:\\s+#.*)?\\s*$`, 'i');
+// A bare "secret" or "token" names a design token or a word as often, so there the value has to look
+// drawn at random: sixteen characters or more, with a digit and a capital, or a long hex string.
+const RANDOM = '(?:(?=[\\w.~+/-]*\\d)(?=[\\w.~+/-]*[A-Z])[\\w.~+/-]{16,}={0,2}|[0-9a-f]{32,})';
+const PLAIN_NAME = '(?:[sS]ecret|SECRET|[tT]oken|TOKEN)';
+const PLAIN_SECRET = new RegExp(`${PLAIN_NAME}['"\`\\]]{0,2}\\s*(?:=>|[=:])\\s*['"\`]${RANDOM}['"\`]`);
+const BARE_PLAIN_SECRET = new RegExp(`(${PLAIN_NAME}\\s*[=:]\\s*)${RANDOM}(?:\\s+#.*)?\\s*$`);
+// A header's name counts bare, as a request writes it, and in quotes, as code does. In quotes a
+// literal value that reads as the header's own has to follow: code often passes a variable there,
+// and a package may be named cookie.
+const QUOTED_THEN = '[\'"]\\]?\\s*(?:[:,]|=>?)';
+const header = (name, value) => new RegExp(`(?:^|['"\\s])(?:${name})(?:\\s*:|${QUOTED_THEN}\\s*['"\`]${value})`, 'i');
+const TRACE_NAME = 'traceparent|tracestate|x-correlation-id|x-datadog-[a-z-]+';
 const SECRET_PATTERNS = [
-  [/(?:^|['"\s])(?:set-)?cookie\s*:/i, 'cookie header'],
+  [header('(?:set-)?cookie', '[\\w.-]+='), 'cookie header'],
   [/\bCURLOPT_COOKIE(?:FILE|JAR)?\b/i, 'cookie sent with a request'],
-  [/(?:^|['"\s])authorization\s*:/i, 'authorization header'],
+  [header('authorization', '(?:basic|digest|token)\\s+[\\w.~+/-]{6,}'), 'authorization header'],
   [/\bBearer\s+[\w.~+/-]{12,}/, 'bearer token'],
   [/(?:^|['"\s])x-api-key\s*:/i, 'api key header'],
-  [/\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret[_-]?key|auth[_-]?token|password|passwd)\b\s*[=:]\s*['"`][^'"`\s]{8,}['"`]/i, 'key, token or password value'],
-  [/-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/, 'private key'],
-  [/\bAKIA[0-9A-Z]{16}\b/, 'AWS access key id'],
-  [/\bgh[pousr]_[A-Za-z0-9]{36,}\b/, 'GitHub token'],
+  [NAMED_SECRET, 'key, token or password value'],
+  [PLAIN_SECRET, 'key, token or password value'],
+  [/-----BEGIN (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----/, 'private key'],
+  [/\bA[KS]IA[0-9A-Z]{16}\b/, 'AWS access key id'],
+  [/\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{22,})\b/, 'GitHub token'],
   [/\bxox[baprs]-[A-Za-z0-9-]{10,}/, 'Slack token'],
   [/\bsk-[A-Za-z0-9_-]{20,}\b/, 'secret key'],
   [/\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@'"]+:[^\s/@'"]+@/i, 'credentials in a URL'],
-  [/(?:^|['"\s])(?:traceparent|tracestate|x-correlation-id|x-datadog-[a-z-]+)\s*:/i, 'session or trace id header'],
+  [header(TRACE_NAME, '[\\w=-]{8,}'), 'session or trace id header'],
 ];
 // The skill's own files spell out the patterns and the words above, so they would always match.
 const SELF_FILE = /(^|\/)skills\/commit\//;
-// The values are the payload, so they never reach the output: quoted strings of eight characters
-// or more, and bare tokens of twenty or more, are replaced.
+// The values are the payload, so they never reach the output, whatever they look like: a line is cut
+// after the name of a header, the word Bearer or the head of a private key, and what a secret's name
+// is given is replaced, as are a login in a URL, quoted strings of eight characters or more, and bare
+// tokens of twenty or more, or of eight with a digit in them.
+const CUT_AFTER = new RegExp(`((?:cookie|authorization|x-api-key|${TRACE_NAME})(?:\\s*:|${QUOTED_THEN})|\\bCURLOPT_COOKIE\\w*\\s*(?:,|=>)|\\bBearer(?=\\s)|PRIVATE KEY(?: BLOCK)?-----).*$`, 'i');
+const GIVEN = new RegExp(`((?:${SECRET_NAME}|secret|token)['"\`\\]]{0,2}\\s*(?:=>|[=:])\\s*['"\`]?)[^\\s'"\`]+`, 'gi');
 const maskValues = (text) => text
-  .replace(/(['"`])((?:(?!\1).){8,})\1/g, (_, quote) => `${quote}…${quote}`)
-  .replace(/(?<![\w.~+/=-])[\w.~+/=-]{20,}(?![\w.~+/=-])/g, '…');
+  .replace(/:\/\/[^\s'"`]+@/g, '://…@')
+  .replace(CUT_AFTER, '$1 …')
+  .replace(GIVEN, '$1…')
+  .replace(/(['"`])((?:(?!\1).)*)\1/g, (whole, quote, inner) => (inner.length < 8 ? whole : `${quote}…${quote}`))
+  .replace(/(?<![\w.~+/=-])(?:xox[baprs]-[\w-]+|(?=[\w.~+/=-]*\d)[\w.~+/=-]{8,}|[\w.~+/=-]{20,})(?![\w.~+/=-])/g, '…');
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const mentions = NEVER_MENTION.map((word) => [new RegExp(escapeRegExp(word), 'i'), word]);
 
@@ -356,19 +388,27 @@ const linkHits = [];
 const proseLines = [];
 const proseFiles = new Map();
 const secretHits = [];
+const secretLines = new Set(); // lines of commit messages among them, which the list of commits prints too
 const mentionHits = [];
 const scanText = (where, file, line, text, proseOnly) => {
   const code = text.replace(XMLNS, '');
   const location = file ? `${file}:${line}` : `line ${line}`;
   const self = SELF_FILE.test(file ?? '');
-  if (!proseOnly && !self) {
-    for (const [pattern, label] of SECRET_PATTERNS) {
-      if (pattern.test(code)) secretHits.push(`${where} ${location}  ${label}  | ${clip(maskValues(code.trim()), 100)}`);
-    }
+  let secret = false;
+  if (!self) {
+    // One entry for a line, by the first kind it matches; a commit's message is read like a file.
+    const [, label] = SECRET_PATTERNS.find(([pattern]) => pattern.test(code)) ?? [];
+    const bare = !label && SETTINGS_FILE.test(file ?? '') ? [BARE_SECRET, BARE_PLAIN_SECRET].find((pattern) => pattern.test(code)) : null;
+    secret = Boolean(label || bare);
+    if (secret && !file) secretLines.add(text);
+    if (secret) secretHits.push(`${where} ${location}  ${label ?? 'key, token or password value'}  | ${clip(maskValues((bare ? code.replace(bare, '$1…') : code).trim()), 100)}`);
   }
+  // A line that carries a secret is shown there alone, its value masked: the lists below print lines
+  // as they stand, so they give its place and no more.
+  const show = (shown, max) => (secret ? 'a line under Secrets and session data' : clip(shown, max));
   if (!self) {
     for (const [pattern, word] of mentions) {
-      if (pattern.test(code)) mentionHits.push(`${where} ${location}  ${word}  | ${clip(code.trim(), 100)}`);
+      if (pattern.test(code)) mentionHits.push(`${where} ${location}  ${word}  | ${show(code.trim(), 100)}`);
     }
   }
   const prose = proseOnly ? code : proseOf(file, code);
@@ -378,13 +418,13 @@ const scanText = (where, file, line, text, proseOnly) => {
     ...[...(code.match(WWW_HOST) ?? []), ...(prose?.match(BARE_DOMAIN) ?? [])].filter((host) => !urls.some((url) => url.includes(host))),
     ...(prose ? externalLinks(prose).filter((link) => !urls.some((url) => link.includes(url))) : []),
   ]);
-  for (const match of found) linkHits.push(`${where} ${location}  ${match}  | ${clip(code.trim())}`);
+  for (const match of found) linkHits.push(`${where} ${location}  ${secret ? '' : `${match}  | `}${show(code.trim())}`);
   if (prose && !proseOnly) {
     if (PROSE_FILE.test(file)) {
       const key = `${where} ${file}`;
-      proseFiles.set(key, [...(proseFiles.get(key) ?? []), `${where} ${location}  ${clip(prose)}`]);
+      proseFiles.set(key, [...(proseFiles.get(key) ?? []), `${where} ${location}  ${show(prose)}`]);
     } else {
-      proseLines.push(`${where} ${location}  ${clip(prose)}`);
+      proseLines.push(`${where} ${location}  ${show(prose)}`);
     }
   }
 };
@@ -540,7 +580,7 @@ section(`Range commits (${commits.length}, oldest first)`);
 if (commits.length > 100) say(`(the oldest ${commits.length - 100} are not shown)`);
 for (const commit of commits.slice(-100)) {
   say(`### ${short(commit.sha)} ${commit.pushed ? 'pushed' : 'unpushed'}${commit.merge ? ', merge' : ''} | ${commit.author} | ${commit.date}`);
-  for (const text of commit.message.split('\n')) say(`    ${text}`);
+  for (const text of commit.message.split('\n')) say(`    ${secretLines.has(text) ? 'a line under Secrets and session data' : text}`);
   for (const problem of commit.problems) say(`    ! ${problem}`);
 }
 if (!commits.length) say('(none)');
