@@ -4,7 +4,7 @@ A `/deploy` skill for Claude Code, for a site that is built with `npm run build`
 a folder on the machine that holds its checkout. It builds a clean copy of `main`, copies the
 build into the live folder in an order that is safe while the site is being visited, and removes
 the asset files older builds left behind. A project whose deploy is more than its build adds the
-rest in a settings file of its own.
+rest in a settings file of its own, and one with no build names there the committed files to copy.
 
 The whole deploy is one script, [scripts/deploy.mjs](scripts/deploy.mjs), which also runs from a
 terminal with no thread at all. The skill is the command, its permission and the report.
@@ -48,8 +48,8 @@ git config deploy.live /path/to/the/live/folder
 A project whose settings file finds the folder itself needs neither. The folder has to exist; the
 first deploy fills an empty one.
 
-The script needs Node 18 or later, `git`, `tar` and `npm`, and nothing else. The skill runs by
-hand only, and its `allowed-tools` pre-approve the one command.
+The script needs Node 18 or later, `git` and `tar`, and `npm` where the project has a build, and
+nothing else. The skill runs by hand only, and its `allowed-tools` pre-approve the one command.
 
 ## Usage
 
@@ -78,7 +78,10 @@ From a terminal in the project, the same arguments go to
    `npm run build` there. The build has exactly the packages the lockfile pins and only tracked
    files, and the checkout's `node_modules` and build folder are left alone. A failed build
    copies nothing. The temp folder is fixed per project, since a bundler can name a file after
-   the folder it was built in, and is removed at the end.
+   the folder it was built in, and is removed at the end. A project with no build skips both
+   commands: its site is the files its settings file names in `copy`, as the commit has them.
+   They take the build's place in the steps below, and none of them counts as an asset, whatever
+   its folder, since its name says nothing of what it holds.
 4. **Copies what differs**, each file written beside its target and renamed over it, so nothing
    is served half-written: the assets first, which are new names beside the old ones; then the
    site's other files; then `index.html`, which is what moves a visitor to the new build; then
@@ -106,21 +109,23 @@ itself is. Its default export may hold any of:
 |---|---|
 | `liveName` | The project's folder under the machine's `deploy.liveRoot`: a name, such as `'mysite'`, never a path on a machine. |
 | `neverCopy` | Top-level names in the live folder that the server owns, such as a data folder it writes. A build that holds them never overwrites them. |
+| `copy` | For a project with no build: the committed files that are its site, each with the name it goes live under, such as `{ 'page.html': 'index.html' }`. npm is never run. One of them has to go live as `index.html`. Where one of its pages loads a committed file that `copy` leaves out, by a `src` or `href` in double quotes with a path relative to the page, the deploy stops before anything is copied; a file loaded any other way, such as by a script or a style sheet, is not looked for. Nothing is removed from the live folder: a file taken out of `copy` stays there until it is deleted by hand. |
 | `outDir`, `assetsDir` | Where `npm run build` writes, and the folder in it for files named by their content: `dist` and `assets` unless set. |
 | `options` | Names of extra options that take a value, such as `['update']` for `--update <dir>`. |
 | `locate({ repoRoot, options })` | Finds the live folder in place of the settings, and returns `{ liveDir }` with whatever else the steps need. |
 | `steps(ctx)` | Extra steps, run in order after the site's own files. Each is `{ files: [{ from, to, label }], before }`. |
 
 `steps` gets `{ repoRoot, src, out, liveDir, located, files, options, dryRun }`: `src` is the
-built commit's files, `out` its build output, `files` the build's paths, and `located` what
+built commit's files, `out` its build output, or with no build the files in `copy` under their
+live names, `files` the paths in `out`, those in `neverCopy` left out, and `located` what
 `locate` returned. A step's files come from `src` or `out`, so a step deploys committed work
 only, and can go anywhere outside the checkout, such as a second folder the server reads; both
 are absolute paths. A file a step puts in the live folder is left out of the site's own copy,
 which is how a project moves a file later in the order, say server code that has to land
 together. `before`, where a step has one, runs just ahead of that step's copies and only when it
 has some, for a deploy that has to wait for a safe moment. An error thrown by `locate` or `steps`
-stops the deploy with its message before anything is copied, and so does a step's file that
-breaks these rules.
+stops the deploy with its message before anything is copied, and so does a file in `copy` or in a
+step that breaks these rules.
 
 A minimal one, for a site whose server writes into a `data` folder beside the build:
 

@@ -51,8 +51,8 @@ is clear, and linking any of the skills into a project, or out of it, with one c
   `npm ci` and `npm run build`, copies what differs into the live folder in an order that is safe
   while the site is visited, and removes the asset files older builds left behind. The checkout
   and uncommitted work are never touched. It is linked, never adapted: a project whose deploy is
-  more than its build adds the rest in a settings file of its own. See its
-  [README](skills/deploy/README.md).
+  more than its build adds the rest in a settings file of its own, and one with no build names
+  there the files to copy. See its [README](skills/deploy/README.md).
 - [compact-prep](skills/compact-prep/) — `/compact-prep`, typed once in a thread, or started by the
   thread where a milestone's handoff or the user asks for it, has a hook of the skill's measure its
   context after every tool call and, past a minimum size, 400,000 tokens unless one is given or the

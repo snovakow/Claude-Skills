@@ -2,8 +2,8 @@
 // Helper for the /deploy skill: deploys a branch of the project to its live folder on this machine.
 // It builds the branch's committed files in a temp folder with npm ci and npm run build, then copies
 // the build into the live folder, skipping files that already match, and removes the asset files
-// older builds left behind. It never touches the checkout or its build folder. Node 18 or later, no
-// dependencies.
+// older builds left behind. A project with no build names the committed files to copy instead. It never
+// touches the checkout or its build folder. Node 18 or later, no dependencies.
 //
 //     node deploy.mjs [--branch <name>] [--dry-run] [--live <dir>]
 //
@@ -21,6 +21,11 @@
 //     liveName    the project's folder under this machine's deploy.liveRoot, such as 'mysite'
 //     neverCopy   top-level names in the live folder that the server owns; a build that holds them
 //                 never overwrites them
+//     copy        for a project with no build: the committed files that are its site, each with the name
+//                 it goes live under, such as { 'page.html': 'index.html' }. npm is never run, one of them
+//                 has to go live as index.html, and nothing is removed from the live folder. A page among
+//                 them that loads a committed file they leave out, by a src or href in double quotes with
+//                 a path relative to the page, stops the deploy
 //     outDir      the folder npm run build writes, 'dist' unless set
 //     assetsDir   the folder in it for files named by their content, 'assets' unless set
 //     options     names of extra options that take a value, such as ['update'] for --update <dir>
@@ -28,19 +33,19 @@
 //                 settings; whatever else it returns reaches steps as ctx.located
 //     steps       (ctx) => [{ files: [{ from, to, label }], before }]: extra steps, run in order
 //                 after the site's own files. ctx is { repoRoot, src, out, liveDir, located, files,
-//                 options, dryRun }, with src the built commit's files and out its build output. A
-//                 file's from is a file under src or out, so a step copies committed work only, and
-//                 its to an absolute path outside the checkout. A file a step puts in the live
-//                 folder is left out of the site's own copy, so a step can also move a file later in
-//                 the order. before, where a step has one, runs just ahead of that step's copies,
-//                 and only when it has some.
+//                 options, dryRun }, with src the built commit's files and out its build output, or with
+//                 no build the files in copy under their live names. A file's from is a file under src
+//                 or out, so a step copies committed work only, and its to an absolute path outside the
+//                 checkout. A file a step puts in the live folder is left out of the site's own copy,
+//                 so a step can also move a file later in the order. before, where a step has one, runs
+//                 just ahead of that step's copies, and only when it has some.
 //
 // An error thrown by locate or steps stops the deploy with its message, before anything is copied,
-// and so does a step's file that breaks those rules.
+// and so does a file in copy or in a step that breaks those rules.
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -60,7 +65,14 @@ const tryRun = (command, commandArgs) => { try { return run(command, commandArgs
 const git = (...gitArgs) => tryRun('git', gitArgs);
 const expand = (path, from = '.') => resolve(from, path === '~' ? homedir() : path.startsWith('~/') ? join(homedir(), path.slice(2)) : path);
 const inside = (dir, path) => { const rel = relative(dir, path); return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel); };
+// A path of plain names, which stays inside whatever folder it is joined to
+const plainPath = (path) => typeof path === 'string' && !isAbsolute(path) && !path.startsWith('~') && path.split(/[\\/]/).every((part) => part && part !== '.' && part !== '..');
 const decoded = (text) => { try { return decodeURIComponent(text); } catch { return text; } };
+// The files a page's tags name in double quotes within its own site, as written and decoded, and whether each is
+// a link to follow rather than a file to load. A commented-out tag, a data: URL and another site's file name nothing
+const refsIn = (text) => [...text.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<([a-z][\w:-]*)\b[^>]*?\s(?:src|href)="([^"]+)"/gi)]
+  .map(([, tag, raw]) => ({ raw, ref: decoded(raw.replace(/[?#].*$/, '')), followed: /^(?:a|area|base)$/i.test(tag) }))
+  .filter(({ ref }) => ref && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref));
 const statOf = (path) => { try { return statSync(path); } catch { return null; } };
 const isFile = (path) => !!path && !!statOf(path)?.isFile();
 const isDir = (path) => !!path && !!statOf(path)?.isDirectory();
@@ -140,8 +152,13 @@ const deploy = async () => {
   }
   const liveName = config.liveName ?? null;
   const neverCopy = config.neverCopy ?? [];
+  if (config.copy && (typeof config.copy !== 'object' || Array.isArray(config.copy))) stop(`${CONFIG}, copy: it gives each committed file the name it goes live under, such as { 'page.html': 'index.html' }`);
+  const copy = config.copy ? Object.entries(config.copy) : null;
   const outName = config.outDir ?? 'dist';
   const assetsDir = `${config.assetsDir ?? 'assets'}/`;
+  // A build's assets are named by their content, so a changed one is a new name and an older one can go. The
+  // files in copy keep their names whatever they hold, so none of them is one, in a folder of that name or not
+  const isAsset = (path) => !copy && path.startsWith(assetsDir);
   const extraOptions = config.options ?? [];
 
   // Options
@@ -167,8 +184,11 @@ const deploy = async () => {
   const { branch } = options;
   const sha = git('rev-parse', '--verify', '-q', `refs/heads/${branch}^{commit}`) ?? stop(`There is no local branch ${branch}`);
   const read = (path) => git('show', `${sha}:${path}`);
-  const packageText = read('package.json') ?? stop(`${branch} has no package.json, and the deploy builds with npm ci and npm run build`);
-  if (read('package-lock.json') === null) stop(`${branch} has no package-lock.json, which npm ci needs`);
+  const packageText = read('package.json');
+  if (!copy) {
+    if (packageText === null) stop(`${branch} has no package.json, and the deploy builds with npm ci and npm run build. A project with no build names the files to copy in ${CONFIG}, as copy`);
+    if (read('package-lock.json') === null) stop(`${branch} has no package-lock.json, which npm ci needs`);
+  }
   let version = null;
   try { version = JSON.parse(packageText).version ?? null; } catch { /* not worth stopping for */ }
   say(`${options.dryRun ? 'Dry run of deploying' : 'Deploying'} ${branch} at ${sha.slice(0, 7)} "${git('log', '-1', '--format=%s', sha)}"${version ? `, version ${version}` : ''}`);
@@ -201,8 +221,7 @@ const deploy = async () => {
   const setting = git('config', '--get', SETTING);
   liveDir ??= setting ? expand(setting) : null;
   if (!liveDir && liveName !== null) {
-    const plain = typeof liveName === 'string' && !isAbsolute(liveName) && !liveName.startsWith('~') && liveName.split(/[\\/]/).every((part) => part && part !== '.' && part !== '..');
-    if (!plain) stop(`${CONFIG}, liveName: ${JSON.stringify(liveName)} isn't a folder name. A path on this machine goes in a setting, never in the project`);
+    if (!plainPath(liveName)) stop(`${CONFIG}, liveName: ${JSON.stringify(liveName)} isn't a folder name. A path on this machine goes in a setting, never in the project`);
     const root = git('config', '--get', ROOT_SETTING);
     if (!root) stop(`This machine doesn't say where its live folders are; the project names its own there, ${liveName}. Set it once, then run this again:\n    git config --global ${ROOT_SETTING} <dir>`);
     liveDir = join(expand(root), liveName);
@@ -229,15 +248,36 @@ const deploy = async () => {
   writeFileSync(lock, String(process.pid));
   run('git', ['archive', '--format=tar', `--output=${join(buildDir, 'ref.tar')}`, sha]);
   run('tar', ['-xf', join(buildDir, 'ref.tar'), '-C', src]);
-  const installTime = buildStep('npm ci', 'npm', ['ci', '--prefer-offline', '--no-audit', '--no-fund'], src);
-  const buildTime = buildStep('npm run build', 'npm', ['run', 'build'], src);
-  const out = join(src, outName);
-  if (!isFile(join(out, 'index.html'))) stop(`The build wrote no ${outName}/index.html, so nothing was copied`);
-  say(`Build: npm ci in ${installTime.toFixed(1)} s, npm run build in ${buildTime.toFixed(1)} s`);
+  let out;
+  if (copy) {
+    // No build: the files the project names, gathered under their live names, in a folder of their own since
+    // a project can commit a folder of any name, dist among them
+    out = mkdtempSync(join(src, 'site-'));
+    for (const [from, to] of copy) {
+      for (const path of [from, to]) if (!plainPath(path)) stop(`${CONFIG}, copy: ${JSON.stringify(path)} isn't a file's path in the project or the live folder, so nothing was copied`);
+      const [source, target] = [join(src, from), join(out, to)];
+      if (!isFile(source)) stop(`${CONFIG}, copy: ${isDir(source) ? `${from} is a folder, and each file is named on its own` : `${branch} has no file ${from}`}, so nothing was copied`);
+      const goesLive = (path) => copy.some(([, other]) => other === path);
+      const taken = to.split('/').slice(0, -1).map((_, at, names) => names.slice(0, at + 1).join('/')).find((path) => goesLive(path) || isFile(join(liveDir, path)));
+      if (taken) stop(`${CONFIG}, copy: ${taken} is a file ${goesLive(taken) ? 'that goes live' : 'in the live folder'}, not a folder to put ${to} in, so nothing was copied`);
+      if (statOf(target)) stop(`${CONFIG}, copy: more than one file goes live as ${to}, so nothing was copied`);
+      if (isDir(join(liveDir, to))) stop(`${CONFIG}, copy: ${to} is a folder in the live folder, not a file to put in place, so nothing was copied`);
+      mkdirSync(dirname(target), { recursive: true });
+      copyFileSync(source, target);
+    }
+    if (!isFile(join(out, 'index.html'))) stop(`${CONFIG}, copy: no file goes live as index.html, so nothing was copied`);
+    say(`No build: the site is ${copy.map(([from, to]) => (from === to ? from : `${from} as ${to}`)).join(', ')}`);
+  } else {
+    const installTime = buildStep('npm ci', 'npm', ['ci', '--prefer-offline', '--no-audit', '--no-fund'], src);
+    const buildTime = buildStep('npm run build', 'npm', ['run', 'build'], src);
+    out = join(src, outName);
+    if (!isFile(join(out, 'index.html'))) stop(`The build wrote no ${outName}/index.html, so nothing was copied`);
+    say(`Build: npm ci in ${installTime.toFixed(1)} s, npm run build in ${buildTime.toFixed(1)} s`);
+  }
 
   const built = walk(out);
   const held = built.filter((path) => neverCopy.includes(path.split('/')[0]));
-  if (held.length) say(`Note: the build holds ${[...new Set(held.map((path) => path.split('/')[0]))].join(', ')}, which a deploy never copies`);
+  if (held.length) say(`Note: ${copy ? 'copy names' : 'the build holds'} ${[...new Set(held.map((path) => path.split('/')[0]))].join(', ')}, which a deploy never copies`);
   const files = built.filter((path) => !held.includes(path));
 
   // The project's extra steps, and the live files they take over from the site's own copy
@@ -254,15 +294,29 @@ const deploy = async () => {
   }
   const claimed = new Set(steps.flatMap((step) => step.files ?? []).map((file) => relative(liveDir, resolve(file.to)).split('\\').join('/')).filter((path) => !path.startsWith('..')));
   const own = files.filter((path) => !claimed.has(path));
-  const assets = own.filter((path) => path.startsWith(assetsDir));
-  const others = own.filter((path) => !path.startsWith(assetsDir) && path !== 'index.html');
+
+  // No build gathers what the pages in copy load, so one can load a committed file that copy leaves out. Where
+  // a tag names it by a path relative to the page, that stops the deploy here, before the page goes live without
+  // it. Either name makes a file a page, since index.html can go live from one that is called something else
+  if (copy) {
+    const placed = (path) => built.includes(path) || claimed.has(path) || neverCopy.includes(path.split('/')[0]);
+    const lacking = copy.filter((names) => names.some((name) => name.endsWith('.html'))).map(([from, to]) => [from, refsIn(readText(join(src, from)) ?? '').filter(({ ref, followed }) => {
+      const path = posix.join(posix.dirname(to), ref);
+      return !followed && !ref.startsWith('/') && !path.startsWith('../') && !placed(path) && isFile(join(src, dirname(from), ref));
+    })]).filter(([, refs]) => refs.length);
+    if (lacking.length) stop(`${CONFIG}, copy: ${lacking.map(([from, refs]) => `${from} loads ${[...new Set(refs.map(({ raw }) => raw))].join(', ')}`).join('; ')}, which it doesn't put live, so nothing was copied`);
+  }
+
+  const assets = own.filter((path) => isAsset(path));
+  const others = own.filter((path) => !isAsset(path) && path !== 'index.html');
   // The site's pages: index.html, whoever owns it, and the build's other pages
-  const pages = [...new Set(['index.html', ...files.filter((path) => path.endsWith('.html') && !path.startsWith(assetsDir))])];
+  const pages = [...new Set(['index.html', ...files.filter((path) => path.endsWith('.html') && !isAsset(path))])];
 
   // The front end is already live when every asset has a byte-identical live copy, under whatever name,
   // index.html matches the live one with those names swapped in, and the site's other files match too,
   // since a page among them would name the build's assets, which are then never copied
-  const liveAssets = walk(join(liveDir, assetsDir)).map((path) => `${assetsDir}${path}`);
+  const assetsNow = () => (copy ? [] : walk(join(liveDir, assetsDir)).map((path) => `${assetsDir}${path}`));
+  const liveAssets = assetsNow();
   const liveByDigest = new Map(liveAssets.map((path) => [digest(join(liveDir, path)), path]));
   const twins = new Map(assets.map((path) => [path, liveByDigest.get(digest(join(out, path)))]).filter(([, twin]) => twin));
   let frontEndLive = false;
@@ -299,27 +353,23 @@ const deploy = async () => {
   // the asset files they reach, the asset files they name that aren't there, and the other files they load
   // that aren't there. Only a path relative to the page is certain to be the site's own. One from the site's
   // root, or one that climbs out of the live folder, lands wherever the site is served from, so it counts only
-  // where it is found. A commented-out tag, a data: URL and another site's file name nothing, and a link to
-  // follow is no file to load
+  // where it is found
   const survey = () => {
-    const present = walk(join(liveDir, assetsDir)).map((path) => `${assetsDir}${path}`);
+    const present = assetsNow();
     const reached = new Set();
     const missing = [];
     const absent = [];
     for (const page of pages) {
-      const text = (readText(join(liveDir, page)) ?? '').replace(/<!--[\s\S]*?-->/g, '');
-      for (const [, tag, raw] of text.matchAll(/<([a-z][\w:-]*)\b[^>]*?\s(?:src|href)="([^"]+)"/gi)) {
-        const ref = decoded(raw.replace(/[?#].*$/, ''));
-        if (!ref || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref)) continue;
+      for (const { raw, ref, followed } of refsIn(readText(join(liveDir, page)) ?? '')) {
         const path = ref.startsWith('/') ? ref.replace(/^\/+/, '') : posix.join(posix.dirname(page), ref);
         if (ref.startsWith('/') || path === '..' || path.startsWith('../')) {
           const parts = path.split('/').filter((part) => part !== '..');
-          const found = parts.map((_, at) => parts.slice(at).join('/')).find((tail) => tail.startsWith(assetsDir) && isFile(join(liveDir, tail)));
+          const found = parts.map((_, at) => parts.slice(at).join('/')).find((tail) => isAsset(tail) && isFile(join(liveDir, tail)));
           if (found) reached.add(found);
-        } else if (path.startsWith(assetsDir)) {
+        } else if (isAsset(path)) {
           if (isFile(join(liveDir, path))) reached.add(path);
           else missing.push({ page, ref: raw });
-        } else if (!/^(?:a|area|base)$/i.test(tag) && !statOf(join(liveDir, path))) {
+        } else if (!followed && !statOf(join(liveDir, path))) {
           absent.push({ page, ref: raw });
         }
       }
@@ -368,14 +418,15 @@ const deploy = async () => {
     for (const item of items) place(item.from, item.to);
   }
 
-  // Check what landed: every copied file matches the build, and the site's pages load only asset files that
-  // exist. Another file a page loads that isn't there is only noted, since a deploy removes nothing outside
-  // the assets folder
+  // Check what landed: every copied file matches the build, or the commit where there is none, and the site's
+  // pages load only asset files that exist. Another file a page loads that isn't there is only noted, since a
+  // deploy removes nothing outside the assets folder
   const wrong = plan.filter((item) => !sameBytes(item.from, item.to));
-  if (wrong.length) stop(`These don't match the build after copying: ${wrong.map((item) => item.label).join(', ')}`);
+  const origin = copy ? 'commit' : 'build';
+  if (wrong.length) stop(`These don't match the ${origin} after copying: ${wrong.map((item) => item.label).join(', ')}`);
   const landed = survey();
   if (landed.missing.length) stop(`The live ${named(landed.missing)}, which the live folder doesn't have`);
-  if (plan.length) say(`Copied ${plural(plan.length, 'file')}; each one matches the build`);
+  if (plan.length) say(`Copied ${plural(plan.length, 'file')}; each one matches the ${origin}`);
   if (landed.absent.length) say(`Note: the live ${named(landed.absent)}, which the live folder doesn't have`);
 
   // Only after the deploy checks out: remove older asset files, but keep anything the live pages still
