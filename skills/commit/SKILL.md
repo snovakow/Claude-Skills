@@ -25,7 +25,7 @@ allowed-tools:
   - Bash(npm version * --no-git-tag-version)
   - Bash(node ${CLAUDE_SKILL_DIR}/scripts/scan.mjs *)
 metadata:
-  baseline: 2026-12-30
+  baseline: 2027-01-01
 ---
 
 # Commit a reviewed batch
@@ -42,7 +42,7 @@ Treat the repository as public. Whatever is committed, in code, comments, docs o
 
 The one block to adapt for a project. The steps below read it, and `scripts/scan.mjs` holds the same settings at its top; keep the two in step.
 
-- **Protected branches:** `main`, `master`. Work does not land on these. On one, stop and ask.
+- **Protected branches:** `main`, `master`, each only where the repository has another branch. Work does not land on these. On one, stop and ask.
 - **Version commits:** `auto`. `on`: every run ends with one. `off`: never, and the newest pushed commit stays the baseline: what sits above it is asked about before it is reviewed, and pushing is what closes a run. `auto`: on when the scan reports a last version commit, or the arguments name a version; otherwise off, and the report says how to start.
 - **Version shape:** the version lives in `package.json`. `npm version <x.y.z> --no-git-tag-version` sets it and updates `package-lock.json`. The commit touches only those two files and the changelog, and its whole message is `Version X.Y.Z`.
 - **Changelog:** `auto`. Every version commit carries the release's section in `CHANGELOG.md`, at the root or under `docs/`; the scan names the file. Where there is none, the run's version commit starts one at the root with that release's section, and writes none for the releases before it. A path here names the file outright, and `off` keeps none.
@@ -125,7 +125,7 @@ Its **Attention** section lists what needs the user. Stop and ask about each bef
 
 - a rebase, merge, cherry-pick or revert in progress, or a detached HEAD
 - the branch behind its upstream. Say what arrived, `git log --format='%h %s' HEAD..@{u}`, and any file it changes that also holds uncommitted edits, since the re-apply below merges there. Where HEAD would fast-forward onto it, which the scan says, ask whether to fast-forward now or to stop so the user brings the branch up to date and runs `/commit` in a fresh thread. To fast-forward, note `git stash list`, then run `git merge --ff-only --autostash @{u}`: it moves the branch to the pushed tip with the uncommitted edits stashed and re-applied, and refuses anything else, an untracked file that an arriving commit adds included, leaving the tree as it was: where it does, stop and say what it refused. Afterwards `git stash list` must show no `autostash` entry that was not there before, since an earlier conflict's entry stays until the user drops it; a new one means the re-apply conflicted, the edits are safe in it and the tree holds the conflict, which is the user's to resolve, so stop and say so. Then run the scan again, since the baseline has moved. Where HEAD carries unpushed commits of its own as well, they would have to be rebased over what arrived, and that is the user's to do: stop, and say to run `/commit` again in a fresh thread once the branch is up to date.
-- a protected branch
+- a protected branch. The scan lists it only where the repository has another for the work to go on, here or on a remote, or where the clone fetches too little to tell. Where it is the only branch, the scan's Branch line says so: commit there, and do not ask about the branch.
 - the version changed outside this skill: HEAD or the working tree no longer holds the last version commit's number. Ask whether to undo the change or to pass the intended version as the argument.
 - a changelog section headed with a number that is not the last version commit's, written by hand or by a run that never finished. Its text is kept as notes for this run's section, and the heading goes. Unless the arguments give the version, ask whether that number is the one meant.
 - credentials or session data in added lines (step 3)

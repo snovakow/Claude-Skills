@@ -75,8 +75,9 @@ costs nothing and a commit made by hand is still reviewed at the next release.
 
 1. **Survey.** Fetches, runs `scripts/scan.mjs`, and stops on anything that needs the user: an
    operation in progress, a detached HEAD, a branch behind its upstream, which it fast-forwards
-   on the user's word where that is all the branch needs, a protected branch, a version changed
-   by hand, credentials in added lines, files that look like they should not be tracked.
+   on the user's word where that is all the branch needs, a protected branch where the
+   repository has another, a version changed by hand, credentials in added lines, files that look
+   like they should not be tracked.
 2. **Review.** Reads every commit since the baseline, the working-tree diff and every untracked
    file. Checks messages against diffs, comments against code, and prose for references a public
    reader cannot follow. Runs the project's checks for what changed.
@@ -174,7 +175,7 @@ the scan reads.
 
 | Setting | In SKILL.md | In scan.mjs | Default |
 | --- | --- | --- | --- |
-| Branches not to commit on | Protected branches | `PROTECTED_BRANCHES` | `main`, `master` |
+| Branches not to commit on where the repository has another | Protected branches | `PROTECTED_BRANCHES` | `main`, `master` |
 | Whether runs end with a version commit | Version commits | (read from the history) | `auto` |
 | Where the version lives, how it is set, the message | Version shape | `VERSION_FILE`, `VERSION_FILES`, `VERSION_MESSAGE` | `package.json`, `npm version`, `Version X.Y.Z` |
 | Only count version commits by one author | (none) | `VERSION_AUTHOR` | any author |
@@ -185,6 +186,12 @@ the scan reads.
 | Names that must not appear in public | Never mention | `NEVER_MENTION` | none |
 | Files that should not be tracked | (none) | `JUNK`, `LARGE_FILE` | common build and local files, personal settings and keys, 1 MB |
 | Lengths the survey flags, and how much it shows and scans | (none) | `SUBJECT_MAX`, `STYLE_SAMPLE`, `LONG_RANGE`, `LIST_MAX`, `DIFFS_MAX` | 72 characters, 8 subjects, 40 commits, 40 lines, 300 commits |
+
+A protected branch is one only where the repository has another, here or on a remote, for the work
+to go on: where `main` is the only branch, a run commits there and does not ask about it. A branch
+deleted on the remote still counts until `git fetch --prune` takes it out of the clone. In a clone
+that fetches only some of the remote's branches, as `git clone` makes with `--single-branch` or
+`--depth`, the scan cannot tell whether there are others, and the protection stands.
 
 `auto` versioning means: a run ends with a version commit when the history already holds a
 well-formed one, or when the arguments name a version. A new repository therefore gets plain
@@ -201,8 +208,10 @@ the scan as a run meets it, against real histories with version commits and chan
 and the rebase that take a changelog change out of a commit, by hand in a scratch repository; runs
 of the skill with version commits off, in this repository; and runs with version commits on, in
 project copies that write each release's changelog section and take its number from the release
-level, one release per milestone of an execution plan. What no run is known to have produced yet is
-a changelog change moved into its version commit, and this note should change when one does.
+level, one release per milestone of an execution plan. The test for another branch beside a
+protected one came on 2027-01-01, and its cases were exercised that day against scratch
+repositories. What no run is known to have produced yet is a changelog change moved into its
+version commit, and this note should change when one does.
 
 ## Growing it into a project's own
 

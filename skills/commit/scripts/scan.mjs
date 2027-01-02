@@ -30,7 +30,7 @@ const VERSION_FILES = ['package.json', 'package-lock.json'];
 const CHANGELOG = 'auto';
 // Count only version commits by this git user.name; null counts any author.
 const VERSION_AUTHOR = null;
-// Branches the skill should not commit on.
+// Branches the skill should not commit on, each only where the repository has another branch.
 const PROTECTED_BRANCHES = ['main', 'master'];
 // Paths the skill never stages: another skill's files, generated data, local settings. A folder
 // covers everything under it.
@@ -222,6 +222,22 @@ const operations = [
 ].filter(([name]) => existsSync(git('rev-parse', '--git-path', name))).map(([, label]) => label);
 const userName = tryGit('config', 'user.name');
 const remotes = lines(tryGit('remote') ?? '');
+
+// A protected branch is one only where the repository has another for the work to go on. The others
+// are the branches here and on the remotes, each once by its name; a remote's HEAD only points at
+// one. A clone that fetches only some of a remote's branches cannot tell that there is no other, so
+// there the protection stands.
+const otherBranches = [...new Set([
+  ...lines(git('for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads')),
+  ...lines(git('for-each-ref', '--format=%(refname:lstrip=3)', 'refs/remotes')),
+])].filter((name) => name !== branch && name !== 'HEAD');
+const partlyFetched = remotes.filter((remote) => !lines(tryGit('config', '--get-all', `remote.${remote}.fetch`) ?? '')
+  .some((spec) => /^\+?refs\/(?:heads\/)?\*:/.test(spec)));
+// Why the branch is protected, or null where it is not.
+const protection = !PROTECTED_BRANCHES.includes(branch) ? null
+  : otherBranches.length ? `the repository also has ${capped(otherBranches, 3).join(', ')}`
+  : partlyFetched.length ? `this clone does not fetch every branch of ${partlyFetched.join(', ')}, so there may be others`
+  : null;
 
 // Pushed means reachable from any remote-tracking branch; only commits outside that set can be
 // rewritten. With no remote, nothing is pushed.
@@ -530,7 +546,7 @@ const attention = [
   ...operations.map((operation) => `${operation} in progress`),
   ...(hasHead && !branch ? ['HEAD is detached'] : []),
   ...(behind ? [`branch is ${count(behind, 'commit')} behind ${upstream}${ahead ? `, and carries ${count(ahead, 'unpushed commit')} of its own that would have to be rebased over what arrived` : ', and HEAD would fast-forward onto it'}`] : []),
-  ...(branch && PROTECTED_BRANCHES.includes(branch) ? [`on ${branch}, a protected branch`] : []),
+  ...(protection ? [`on ${branch}, a protected branch: ${protection}`] : []),
   ...(VERSION_AUTHOR && userName !== VERSION_AUTHOR ? [`git user.name is ${userName ?? 'unset'}, not ${VERSION_AUTHOR}; a version commit would not count`] : []),
   ...(official && (headVersion !== officialVersion || worktreeVersion !== officialVersion)
     ? [`version changed outside /commit: HEAD ${headVersion}, working tree ${worktreeVersion}, last version commit ${officialVersion}`] : []),
@@ -559,7 +575,7 @@ section('Attention');
 list(attention);
 
 section('State');
-say(`Branch: ${branch ?? (hasHead ? '(detached)' : '(unborn)')}${upstream ? `, upstream ${upstream} (ahead ${ahead}, behind ${behind})` : ', no upstream'}`);
+say(`Branch: ${branch ?? (hasHead ? '(detached)' : '(unborn)')}${PROTECTED_BRANCHES.includes(branch) && !protection ? ' (the only branch, so not protected)' : ''}${upstream ? `, upstream ${upstream} (ahead ${ahead}, behind ${behind})` : ', no upstream'}`);
 say(`Remotes: ${remotes.length ? remotes.join(', ') : 'none, so nothing counts as pushed'}`);
 say(`Git user: ${userName ?? '(unset)'}`);
 if (!hasHead) say('No commits yet: the whole working tree is the first batch');
