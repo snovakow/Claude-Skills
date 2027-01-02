@@ -24,8 +24,8 @@
 //     copy        for a project with no build: the committed files that are its site, each with the name
 //                 it goes live under, such as { 'page.html': 'index.html' }. npm is never run, one of them
 //                 has to go live as index.html, and nothing is removed from the live folder. A page among
-//                 them that loads a committed file they leave out, by a src or href in double quotes with
-//                 a path relative to the page, stops the deploy
+//                 them that loads a committed file they leave out, by a src or href with a path relative
+//                 to the page, stops the deploy
 //     outDir      the folder npm run build writes, 'dist' unless set
 //     assetsDir   the folder in it for files named by their content, 'assets' unless set
 //     options     names of extra options that take a value, such as ['update'] for --update <dir>
@@ -68,11 +68,20 @@ const inside = (dir, path) => { const rel = relative(dir, path); return rel !== 
 // A path of plain names, which stays inside whatever folder it is joined to
 const plainPath = (path) => typeof path === 'string' && !isAbsolute(path) && !path.startsWith('~') && path.split(/[\\/]/).every((part) => part && part !== '.' && part !== '..');
 const decoded = (text) => { try { return decodeURIComponent(text); } catch { return text; } };
-// The files a page's tags name in double quotes within its own site, as written and decoded, and whether each is
-// a link to follow rather than a file to load. A commented-out tag, a data: URL and another site's file name nothing
-const refsIn = (text) => [...text.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<([a-z][\w:-]*)\b[^>]*?\s(?:src|href)="([^"]+)"/gi)]
-  .map(([, tag, raw]) => ({ raw, ref: decoded(raw.replace(/[?#].*$/, '')), followed: /^(?:a|area|base)$/i.test(tag) }))
-  .filter(({ ref }) => ref && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref));
+// A page's markup, piece by piece: a comment, a script or another element that holds only text, with that text, or a
+// tag, which runs to the first > outside its quotes. One that never ends takes the rest of the page, as in a browser
+const TAG = String.raw`([a-z][^\s/>]*)(?=[\s/>])([^>=]*(?:=(?:\s*(?:"[^"]*"|'[^']*')|(?!\s*["']))[^>=]*)*)>`;
+const MARKUP = new RegExp(String.raw`<!--[\s\S]*?(?:-->|$)|<(?=(?:script|style|textarea|title|iframe)[\s/>])${TAG}[\s\S]*?(?:</\1\b|$)|<${TAG}|<[a-z][\s\S]*`, 'gi');
+const ATTRIBUTE = /([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+// The files a page's tags name within its own site, as written and decoded, and whether each is a link to follow rather
+// than a file to load. A tag's attributes are read one by one, so text in the value of one is never taken for another.
+// A commented-out tag, the code inside a script, a data: URL and another site's file name nothing
+const refsIn = (text) => [...text.matchAll(MARKUP)].flatMap(([, textTag, itsAttributes, tag = textTag, attributes = itsAttributes ?? '']) => {
+  const pairs = [...attributes.matchAll(ATTRIBUTE)];
+  const valueOf = (name) => { const [, , double, single, bare] = pairs.find(([, other]) => other.toLowerCase() === name) ?? []; return (double ?? single ?? bare ?? '').trim(); };
+  return [valueOf('src'), valueOf('href')]
+    .map((raw) => ({ raw, ref: decoded(raw.replace(/[?#].*$/, '').replaceAll('&amp;', '&')), followed: /^(?:a|area|base)$/i.test(tag) }));
+}).filter(({ ref }) => ref && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref));
 const statOf = (path) => { try { return statSync(path); } catch { return null; } };
 const isFile = (path) => !!path && !!statOf(path)?.isFile();
 const isDir = (path) => !!path && !!statOf(path)?.isDirectory();
